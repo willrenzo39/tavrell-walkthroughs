@@ -1,0 +1,1292 @@
+<!doctype html><html lang="en-AU"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Lean services in plant maintenance on SAP S/4HANA 2025: task list services carried into plan-scheduled work orders, through to invoice and settlement, for the fictional Tavrell Group.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Services on the task list, carried into every work order">
+<meta property="og:description" content="Lean services in plant maintenance on SAP S/4HANA 2025: task list services carried into plan-scheduled work orders, through to invoice and settlement, for the fictional Tavrell Group.">
+<meta property="og:url" content="https://willrenzo39.github.io/tavrell-walkthroughs/eam-work-order-services.html">
+<meta property="og:image" content="https://willrenzo39.github.io/tavrell-walkthroughs/img/eam-work-order-services.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tavrell Work Order Services</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a sticky control bar (version switch + tabs) over a ledger-like workspace; tiles summarise, a side drawer explains the SAP source. */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --sunken:#EAEEF2; --ink:#16202A; --muted:#5A6573; --line:#D9DFE6;
+  --accent:#0D6B66; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --mark:#B4530E;
+  --good:#2C7A4B; --good-soft:#DDF0E4; --warn:#9A6A0B; --warn-soft:#F7EBCF; --bad:#B23A3A; --bad-soft:#F7DEDE;
+  --s1:#0D6B66; --s2:#3E7CB1; --s3:#B4530E; --s4:#7A6BB0; --s5:#8A9AA8;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.35rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px 10px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.brand small{color:var(--muted);font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--sunken);gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.switch{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.fict{font-size:.75rem;color:var(--mark);border:1px solid currentColor;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.top-static{}
+@media (max-width:700px){.top{position:static}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs a:hover{color:var(--ink)}
+
+main{padding-block:20px 48px}
+.view{display:flex;flex-direction:column;gap:20px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:.85rem}
+.strip b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.watch{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.intro p{max-width:68ch;color:var(--ink)}
+.intro .steps{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+.intro .steps b{color:var(--ink)}
+@media (max-width:820px){.intro{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar label{font-size:.8rem;color:var(--muted)}
+select,input[type=number],input[type=text]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head p{color:var(--muted);font-size:.85rem}
+
+/* KPI tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile.off{background:transparent;border-style:dashed}
+.tile .lbl{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted);font-weight:500}
+.tile .val{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile.off .val{font-size:1rem;color:var(--muted);font-family:var(--f-body);font-weight:500}
+.tile .sub{font-size:.8rem;color:var(--muted);min-height:2.4em}
+.tile .na{font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.tile .src{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:.75rem;color:var(--muted)}
+.tile .src code{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:.78rem;white-space:nowrap}
+.linkbtn:hover{text-decoration:underline}
+.mini{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;display:flex}
+.mini i{display:block;height:100%}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.cols,.cols.even{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{background:var(--sunken);font-weight:600;color:var(--muted);font-size:.74rem;position:sticky;top:0}
+th .sap{display:block;font-family:var(--f-mono);font-weight:400;color:var(--accent);font-size:.7rem}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:220px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:.82rem}
+.bar-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .tr{height:14px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar-row .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;min-width:9ch}
+.dr{color:var(--ink)} .cr{color:var(--mark)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,16,20,.42);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer .body{overflow-y:auto;padding:16px 18px 32px;display:flex;flex-direction:column;gap:16px}
+.closebtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px;cursor:pointer}
+dl.src{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:0;font-size:.86rem}
+dl.src dt{color:var(--muted)}
+dl.src dd{margin:0}
+@media (max-width:520px){dl.src{grid-template-columns:1fr}dl.src dt{margin-top:6px}}
+.note{font-size:.82rem;color:var(--muted);background:var(--sunken);border-radius:6px;padding:10px 12px}
+
+/* document flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.doc{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
+.doc .kind{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.doc .no{font-family:var(--f-mono);font-weight:500}
+.doc .meta{font-size:.78rem;color:var(--muted)}
+.doc.blocked{border-color:var(--bad)}
+.doc.pending{border-style:dashed}
+.story-btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.steps-run{display:flex;flex-wrap:wrap;gap:8px}
+.log{display:flex;flex-direction:column;gap:12px}
+.log .entry{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+.log .entry.bad{border-left-color:var(--bad)}
+.log .entry h3{font-size:.95rem}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion:no-preference){.tile,.doc{transition:border-color .15s}}
+.tile:hover:not(.off){border-color:var(--accent)}
+/* role walkthroughs */
+.wk-step{display:flex;flex-direction:column;gap:12px}
+.wk-head{display:flex;gap:12px;align-items:flex-start}
+.wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.wk-col{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:10px 12px;font-size:.86rem;min-width:0}
+.wk-col p{overflow-wrap:anywhere}
+.wk-app{white-space:normal}
+.wk-ch,.wk-stuck{font-size:.85rem;overflow-wrap:anywhere}
+.wk-stuck{color:var(--muted)}
+.wk-stuck b,.wk-ch b{color:var(--ink)}
+/* walkthrough player: simplified mock screens */
+.wk-player{display:flex;flex-direction:column;gap:12px}
+.wk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wk-pills{display:inline-flex;gap:4px}
+.wk-pill{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.wk-pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wk-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.ms-wrap{position:relative;width:100%;height:290px;overflow:hidden;border-radius:6px}
+.ms-stage{position:absolute;inset:0}
+.ms-cur{position:absolute;left:0;top:0;opacity:0;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .2s;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.ms-cap{font-size:.82rem;color:var(--ink);min-height:3.6em;margin:0}
+.ms{position:absolute;inset:0;display:flex;flex-direction:column;font:12px/1.35 var(--f-body);color:#1d2328;animation:msIn .25s ease}
+@keyframes msIn{from{opacity:.2}to{opacity:1}}
+.ms.gui{background:#e4e7eb;border:1px solid #9aa4ad}
+.ms-menu{background:#cfd5db;padding:3px 8px;font-size:11px;color:#333}
+.ms-tool{display:flex;gap:6px;align-items:center;padding:4px 8px;background:#d9dee3;border-bottom:1px solid #b6bec6}
+.ms-ok{display:inline-block;min-width:110px;height:18px;background:#fff;border:1px solid #8a949d;padding:0 4px;font-family:var(--f-mono);font-size:11px;line-height:17px}
+.ms-ico{width:14px;height:14px;border-radius:3px;background:#aab3bb}
+.ms-title{padding:6px 10px;font-weight:700;font-size:13px;background:#eef0f2;border-bottom:1px solid #c5ccd2}
+.ms-body{flex:1;padding:10px;overflow:hidden;position:relative}
+.ms-status{height:20px;padding:2px 10px;background:#cfd5db;border-top:1px solid #a9b2ba;font-size:11px;color:#14532d;font-weight:600}
+.ms-tree div{padding:3px 4px}
+.ms-node{margin-left:14px;font-family:var(--f-mono);font-size:11px;border-radius:3px}
+.ms-form{display:flex;flex-direction:column;gap:5px}
+.ms-row{display:grid;grid-template-columns:minmax(80px,38%) 1fr;gap:8px;align-items:center}
+.ms-l{color:#4a545c}
+.ms-v{background:#fff;border:1px solid #b3bcc4;padding:2px 6px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:2px}
+.ms-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ms-btns.right{justify-content:flex-end}
+.ms-btn{border:1px solid #8f99a2;background:#f4f5f6;padding:3px 10px;border-radius:3px;font-weight:600}
+.ms-tab{border-collapse:collapse;width:100%;font-size:11px}
+.ms-tab th,.ms-tab td{border:1px solid #b6bec6;padding:3px 5px;text-align:left;white-space:nowrap;background:#fff}
+.ms-tab th{background:#dde2e7}
+.ms.flp{background:#f5f6f7;border:1px solid #c9d0d6}
+.ms-shell{display:flex;gap:10px;align-items:center;padding:7px 10px;background:#1f3a4d;color:#fff;font-weight:600}
+.ms-logo{width:22px;height:14px;border-radius:3px;background:linear-gradient(135deg,#5fb3e6,#2a7ab8)}
+.ms-search{margin-left:auto;font-weight:400;font-size:11px;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:10px}
+.ms-av{width:18px;height:18px;border-radius:50%;background:#8fb8d6}
+.ms-sec{font-weight:700;margin-bottom:8px}
+.ms-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ms-tile{background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:8px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600;font-size:11px}
+.ms-tile b{font-size:20px;color:#2a6f9e}
+.ms-tile small{font-weight:400;color:#6a747c}
+.ms-tile.gui{border-style:dashed}
+.ms.flp .ms-v{border-color:#d0d6db;border-radius:4px}
+.ms.flp .ms-btn{background:#fff;border-color:#9fb6c8;color:#1f4f73;border-radius:6px}
+.ms.flp .ms-btn:last-child{background:#2a6f9e;color:#fff;border-color:#2a6f9e}
+.ms-inbox{display:grid;grid-template-columns:42% 1fr;gap:8px;height:100%}
+.ms-ilist{display:flex;flex-direction:column;gap:4px}
+.ms-iitem{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column}
+.ms-iitem.on{border-color:#2a6f9e}
+.ms-idet{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.ms-flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ms-fn{background:#fff;border:1px solid #c9d2d9;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;min-width:0}
+.ms-fn.bad{border-color:#c0392b;background:#fdecea}
+.ms-fn b{font-family:var(--f-mono);font-size:10.5px;font-weight:500;overflow-wrap:anywhere}
+.ms-arr{color:#7b868f}
+.ms-joule{position:absolute;right:8px;bottom:8px;width:62%;background:#fff;border:1px solid #b9a8e6;border-radius:8px;padding:7px;box-shadow:0 4px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:4px}
+.ms-msg{padding:4px 7px;border-radius:8px;font-size:11px}
+.ms-msg.you{background:#eef2f6;align-self:flex-end}
+.ms-msg.joule{background:#f1ecfd}
+.ms-toast{position:absolute;left:10px;bottom:10px;z-index:3;background:#14532d;color:#fff;padding:4px 12px;border-radius:12px;font-size:11px;white-space:nowrap}
+.ms-hit{outline:2px solid #e8a317;outline-offset:1px;animation:msHit .5s ease}
+@keyframes msHit{0%{box-shadow:0 0 0 0 rgba(232,163,23,.7)}100%{box-shadow:0 0 0 10px rgba(232,163,23,0)}}
+@media (prefers-reduced-motion:reduce){.ms,.ms-hit{animation:none}.ms-cur{transition:none}}
+@media (max-width:520px){.ms-wrap{height:320px}.ms-row{grid-template-columns:1fr}.ms-l{font-size:10px}}
+/* triage scenarios */
+.wk-player,.tr-scn{scroll-margin-top:150px}
+a.chip{text-decoration:none}
+a.chip:hover{text-decoration:underline}
+.tr-box{display:flex;flex-direction:column;gap:4px;font-size:.86rem;min-width:0}
+.tr-box p,.tr-chk p{overflow-wrap:anywhere}
+.tr-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.tr-q{border-left:3px solid var(--line);padding-left:10px;font-style:italic}
+.tr-tell .tr-q{border-left-color:var(--accent)}
+.tr-diag{display:flex;flex-direction:column;gap:10px}
+.tr-chk{display:flex;flex-direction:column;gap:6px}
+.tr-cq{font-size:.86rem}
+.tr-bk .mono{outline:1px dotted var(--muted);outline-offset:1px;border-radius:2px;padding:0 2px}
+.tr-tb{font-family:var(--f-mono);font-size:.8em;background:var(--sunken);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.tr-now{font-size:.86rem;margin:0;min-height:1.6em}
+.ms.tkt{background:#fbfaf7;border:1px solid #d8d2c4}
+.ms-thead{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:#5b4b8a;color:#fff;font-weight:600}
+.ms-tid{font-family:var(--f-mono);font-weight:400}
+.ms-tdesc{margin-top:8px;background:#fff;border:1px solid #e0dbd0;border-radius:4px;padding:6px 8px;font-style:italic}
+.ms-status.bad{color:#b42318}
+.ms-toast.err{background:#b42318;left:auto;right:10px}
+/* guided journey */
+.j-top{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+.j-chs,.j-bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.j-chs span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j-chs span.on{color:var(--ink);font-weight:600}
+.j-seg{display:block;height:10px;border-radius:5px;background:var(--sunken);border:1px solid var(--line)}
+.j-seg.done{background:var(--accent-soft);border-color:var(--accent)}
+.j-seg.on{background:var(--accent);border-color:var(--accent)}
+.j-seg:hover{border-color:var(--accent)}
+.j-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.j-meta b{color:var(--ink)}
+.j-jump{display:flex;align-items:center;gap:6px}
+.j-jump select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);max-width:60vw}
+.j-eyebrow{display:block;font-family:var(--f-body);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.j-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.j-nav .btn{text-decoration:none;color:var(--ink)}
+.j-nav .btn.primary{color:var(--accent-ink)}
+.j-hero{display:flex;flex-direction:column;gap:10px}
+.j-lede{font-size:1rem;max-width:80ch}
+.j-roles,.j-gain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.j-role{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.j-role:hover{border-color:var(--accent)}
+.j-go{margin-top:auto;color:var(--accent);font-weight:600;font-size:.85rem}
+.j-big{font-family:var(--f-display);font-size:1.5rem}
+.j-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.j-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.j-card{display:flex;flex-direction:column;gap:8px}
+.j-ba{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.86rem}
+.j-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.j-prev{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.j-prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;font-size:.86rem}
+.j-prow .chip{justify-self:start}
+details.tr-scn>summary{list-style:none;cursor:pointer;align-items:center}
+details.tr-scn>summary::-webkit-details-marker{display:none}
+.j-caret{flex:none;color:var(--muted);transition:transform .15s}
+details.tr-scn[open] .j-caret{transform:rotate(180deg)}
+.tr-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+@media (max-width:900px){.j-roles,.j-gain{grid-template-columns:1fr}}
+@media (max-width:700px){.j-chs{display:none}.j-prow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.j-caret{transition:none}}
+</style>
+
+<style>
+/* Lean services scenario: a stage rail over one stage at a time. Mock screens reuse the .ms classes from the main page. */
+.sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
+.sc-st small{color:var(--muted);font-size:.72rem}
+.sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
+.sc-st[aria-current="step"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-st.todo{opacity:.62}
+.sc-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sc-head h2{flex:1 1 320px}
+.sc-lead{font-size:.95rem;max-width:80ch}
+.sc-who{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.sc-who>div{background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.85rem;display:flex;flex-direction:column;gap:2px}
+.sc-who small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.sc-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sc-app{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;background:var(--surface)}
+.sc-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
+.sc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;font-style:normal}
+.sc-count{font-size:.82rem;font-weight:600}
+/* field states on the mock screens */
+.ms-v.cat{background:#eef3f6;color:#3d4d59;border-style:dashed}
+.ms-v.typed{border-color:#2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
+.ms-v.guess{border-color:#c98a14;background:#fff7e6;box-shadow:inset 3px 0 0 #c98a14}
+.sc-key .k-cat{background:#eef3f6;border:1px dashed #8a99a5}
+.sc-key .k-typed{background:#fff;border:1px solid #2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
+.sc-key .k-guess{background:#fff7e6;border:1px solid #c98a14}
+.ms-q{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.ms-q span{flex:1;background:#fff;border:1px solid #9fb6c8;border-radius:14px;padding:3px 10px;min-height:22px;font-size:11.5px}
+.ms-res{display:flex;flex-direction:column;gap:6px}
+.ms-ri{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:6px 8px}
+.ms-ri .ms-img{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#9ccf8f,#4f8f5a)}
+.ms-ri .ms-img.b{background:linear-gradient(135deg,#b9c6d3,#71859a)}
+.ms-ri small{display:block;color:#6a747c}
+.ms-ri .ms-btn{white-space:nowrap}
+.ms-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#e3eef7;color:#1f4f73;font-size:10px;font-weight:600}
+.ms-pill.w{background:#fff1d6;color:#7a5200}
+.ms-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.ms-2col .ms-row{grid-template-columns:minmax(64px,34%) 1fr}
+.ms-note{margin-top:8px;font-size:11px;color:#4a545c}
+/* the material group to G/L chain */
+.sc-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:12px}
+.sc-node{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;min-width:0;font-size:.84rem}
+.sc-node small{color:var(--muted);font-size:.72rem}
+.sc-node.hl{border-color:var(--accent);background:var(--accent-soft)}
+.sc-node.bad{border-color:var(--warn);background:var(--warn-soft)}
+.sc-arr{align-self:center;color:var(--muted)}
+.sc-tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+.sc-tbl th,.sc-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sc-tbl th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sc-tbl-wrap{overflow-x:auto}
+.sc-tbl td{white-space:normal;overflow-wrap:anywhere}
+.sc-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sc-soon{display:flex;flex-direction:column;gap:6px}
+.sc-soon ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+@media (max-width:700px){.ms-2col{grid-template-columns:1fr}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:440px}}
+.ms-v.att{color:#1f4f73;text-decoration:underline;cursor:pointer}
+.ms-doc{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;height:100%}
+.ms-page{background:#fff;border:1px solid #c9d0d6;box-shadow:0 2px 6px rgba(0,0,0,.08);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:11px}
+.ms-page b{font-size:12px}
+.ms-page span{border-bottom:1px dotted #d5dbe0;padding-bottom:3px}
+.ms-checks{background:#eef6f0;border:1px solid #b9dcc4;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11px}
+.ms-checks span{color:#14532d}
+.ms-dlg{position:absolute;inset:0;background:rgba(20,30,40,.35);display:grid;place-items:center;z-index:2}
+.ms-dbox{background:#fff;border-radius:8px;padding:12px;width:min(86%,320px);display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:700px){.ms-doc{grid-template-columns:1fr}}
+.ms-tab td:last-child{white-space:normal}
+.sc-ctl{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sc-ctl #scPlay{min-width:84px}
+.sc-step{font-size:.8rem;color:var(--muted);min-width:76px;text-align:center}
+/* Fiori-style screens (Horizon look): white shell bar, list report and object page */
+.ms-shell{background:#fff;color:#1d2d3e;border-bottom:1px solid #e1e4e8;font-weight:600}
+.ms-search{background:#eff1f2;color:#556b82}
+.ms-logo{background:linear-gradient(135deg,#1b90ff,#0a6ed1)}
+.ms-body.flush{padding:0;display:flex;flex-direction:column}
+.ms-fb{background:#fff;padding:6px 10px 8px;border-bottom:1px solid #e1e4e8}
+.ms-var{font-size:13px;color:#1d2d3e}
+.ms-fbr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px 10px;align-items:end;margin-top:4px}
+.ms-of{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ms-of .ms-l{font-size:10px;color:#556b82}
+.ms-of .ms-v{min-height:20px;font-size:11px}
+.ms-btn.ms-emph{background:#0a6ed1!important;border-color:#0a6ed1!important;color:#fff!important}
+.ms-card{background:#fff;margin:8px;border-radius:8px;box-shadow:0 0 0 1px #e1e4e8;flex:1;overflow:hidden}
+.ms-ct{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+.ms-tbar{display:flex;gap:10px}
+.ms-lnk{color:#0a6ed1;font-weight:600;font-size:11px;padding:1px 4px;border-radius:4px}
+.ms-empty{padding:30px 10px;text-align:center;color:#556b82;font-size:11px}
+.ms-ftab th,.ms-ftab td{border:0;border-bottom:1px solid #e9ecef;padding:3px 6px;font-size:10.5px}
+.ms-ftab th{background:#fff;color:#556b82;font-weight:600}
+.ms-ftab tr.on td{background:#ebf5fe}
+.ms-ftab .ms-v{display:inline-block;max-width:100%;min-height:0;padding:0 4px;font-size:10.5px}
+.ms-cb{width:14px}
+.ms-cb i,.ms-vhl i{display:inline-block;width:10px;height:10px;border:1px solid #89919a;border-radius:2px;background:#fff}
+.ms-cb i.on,.ms-vhl i.on{background:#0a6ed1;border-color:#0a6ed1;box-shadow:inset 0 0 0 2px #fff}
+.ms-oph{background:#fff;padding:6px 10px 0;border-bottom:1px solid #e1e4e8;display:flex;flex-direction:column}
+.ms-oph b{font-size:13px}
+.ms-oph small{color:#556b82;font-size:10px}
+.ms-anc{display:flex;gap:12px;margin-top:4px;overflow:hidden;white-space:nowrap}
+.ms-anc span{font-size:10.5px;padding:3px 0;color:#1d2d3e;border-bottom:2px solid transparent}
+.ms-anc span.on{color:#0a6ed1;border-bottom-color:#0a6ed1;font-weight:600}
+.ms-opb{flex:1;overflow:hidden;padding:6px 8px 40px;display:flex;flex-direction:column;gap:6px}
+.ms-ops{background:#fff;border-radius:6px;box-shadow:0 0 0 1px #e9ecef;padding:6px 8px}
+.ms-ost{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ms-ost b{font-size:11.5px}
+.ms-og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.ms-info{background:#e5f0fa;color:#1d2d3e;border-radius:4px;padding:2px 6px;font-size:10px;margin-bottom:4px}
+.ms-info.w{background:#fef7f1;color:#aa5808}
+.ms-file{display:flex;gap:8px;align-items:center;padding:3px 0}
+.ms-file small{display:block;color:#556b82;font-size:10px}
+.ms-pdf{font-size:9px;font-weight:700;color:#fff;background:#bb0000;border-radius:3px;padding:3px 4px}
+.ms-foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:5px 10px;background:#fff;box-shadow:0 -1px 0 #e1e4e8;z-index:1}
+.ms-foot small{margin-right:auto;color:#556b82;font-size:10px;font-style:italic}
+.ms-vh{width:min(90%,360px)!important}
+.ms-vhl{display:flex;flex-direction:column;border:1px solid #e1e4e8;border-radius:4px}
+.ms-vhl div{display:grid;grid-template-columns:14px 110px 1fr;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #f0f1f2;font-size:11px}
+#scPlayer .ms-wrap{height:360px}
+@media (max-width:700px){.ms-og{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-fbr{grid-template-columns:repeat(2,minmax(0,1fr)) auto}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:480px}}
+.ms-foot .ms-btn:not(.ms-emph),.ms-vh .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-foot ~ .ms-toast{bottom:40px}
+.ms-ftab th,.ms-ftab td{white-space:normal}
+.ms-prog{display:block;width:160px;height:4px;background:#e1e4e8;border-radius:2px;margin-top:2px}
+.ms-prog i{display:block;height:100%;background:#0a6ed1;border-radius:2px}
+.ms-pick{width:min(92%,380px)!important}
+.ms-path{color:#556b82;font-size:10px}
+.ms-pick .ms-vhl div{grid-template-columns:30px 1fr auto}
+.ms-pick .ms-vhl div.on{background:#ebf5fe}
+.ms-pick .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.sc-cases{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sc-case{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer}
+.sc-case small{color:var(--muted);font-size:.72rem}
+.sc-case b{font-size:.88rem;font-weight:600}
+.sc-case[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-case.todo{opacity:.6;cursor:default}
+.ms-hb{display:flex;gap:6px;margin-top:4px}
+.ms-hb .ms-btn{flex:none;padding:2px 8px}
+.ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+/* EAM work order services scenario: loaded after lean-services-catalog.css, which holds the shared stage rail and mock screen styles. */
+.ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
+.sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
+.sc-tbl a{color:var(--accent)}
+</style>
+
+<div class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Services on the task list, carried into every work order</h1>
+        <small>Tavrell Group procurement demo: lean services in plant maintenance on SAP S/4HANA 2025, from task list to requisition</small>
+      </div>
+      <span class="fict">All names and data are fictional</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap"><div id="view" class="view"></div></main>
+
+<footer class="wrap">
+  <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
+</footer>
+
+<script>
+"use strict";
+/* Lean services in plant maintenance: services planned once on a task list, carried into every work order the
+   maintenance plan calls, then priced, released, bought, invoiced, paid, settled and closed. All nine stages are built; stage 9 is a
+   summary without a player. Mock screens are simplified for teaching, not copies of SAP's design.
+   The screen and player helpers below are the same as in lean-services-catalog.js. */
+
+/* ---------- the asset, the plan and the services ---------- */
+// Values follow the Tavrell company design (company code 1200, plant 1201) and reuse the suppliers, contract and
+// material groups of the Service Catalog scenario, so the two pages tell one story.
+const T = {
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', who:'Maintenance planner, Northgate',
+  eq:'10004217', eqTxt:'Raw water pump station PS-02', fl:'1201-NTH-PS02', wc:'MECH-NTH', wcTxt:'Northgate mechanical', plg:'N01',
+  tl:'TW-PS02', tlc:'1', tlType:'A', keyDate:'2 Dec 2026', tlTxt:'PS-02 quarterly and annual service', mp:'120034', mi:'120058', ot:'TW02', otTxt:'Preventive maintenance',
+  order:'4100235', planned:'18 Jan 2027', called:'5 Jan 2027', opStart:'18 Jan 2027 07:00', opEnd:'18 Jan 2027 15:00',
+  op10:'Quarterly site and switchboard check', op20:'Services', op30:'Annual pump and motor service',
+  lt:'Arrange contractors: prune vegetation along the PS-02 fence line; thermal imaging of the motor control switchboard.'
+};
+const SV = [
+  {mat:'SV-40013', txt:'Tree and hedge pruning, per hour', short:'Pruning, per hour', qty:6, unit:'H', mg:'SRV-GRND', pg:'F01', gl:'611000', glTxt:'Cleaning and security',
+    sup:'100004', supTxt:'Marrowind Cleaning Pty Ltd', oa:'TWC-0214', oaItem:'20', price:92, start:'18 Jan 2027', end:'29 Jan 2027', pr:'10045150'},
+  {mat:'SV-40061', txt:'Switchboard thermal imaging inspection, per visit', short:'Thermal imaging, per visit', qty:1, unit:'VIS', mg:'SRV-ELEC', pg:'E02', gl:'612000', glTxt:'Repairs and maintenance, electrical',
+    sup:'100031', supTxt:'Kestrel Electrical Services Pty Ltd', price:640, quote:'KE-Q-0457', start:'18 Jan 2027', end:'12 Feb 2027', pr:'10045151'}
+];
+SV.forEach(s => { s.value = s.qty * s.price; });
+
+// Apps named on this page, checked on help.sap.com or the Fiori apps reference library (S/4HANA 2025 FPS02 on-premise), 29 Nov to 1 Dec 2026.
+const APP = {
+  W0021:{n:'Change Task List', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. Lean services can be added to task list operations as of S/4HANA 2022.'},
+  W0017:{n:'Change Maintenance Order', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. The Services area of an operation holds the lean services.'},
+  F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 4: where the financial delegate approves. Checked in the Fiori apps reference library on 29 Nov 2026.'},
+  F0842A:{n:'Manage Purchase Orders', note:'Stage 4: the buyer\'s view of the purchase orders. Checked in the Fiori apps reference library on 29 Nov 2026.'},
+  F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stages 5 and 7. Checked in the Fiori apps reference library on 29 Nov 2026.'},
+  F1511A:{n:'Create Maintenance Request', note:'Stage 6: how a malfunction is reported before there is an order. Checked in the Fiori apps reference library on 1 Dec 2026.'},
+  F0859:{n:'Manage Supplier Invoices', note:'Stage 7 (tile Create Supplier Invoice). Checked in the Fiori apps reference library on 1 Dec 2026.'},
+  F0770:{n:'Manage Automatic Payments', note:'Stage 7: the payment run. Checked in the Fiori apps reference library on 1 Dec 2026.'},
+  F5104A:{n:'Perform Maintenance Jobs', note:'Stage 8: where the technician records time. Checked in the Fiori apps reference library on 1 Dec 2026.'}
+};
+const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="Checked on help.sap.com or in the Fiori apps reference library, S/4HANA 2025 FPS02 on-premise, 29 Nov to 1 Dec 2026">ID checked</span></span>`;
+const tcode = (code, name) => `<span class="sc-app"><b>${esc(name)}</b> <span class="mono">${code}</span></span>`;
+
+const STAGES = [
+  {t:'Put the services on the task list', who:'Maintenance planner'},
+  {t:'The scheduler calls the work order', who:'Maintenance plan'},
+  {t:'Check, price and release', who:'Maintenance planner'},
+  {t:'Approval and purchase order', who:'Delegate and purchasing'},
+  {t:'Service entry sheet', who:'Maintenance planner'},
+  {t:'A corrective order and a limit item', who:'Maintenance planner'},
+  {t:'Invoice and payment', who:'Accounts payable'},
+  {t:'Confirm, complete and settle', who:'Technician and planner'},
+  {t:'What it adds up to', who:'Everyone'}
+];
+
+/* ---------- mock screens and player (same as lean-services-catalog.js) ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
+
+/* ---------- mock screens ---------- */
+// Frame: {v:'home'|'search'|'form'|'list'|'inbox', title, items, q, res, cols, rows, btns, two, note, chip, hit, cap}
+// A form field is {label, value, s} where s is 'cat' (filled by the catalog), 'typed' or 'guess'.
+const fld = (label, value, s) => ({label, value, s});
+// A cell or field value can be text, or {v, s} where s is a field state ('cat', 'typed', 'guess').
+const cellHTML = (c, k) => (c && typeof c === 'object') ? `<span class="ms-v ${c.s || ''}" data-k="${k}">${esc(c.v)}</span>` : `<span data-k="${k}">${c ?? ''}</span>`;
+const tableHTML = (t, pre) => `<table class="ms-tab ms-ftab"><tr>${t.sel !== undefined ? '<th class="ms-cb"></th>' : ''}${t.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map((r, j) => `<tr data-k="${pre}r${j}"${t.sel === j ? ' class="on"' : ''}>${t.sel !== undefined ? `<td class="ms-cb" data-k="${pre}c${j}"><i${t.sel === j ? ' class="on"' : ''}></i></td>` : ''}${r.map((c, m) => `<td>${cellHTML(c, `${pre}${j}_${m}`)}</td>`).join('')}</tr>`).join('')}</table>`;
+const ofields = (fs, pre) => `<div class="ms-og">${fs.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="${pre}${j}">${x.s === 'att' ? '&#128206; ' : ''}${esc(x.value)}</span></div>`).join('')}</div>`;
+function fioriHTML(f){  // Fiori list report ('lr') or object page ('op'), laid out like the S/4HANA screens
+  if (f.v === 'lr') return `<div class="ms-fb"><b class="ms-var">Standard &#9662;</b><div class="ms-fbr">${f.filters.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}${x.req ? ' *' : ''}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="fl${j}">${esc(x.value)}</span></div>`).join('')}<span class="ms-btn ms-emph" data-k="go">Go</span></div></div>
+    <div class="ms-card"><div class="ms-ct"><b>${esc(f.table.title)}</b><span class="ms-tbar">${(f.tbtns || []).map(b => `<span class="ms-lnk" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span></div>${f.table.rows.length ? tableHTML(f.table, 't') : `<div class="ms-empty">${esc(f.table.empty || 'To start, set the relevant filters and choose "Go".')}</div>`}</div>`;
+  const head = `<div class="ms-oph"><b>${esc(f.head.t)}</b><small>${esc(f.head.sub || '')}</small>${f.head.btns ? `<span class="ms-hb">${f.head.btns.map((b, j) => `<span class="ms-btn${j === 0 ? ' ms-emph' : ''}" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span>` : ''}<div class="ms-anc">${f.tabs.map((t, j) => `<span${j === f.tab ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</div></div>`;
+  const secs = f.secs.map((x, i) => `<div class="ms-ops">${x.t ? `<div class="ms-ost"><b>${esc(x.t)}</b>${x.btns ? `<span class="ms-tbar">${x.btns.map(b => `<span class="ms-lnk" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span>` : ''}</div>` : ''}${x.info ? `<div class="ms-info${x.warn ? ' w' : ''}">${esc(x.info)}</div>` : ''}${x.fields ? ofields(x.fields, `s${i}f`) : ''}${x.table ? tableHTML(x.table, `s${i}`) : ''}${x.empty ? `<div class="ms-empty" data-k="s${i}drop">${esc(x.empty)}</div>` : ''}${x.files ? x.files.map((n, j) => `<div class="ms-file" data-k="s${i}file${j}"><span class="ms-pdf">PDF</span><span><b>${esc(n.n || n)}</b><small>${esc(n.meta || 'Uploaded just now · GOS attachment')}</small>${n.prog ? `<span class="ms-prog"><i style="width:${n.prog}%"></i></span>` : ''}</span></div>`).join('') : ''}</div>`).join('');
+  return head + `<div class="ms-opb">${secs}</div>`;
+}
+const footHTML = f => f.foot ? `<div class="ms-foot"><small>${esc(f.foot.note || '')}</small>${f.foot.btns.map((b, j) => `<span class="ms-btn${j === 0 ? ' ms-emph' : ''}" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</div>` : '';
+const pickHTML = f => f.pick ? `<div class="ms-dlg"><div class="ms-dbox ms-pick"><b>Open</b><small class="ms-path">${esc(f.pick.folder)}</small><div class="ms-vhl">${f.pick.files.map((x, j) => `<div data-k="pk${j}"${j === f.pick.sel ? ' class="on"' : ''}><span class="ms-pdf">PDF</span><span>${esc(x[0])}</span><span class="ms-l">${esc(x[1])}</span></div>`).join('')}</div><div class="ms-btns right"><span class="ms-btn ms-emph" data-k="pk-Open">Open</span><span class="ms-btn" data-k="pk-Cancel">Cancel</span></div></div></div>` : '';
+const vhHTML = f => f.vh ? `<div class="ms-dlg"><div class="ms-dbox ms-vh"><b>${esc(f.vh.t)}</b><div class="ms-vhl">${f.vh.items.map((x, j) => `<div data-k="vh${j}"><i${f.vh.sel.includes(j) ? ' class="on"' : ''}></i><span class="mono">${esc(x[0])}</span><span>${esc(x[1])}</span></div>`).join('')}</div><div class="ms-btns right"><span class="ms-btn ms-emph" data-k="vh-OK">OK</span><span class="ms-btn" data-k="vh-Cancel">Cancel</span></div></div></div>` : '';
+function screenHTML(f){
+  const btns = (f.btns || []).map(b => `<span class="ms-btn" data-k="${esc(b)}">${esc(b)}</span>`).join('');
+  const fields = (f.items || []).map((x, j) => `<div class="ms-row"><span class="ms-l">${esc(x.label)}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="f${j}">${x.s === 'att' ? '&#128206; ' : ''}${esc(x.value)}</span></div>`).join('');
+  let body = '';
+  if (f.v === 'home') body = `<div class="ms-sec">My work</div><div class="ms-tiles">${f.items.map(x => `<div class="ms-tile" data-k="${x.k}"><span>${esc(x.label)}</span>${x.n ? `<b>${x.n}</b>` : ''}</div>`).join('')}</div>`;
+  else if (f.v === 'search') body = `<div class="ms-q"><span data-k="q">${esc(f.q)}</span><span class="ms-btn" style="flex:none">Search</span></div><div class="ms-res">${f.res.map((r, j) => `<div class="ms-ri" data-k="r${j}"><span class="ms-img${j ? ' b' : ''}"></span><span><b>${esc(r.t)}</b><span class="ms-pill">Service</span><small>${esc(r.sup)} · ${esc(r.price)}</small></span><span class="ms-btn" data-k="add${j}">Add to cart</span></div>`).join('')}</div>`;
+  else if (f.v === 'inbox') body = `<div class="ms-inbox"><div class="ms-ilist">${f.list.map((x, j) => `<div class="ms-iitem${j ? '' : ' on'}" data-k="i${j}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></div>`).join('')}</div><div class="ms-idet"><b>${esc(f.list[0].label)}</b><div class="ms-form" style="margin-top:4px">${fields}</div><div class="ms-btns">${btns}</div></div></div>`;
+  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Delegate\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
+  else if (f.v === 'list') body = `<table class="ms-tab"><tr>${f.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${f.rows.map((r, j) => `<tr data-k="r${j}">${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}`;
+  else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
+  else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
+  const dlg = f.dlg ? `<div class="ms-dlg"><div class="ms-dbox"><b>${esc(f.dlg.t)}</b><span class="ms-l">Note to the requisitioner (optional)</span><span class="ms-v">${esc(f.dlg.note)}</span><div class="ms-btns right">${f.dlg.btns.map(b => `<span class="ms-btn" data-k="d-${esc(b)}">${esc(b)}</span>`).join('')}</div></div></div>` : '';
+  const chip = f.chip ? `<div class="ms-toast${f.bad ? ' err' : ''}"${f.hit ? ' style="opacity:0"' : ''}>${esc(f.chip)}</div>` : '';  // shown after the click
+  return `<div class="ms flp"><div class="ms-shell"><span class="ms-logo"></span><span>${esc(f.title)} &#9662;</span><span class="ms-search">Search in: Apps</span><span class="ms-av"></span></div><div class="ms-body${f.v === 'lr' || f.v === 'op' ? ' flush' : ''}">${body}</div>${footHTML(f)}${dlg}${vhHTML(f)}${pickHTML(f)}${chip}</div>`;
+}
+
+
+/* ---------- player ---------- */
+// Both sides move one step at a time, so Pause, Back and Next can stop on any step for review.
+const S = {tok:0, idx:0, paused:false, running:0, frames:null, case:0};
+const reduceMotion = () => { try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function wait(ms){  // a pausable wait; it gives up when the run it belongs to is replaced
+  const t = S.tok; let left = ms;
+  while (left > 0){ if (t !== S.tok) return; await sleep(Math.min(left, 60)); if (!S.paused) left -= 60; }
+}
+const sides = () => { const v = document.getElementById('scPlayer'); return v ? [[v.querySelector('#scB'), S.frames.b], [v.querySelector('#scA'), S.frames.a]] : []; };
+const steps = () => Math.max(S.frames.b.length, S.frames.a.length);
+function pointAt(host, el){
+  const cursor = host.querySelector('.ms-cur'), hr = host.querySelector('.ms-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
+  cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr.left + Math.min(r.width / 2, 60)}px, ${r.top - hr.top + r.height / 2}px)`;
+}
+function drawFrame(host, fr, n){  // a side shorter than the others stays on its last frame
+  const k = Math.min(n, fr.length - 1), f = fr[k];
+  host.querySelector('.ms-stage').innerHTML = screenHTML(f);
+  host.querySelector('.ms-cap').textContent = `${k + 1}/${fr.length} · ${f.cap}`;
+  return {f, fresh: n < fr.length};
+}
+function land(el){  // the click lands: highlight it, and a tick box ticks its line
+  el.classList.add('ms-hit');
+  if (el.classList.contains('ms-cb')){ el.querySelector('i').classList.add('on'); el.parentElement.classList.add('on'); }
+}
+function showStill(host, fr, n){  // the end state of a step: values filled, the click made, the message shown
+  const {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage');
+  const el = f.hit && stage.querySelector(`[data-k="${f.hit}"]`);
+  host.querySelector('.ms-cur').style.opacity = el ? '1' : '0';
+  if (el){ pointAt(host, el); land(el); }
+  const t = stage.querySelector('.ms-toast'); if (t) t.style.opacity = '1';
+}
+async function animateStep(host, fr, n){
+  if (n >= fr.length) return;
+  const t0 = S.tok, quick = reduceMotion(), {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage'), cursor = host.querySelector('.ms-cur');
+  if (f.type && !quick){  // the user fills in the typed fields one by one
+    const hr0 = host.querySelector('.ms-wrap').getBoundingClientRect();
+    const boxes = [...stage.querySelectorAll('.ms-v.typed, .ms-v.guess')], vals = boxes.map(b => b.textContent);
+    boxes.forEach(b => { b.textContent = ''; });
+    for (let j = 0; j < boxes.length; j++){
+      if (t0 !== S.tok) return;
+      const r = boxes[j].getBoundingClientRect();
+      cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr0.left + 14}px, ${r.top - hr0.top + r.height / 2}px)`;
+      await wait(500); boxes[j].classList.add('ms-hit');
+      for (const ch of vals[j]){ if (t0 !== S.tok) return; boxes[j].textContent += ch; await wait(f.type === 2 ? 22 : 55); }
+      await wait(250); boxes[j].classList.remove('ms-hit');
+    }
+  }
+  const el = f.hit && stage.querySelector(`[data-k="${f.hit}"]`);
+  cursor.style.opacity = el ? '1' : '0';
+  if (el){
+    pointAt(host, el); await wait(quick ? 0 : 850); if (t0 !== S.tok) return;
+    land(el); const t = stage.querySelector('.ms-toast'); if (t) t.style.opacity = '1';
+  }
+}
+function setCtl(){
+  const v = document.getElementById('scPlayer'); if (!v || !S.frames) return;
+  const N = steps(), done = v.dataset.done === '1', live = S.running === S.tok && !S.paused;
+  const btn = v.querySelector('#scPlay');
+  btn.textContent = live ? 'Pause' : done ? 'Replay' : 'Play';
+  btn.setAttribute('aria-pressed', live ? 'true' : 'false');
+  v.querySelector('#scPrev').disabled = S.idx <= 0;
+  v.querySelector('#scNext').disabled = S.idx >= N - 1;
+  v.querySelector('#scStep').textContent = `Step ${Math.min(S.idx, N - 1) + 1} of ${N}`;
+}
+async function run(){
+  const tok = ++S.tok, v = document.getElementById('scPlayer'); if (!v || !S.frames) return;
+  S.running = tok; S.paused = false; delete v.dataset.done;
+  const N = steps(), quick = reduceMotion();
+  for (; S.idx < N; S.idx++){
+    setCtl();
+    await Promise.all(sides().map(([host, fr]) => animateStep(host, fr, S.idx)));
+    if (tok !== S.tok) return;
+    await wait(quick ? 400 : 2600); if (tok !== S.tok) return;
+  }
+  S.idx = N - 1; S.running = 0; v.dataset.done = '1'; setCtl();
+}
+function onPlay(){
+  const v = document.getElementById('scPlayer');
+  if (S.running === S.tok){ S.paused = !S.paused; setCtl(); return; }  // pause or carry on
+  if (v.dataset.done === '1') S.idx = 0;
+  run();
+}
+function goStep(d){  // stop the play-through and show the end state of the chosen step
+  const v = document.getElementById('scPlayer'), N = steps();
+  S.tok++; S.running = 0; S.paused = false; delete v.dataset.done;
+  S.idx = Math.max(0, Math.min(N - 1, S.idx + d));
+  sides().forEach(([host, fr]) => showStill(host, fr, S.idx));
+  if (S.idx === N - 1) v.dataset.done = '1';
+  setCtl();
+}
+const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="polite"></p><span class="sc-count">${count}</span></div>`;
+
+const playerHTML = (key, left, right) => `<section class="panel wk-player" id="scPlayer">
+    <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="polite"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${key}
+      <span class="muted" style="font-size:.78rem">Simplified mock-ups of the screens, not SAP's own design.</span></div>
+    <div class="cols even">${msSide('scB', ...left)}${msSide('scA', ...right)}</div>
+  </section>`;
+function railHTML(cur){
+  return `<nav class="sc-rail" aria-label="Stages">${STAGES.map((s, i) => `<button type="button" class="sc-st${i >= BUILT ? ' todo' : ''}" data-st="${i}"${i === cur ? ' aria-current="step"' : ''}><small>Stage ${i + 1} · ${esc(s.who)}</small><b>${esc(s.t)}</b></button>`).join('')}</nav>`;
+}
+function casesNav(st, CASES){  // case tabs of a stage; data-case is the case letter's place in 'abc'
+  return `<nav class="sc-cases" aria-label="Cases">${CASES.map(c => { const j = 'abc'.indexOf(c[0].toLowerCase()); return `<button type="button" class="sc-case" data-st="${st}" data-case="${j}"${j === S.case ? ' aria-current="true"' : ''}><small>Case ${c[0]}</small><b>${esc(c[1])}</b></button>`; }).join('')}</nav>`;
+}
+/* ---------- shared pieces of the task list and order screens ---------- */
+// The task list screens follow the Change General Maintenance Task List app (tile Change Task List): an entry screen,
+// then header tabs, the operations table, and the selected operation's details with its Services tab.
+const OFF = {v:'0.00', s:'off'};  // price stays empty on a task list: it is decided on each order
+const svCols = ['Product', 'Description', 'Item category', 'Qty', 'Unit', 'Price', 'Mat. group'];
+const svRow = (j, st) => { const s = SV[j]; return [{v:s.mat, s:'cat'}, {v:s.txt, s:'cat'}, {v:'Non-stock item', s:'cat'}, {v:String(s.qty), s:st || 'typed'}, {v:s.unit, s:'cat'}, OFF, {v:s.mg, s:'cat'}]; };
+const svBlank = ['', '', '', '', '', '', ''];
+const SV_BTNS = ['Select from Structure List', 'Remove Material', 'Display Material'];
+const TL_TABS = ['General Data', 'Operation Data', 'Maintenance Packages', 'Documents', 'Permits'];
+const tlHead = {t:`Task List ${T.tlType}/${T.tl}/${T.tlc}`, sub:`${T.tlTxt} · Group ${T.tl} · Counter ${T.tlc} · Planning plant 1201`, btns:['Save', 'Check Entries']};
+const tlOps = sel => ({cols:['Operation', 'Description', 'Control key', 'Work center', 'Plant', 'Work', 'Duration'],
+  rows:[['0010', esc(T.op10), 'PM01', T.wc, '1201', '8 H', '8 H'], ['0020', esc(T.op20), 'PM02', T.wc, '1201', '0 H', '0 H'], ['0030', esc(T.op30), 'PM01', T.wc, '1201', '16 H', '16 H']], sel});
+const tl = (tab, secs, extra) => Object.assign({v:'op', title:'Change General Maintenance Task List', head:tlHead, tabs:TL_TABS, tab, secs}, extra);
+const svSec = (n, rows, done) => ({t:`Details: operation 0020 Services · Services (${n})`, btns:SV_BTNS, table:{cols:svCols, rows:done ? rows : rows.concat([svBlank])}});
+const svVH = (q, items) => ({t:`Select: Product · product type SERV · plant 1201 · description "${q}"`, items, sel:[0]});
+const tlEntry = {v:'form', title:'Change General Maintenance Task List', items:[
+  fld('Task List Type *', 'General Maintenance Task List', 'cat'), fld('Task List Group *', T.tl, 'typed'), fld('Group Counter', T.tlc, 'typed'), fld('Key Date *', T.keyDate, 'cat')],
+  btns:['Continue'], hit:'Continue', type:1};
+
+/* ---------- stage 1: the services go on the task list once ---------- */
+const S1 = {
+  b:[
+    tl(1, [{t:'Operations (3)', table:tlOps(0)}, {t:'Details: operation 0010 · Operation Details', fields:[fld('Long text', T.lt, 'typed')]}, {t:'Details: operation 0020 Services · Services (0)', empty:'No services. The contractors are only mentioned in the long text of 0010.'}],
+      {hit:'Save', chip:`Task list ${T.tlType}/${T.tl}/${T.tlc} saved`,
+       cap:'Without services on the task list, the outside work lives only in the operation long text. Nothing in it can be bought.'}),
+    {v:'list', title:'Every quarter, by hand', cols:['Work order', 'Planned', 'Service lines typed', 'Fields typed'],
+      rows:[['4100235', T.planned, '2 free text', '18'], ['4100691', '18 Apr 2027', '2 free text', '18'], ['4101144', '18 Jul 2027', '2 free text', '18'], ['4101590', '18 Oct 2027', '2 free text', '18']],
+      note:'Each call brings the long text, so the planner retypes two service lines, guessing the material group, or raises a separate requisition and assigns the order to it.', hit:'r3', bad:1, chip:'72 fields a year, 8 guesses',
+      cap:'Four orders a year, two service lines each, about nine fields a line. The material group is typed from memory each time.'}
+  ],
+  a:[
+    Object.assign({}, tlEntry, {cap:`The planner opens the Change Task List tile. The entry screen asks for the task list type, group and group counter; the group's search lists task lists by planning plant, work center and strategy.`}),
+    tl(1, [{t:'Operations (3)', table:tlOps(-1)}], {hit:'s0c1',
+      cap:`On the Operation Data tab the planner selects operation 0020, Services: a PM02 operation that holds the contractor lines, while 0010 stays for Tavrell's own crew. 0010 and 0020 are in the 3-monthly package and 0030 in the 12-monthly one, set on the Maintenance Packages tab.`}),
+    tl(1, [{t:'Operations (3)', table:tlOps(1)}, svSec(0, [])], {hit:'s10_0',
+      cap:'The details below the table have their own tabs: Operation Details, Materials, Services, Relationships, External Data, Limits and more. On Services, the planner opens the search in the Product cell of an empty row.'}),
+    tl(1, [{t:'Operations (3)', table:tlOps(1)}, svSec(0, [])], {
+      vh:svVH('*prun*', [['SV-40013', 'Tree and hedge pruning, per hour'], ['SV-40014', 'Tree and hedge pruning, after hours'], ['SV-40015', 'Tree and hedge pruning, weekend'], ['SV-40016', 'Tree and hedge pruning, public holidays']]), hit:'vh-OK',
+      cap:'The product search is fixed to product type SERV. Filtering by description and plant leaves one service in four rates: normal hours, after hours, weekend and public holidays. The planner picks normal hours.'}),
+    tl(1, [{t:'Operations (3)', table:tlOps(1)}, svSec(1, [svRow(0)])], {type:1, hit:'s10_3',
+      cap:'Description, item category (non-stock item), unit, material group, and further right the purchasing organisation and purchasing group, all come from the service product. Quantity starts at 1; the planner types six hours. The price stays 0.00: it is set on each order.'}),
+    tl(1, [{t:'Operations (3)', table:tlOps(1)}, svSec(1, [svRow(0, 'cat')])], {
+      vh:svVH('*thermal*', [['SV-40061', 'Switchboard thermal imaging inspection, per visit'], ['SV-40062', 'Transformer thermal imaging, per visit']]), hit:'vh-OK',
+      cap:'Second line, from the next empty row: the switchboard thermal imaging visit.'}),
+    tl(1, [{t:'Operations (3)', table:tlOps(1)}, svSec(2, [svRow(0, 'cat'), svRow(1)], 1)], {type:1, hit:'Save', chip:`Task list ${T.tlType}/${T.tl}/${T.tlc} saved`,
+      cap:'One visit. Saved once, both services now travel with operation 0020 into every order that uses this task list.'})
+  ]
+};
+
+/* ---------- stage 2: the maintenance plan calls the order and the services come with it ---------- */
+const MP_TABS = ['Header', 'Item', 'Scheduling Parameters', 'Calls'];
+const mpHead = {t:`Maintenance Plan ${T.mp}`, sub:`${T.tlTxt} · Strategy plan, packages 3M and 12M`};
+const mpItem = (tlNote) => ({v:'op', title:'Display Maintenance Plan', head:mpHead, tabs:MP_TABS, tab:1, secs:[{t:`Maintenance item ${T.mi}`, fields:[
+  fld('Equipment', `${T.eq} ${T.eqTxt}`, 'cat'), fld('Task list', `${T.tlType}/${T.tl}/${T.tlc}${tlNote}`, 'cat'), fld('Order type', `${T.ot} ${T.otTxt}`, 'cat'),
+  fld('Planner group', T.plg, 'cat'), fld('Main work center', T.wc, 'cat'), fld('Do Not Release Immediately', 'Yes', 'cat')]}]});
+const calls = {v:'list', title:`Maintenance plan ${T.mp} · scheduled calls`, cols:['Call', 'Planned date', 'Package', 'Status'],
+  rows:[['1', '18 Oct 2026', '3M', 'Completed'], ['2', T.planned, '3M', `Called ${T.called}: order ${T.order}`], ['3', '18 Apr 2027', '3M', 'Scheduled'], ['4', '18 Jul 2027', '3M', 'Scheduled'], ['5', '18 Oct 2027', '3M + 12M', 'Scheduled']]};
+const WO_TABS = ['General Data', 'Location Data', 'Organizational Data', 'Operation Data', 'Object List', 'Costs', 'Documents'];
+const WO_BTNS = ['Save', 'Check Entries', 'Set System Status'];
+const ORD_SV_BTNS = ['Select from Structure List', 'Select from Catalog', 'Display Product'];
+const woHead = (status, btns) => ({t:`Maintenance Order ${T.order}`, sub:`${T.ot} ${T.otTxt} · ${T.eqTxt} · Plan ${T.mp}, call 2 · Status ${status}`, btns});
+const wo = (tab, secs, extra, status = 'CRTD', btns = WO_BTNS) => Object.assign({v:'op', title:`Change ${T.otTxt}: ${T.order}`, head:woHead(status, btns), tabs:WO_TABS, tab, secs}, extra);
+const woOps = {cols:['Operation', 'Description', 'Control key', 'Earliest start', 'Duration'], rows:[['0010', esc(T.op10), 'PM01 Internal', T.opStart, '8 H'], ['0020', esc(T.op20), 'PM02 External', T.opStart, '0 H']]};
+const woCols = ['Service', 'Qty', 'Start date', 'End date', 'Price', 'Purch. req.'];
+const woRow = (j, d) => { const s = SV[j]; d = d || {}; return [{v:`${s.mat} ${s.short}`, s:'cat'}, {v:`${s.qty} ${s.unit}`, s:'cat'},
+  d.start || {v:T.planned, s:'cat'}, d.end || {v:T.planned, s:'cat'}, d.price || {v:'0.00 AUD', s:'guess'}, d.pr || '']; };
+const S2 = {
+  b:[
+    mpItem(' (no services)'),
+    Object.assign({}, calls, {hit:'r1', cap:`Deadline monitoring runs every night. On ${T.called} call 2 reaches its call horizon and the plan creates order ${T.order} for ${T.planned}.`}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (0)', btns:ORD_SV_BTNS, empty:'No services. Long text of 0010: ' + T.lt}], {hit:'s0drop', bad:1, chip:'Nothing to buy yet',
+      cap:'The order arrives with the operations and the long text. There are no service lines, so no requisition will be created when it is released.'}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (1)', btns:ORD_SV_BTNS, table:{cols:['Product', 'Description', 'Quantity', 'Item category', 'Material group', 'Purch. group'],
+      rows:[['', {v:'Prune trees along PS-02 fence', s:'typed'}, {v:'6 H', s:'typed'}, {v:'Non-stock item', s:'typed'}, {v:'General maintenance', s:'guess'}, {v:'M01', s:'guess'}]]}}], {type:1, hit:'Save',
+      cap:'The planner types the first line from the long text and guesses the material group. The thermal imaging line is still to come, and it all happens again in April.'})
+  ],
+  a:[
+    mpItem(''),
+    Object.assign({}, calls, {hit:'r1', cap:`Deadline monitoring runs every night. On ${T.called} call 2 reaches its call horizon and the plan creates order ${T.order} for ${T.planned}.`}),
+    wo(3, [{t:'Operations (2)', table:Object.assign({sel:-1}, woOps)}], {hit:'s0c1',
+      cap:'The order copies the operations that are due from the task list. 0010 and the Services operation 0020 belong to the 3-monthly package; 0030 joins them in October, when both packages are due.'}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', btns:ORD_SV_BTNS, table:{cols:woCols, rows:[woRow(0), woRow(1)]}}], {hit:'s0r1', chip:`2 services carried from task list ${T.tl}`,
+      cap:'Both services arrived with the operation: product, description, quantity, item category, material group and purchasing group. Nobody typed anything. The dates follow the operation (Align to Start Date) and the price is still 0.00.'})
+  ]
+};
+
+/* ---------- stage 3: the planner checks dates and price, releases, and the requisitions appear ---------- */
+const S3 = {
+  b:[
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[woRow(0), woRow(1)]}}], {hit:'Set System Status', bad:1, chip:'Enter Valuation Price',
+      cap:'Set System Status, Release, as it arrived. SAP stops it: neither line has a contract or a price, and a service line needs one. Both lines still run from 07:00 to 15:00 on 18 January.'}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[woRow(0, {price:{v:'1.00 AUD', s:'guess'}}), woRow(1, {price:{v:'1.00 AUD', s:'guess'}})]}}], {type:1, hit:'Set System Status', chip:`Order ${T.order} released`,
+      cap:'The quick way past it: a token price of 1.00 AUD on each line, dates left as they came. Now the release goes through.'}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[woRow(0, {price:{v:'1.00 AUD', s:'guess'}, pr:SV[0].pr}), woRow(1, {price:{v:'1.00 AUD', s:'guess'}, pr:SV[1].pr})]}}], {hit:'s0r0',
+      cap:'The requisitions carry a one-day period and 6.00 and 1.00 AUD. The approver has nothing real to approve against, and purchasing has to ask for prices.'}, 'REL', ['Save']),
+    {v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:'Purchase order 4500018266 · Marrowind'}, tabs:['General Information', 'Items'], tab:1,
+      secs:[{t:'Items (1)', table:{cols:['Line', 'Description', 'Performance period', 'Quantity'], rows:[['1', esc(SV[0].txt), {v:'22 Jan 2027', s:'guess'}, '6 H']]}}],
+      foot:{note:'Draft', btns:['Create', 'Cancel']}, hit:'Create', bad:1, chip:'Performance period outside the PO dates',
+      cap:'Marrowind prunes on 22 January. The entry sheet only accepts dates inside the PO period of 18 January, so the PO has to be changed first. That becomes a ticket.'}
+  ],
+  a:[
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[
+      woRow(0, {start:{v:SV[0].start, s:'typed'}, end:{v:SV[0].end, s:'typed'}}), woRow(1)]}},
+      {t:'Line 10 · dates and purchasing', fields:[fld('Align Requirement Date', 'Manual Requirement Date', 'typed'), fld('Was', 'Align to Start Date', 'cat'), fld('Reservation/Purc.req', 'From release', 'cat')]}], {type:1, hit:'s0r0',
+      cap:'The planner switches line 10 to Manual Requirement Date and gives Marrowind two weeks. These dates become the PO period that the entry sheet must fit inside. Reservation/Purc.req says From release: no requisition yet.'}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[woRow(0, {start:{v:SV[0].start, s:'cat'}, end:{v:SV[0].end, s:'cat'}}), woRow(1)]}}], {
+      vh:{t:`Outline agreement for ${SV[0].mat} · plant 1201`, items:[[`${SV[0].oa} / ${SV[0].oaItem}`, `${SV[0].supTxt} · ${fn(SV[0].price)} AUD per hour`]], sel:[0]}, hit:'vh-OK',
+      cap:`The outline agreement search is already narrowed to this service, so it shows Marrowind's contract ${SV[0].oa} item ${SV[0].oaItem}.`}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[
+      woRow(0, {start:{v:SV[0].start, s:'cat'}, end:{v:SV[0].end, s:'cat'}, price:{v:`${fn(SV[0].price)} AUD`, s:'cat'}}),
+      woRow(1, {start:{v:SV[1].start, s:'typed'}, end:{v:SV[1].end, s:'typed'}, price:{v:`${fn(SV[1].price)} AUD`, s:'typed'}})]}},
+      {t:'Line 20 · source of supply', fields:[fld('Desired supplier', `${SV[1].sup} ${SV[1].supTxt}`, 'typed'), fld('Requirement tracking no.', SV[1].quote, 'typed'), fld('G/L account', `${SV[1].gl} ${SV[1].glTxt}`, 'cat')]}], {type:1, hit:'Save', chip:'Saved. Warning: start and end dates of lean service exceed those of operation',
+      cap:`Line 10 takes ${fn(SV[0].price)} AUD an hour from the contract, with Marrowind as supplier. Line 20 has no contract, so the planner enters Kestrel's quote: ${fn(SV[1].price)} AUD, quote ${SV[1].quote}. Saving warns that the service dates run past the operation's, which is expected here.`}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[
+      woRow(0, {start:{v:SV[0].start, s:'cat'}, end:{v:SV[0].end, s:'cat'}, price:{v:`${fn(SV[0].price)} AUD`, s:'cat'}}),
+      woRow(1, {start:{v:SV[1].start, s:'cat'}, end:{v:SV[1].end, s:'cat'}, price:{v:`${fn(SV[1].price)} AUD`, s:'cat'}})]}}], {hit:'Set System Status', chip:`Order ${T.order} released`,
+      cap:'Every line is complete, so the planner releases the order: Set System Status, then Release. The status changes from CRTD to REL.'}),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:woCols, rows:[
+      woRow(0, {start:{v:SV[0].start, s:'cat'}, end:{v:SV[0].end, s:'cat'}, price:{v:`${fn(SV[0].price)} AUD`, s:'cat'}, pr:{v:SV[0].pr, s:'cat'}}),
+      woRow(1, {start:{v:SV[1].start, s:'cat'}, end:{v:SV[1].end, s:'cat'}, price:{v:`${fn(SV[1].price)} AUD`, s:'cat'}, pr:{v:SV[1].pr, s:'cat'}})]}},
+      {t:'Line 10 · purchasing', fields:[fld('Reservation/Purc.req', 'Immediately', 'cat'), fld('Purchase requisition', SV[0].pr, 'cat'), fld('G/L account', `${SV[0].gl} ${SV[0].glTxt}`, 'cat')]}], {hit:'s01_5',
+      cap:'On release each service line gets its own purchase requisition. The number appears in the line, and Reservation/Purc.req now reads Immediately.'}, 'REL', ['Save']),
+    {v:'list', title:`Order ${T.order} · document flow`, cols:['Document', 'Number', 'Value', 'Status'],
+      rows:[['Maintenance order', T.order, '', 'Released'], ['Operation', '0020 Services', '', 'Released'], ['Purchase requisition', `${SV[0].pr} / 10`, `${fn(SV[0].value)} AUD`, 'Awaiting approval'], ['Purchase requisition', `${SV[1].pr} / 10`, `${fn(SV[1].value)} AUD`, 'Awaiting approval']],
+      hit:'r3', chip:'Off to the financial delegate',
+      cap:`The document flow links the order to both requisitions: ${fn(SV[0].value)} AUD to Marrowind on contract, and ${fn(SV[1].value)} AUD to Kestrel on a quote. Both carry the order as account assignment.`}
+  ]
+};
+
+
+/* ---------- stage 4: the delegate approves both requisitions, two purchasing officers raise the POs ---------- */
+// The order settles to Northgate maintenance's cost centre; the same four workflows as the Service Catalog scenario apply.
+const A = {kostl:'1200-MNT-001', kostlTxt:'Maintenance, Northgate Water Treatment Plant', approver:'Team leader, Northgate maintenance',
+  po:['4500018266', '4500018267'], poDate:'6 Jan 2027'};
+const prFields = j => { const s = SV[j]; return j === 0
+  ? [fld('Supplier', s.supTxt), fld('Contract', `${s.oa} item ${s.oaItem}`), fld('Quantity and price', `${s.qty} ${s.unit} × ${fn(s.price)} AUD`), fld('Account assignment', `Order ${T.order} (F)`), fld('Order settles to', A.kostl), fld('Period', `${s.start} to ${s.end}`)]
+  : [fld('Desired supplier', s.supTxt), fld('Quote', `${s.quote} (requirement tracking no.)`), fld('Quantity and price', `${s.qty} ${s.unit} × ${fn(s.price)} AUD`), fld('Account assignment', `Order ${T.order} (F)`), fld('Order settles to', A.kostl), fld('Period', `${s.start} to ${s.end}`)]; };
+const prInbox = (j, extra) => Object.assign({v:'inbox', title:'My Inbox · Purchase requisitions (2)', list:[
+  {label:`Purchase requisition ${SV[j].pr}`, sub:`${SV[j].txt} · ${fn(SV[j].value)} AUD`}, {label:`Purchase requisition ${SV[1 - j].pr}`, sub:`${SV[1 - j].txt} · ${fn(SV[1 - j].value)} AUD`}],
+  items:prFields(j), btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve'}, extra);
+const meList = (pg, j, status) => ({v:'list', title:`Create Purchase Order (ME21N) · document overview · requisitions for ${pg}`, cols:['Requisition', 'Item', 'Source of supply', 'Status'],
+  rows:[[SV[j].pr, esc(SV[j].txt), j === 0 ? `Marrowind · ${SV[0].oa}` : `Desired: Kestrel · quote ${SV[1].quote}`, `<span class="ms-pill${j ? ' w' : ''}">${status}</span>`]], hit:'r0'});
+const S4 = {
+  b:[
+    {v:'home', title:'Home · financial delegate', items:[{k:'all', label:'My Inbox', n:'2'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mo', label:'Manage Maintenance Orders'}], hit:'all',
+      cap:`Both requisitions from order ${T.order} land in one inbox: the financial delegate for the cost centre the order settles to.`},
+    prInbox(0, {chip:`Approved: ${SV[0].pr} released`,
+      cap:`The Marrowind line shows the contract, the order and the two-week period the planner set. ${fn(SV[0].value)} AUD fits workflow 1, so one approval releases it.`}),
+    prInbox(1, {chip:`Approved: ${SV[1].pr} released`,
+      cap:`The Kestrel line has no contract, so the delegate checks the quote number against the price before approving.`}),
+    {v:'list', title:`Order ${T.order} · requisitions`, cols:['Requisition', 'Value', 'Workflow', 'Status'],
+      rows:[[SV[0].pr, `${fn(SV[0].value)} AUD`, '1 · Up to 10,000 AUD', '<span class="ms-pill">Released</span>'], [SV[1].pr, `${fn(SV[1].value)} AUD`, '1 · Up to 10,000 AUD', '<span class="ms-pill">Released</span>']], hit:'r1',
+      cap:'Each line was approved on its own, which is why Tavrell creates one requisition per service line.'}
+  ],
+  a:[
+    Object.assign(meList('F01 Facilities subcontractors', 0, 'Ready'), {cap:'The facilities purchasing officer lists released requisitions for purchasing group F01, which the pruning service carried from the catalogue.'}),
+    {v:'form', title:`Create Purchase Order (ME21N) · requisition ${SV[0].pr} adopted`, items:[
+      fld('Supplier', `${SV[0].sup} ${SV[0].supTxt}`), fld('Outline agreement', `${SV[0].oa} item ${SV[0].oaItem}`), fld('Net price', `${fn(SV[0].price)} AUD per hour, from the contract`),
+      fld('Quantity and period', `${SV[0].qty} H, ${SV[0].start} to ${SV[0].end}`), fld('Account assignment', `Order ${T.order} (F)`), fld('Item category', 'Blank: a lean service line')],
+      btns:['Save'], hit:'Save', chip:`Purchase order ${A.po[0]} created`,
+      cap:'Adopting the requisition copies everything, including the order as account assignment. The price comes from the contract.'},
+    Object.assign(meList('E02 Electrical and mechanical', 1, 'Check quote'), {cap:'The thermal imaging line went to the electrical buyers in E02. It has a desired supplier and a quote, but no contract.'}),
+    {v:'form', title:`Create Purchase Order (ME21N) · requisition ${SV[1].pr} adopted`, items:[
+      fld('Supplier', `${SV[1].sup} ${SV[1].supTxt}`, 'typed'), fld('Net price', `${fn(SV[1].price)} AUD per visit, quote ${SV[1].quote}`), fld('Quantity and period', `1 VIS, ${SV[1].start} to ${SV[1].end}`),
+      fld('Account assignment', `Order ${T.order} (F)`), fld('Item category', 'Blank: a lean service line')],
+      btns:['Save'], hit:'Save', type:1, chip:`Purchase order ${A.po[1]} created`,
+      cap:'The buyer checks the quote, confirms Kestrel as the supplier and saves. Bought often, this service is a candidate for a contract.'},
+    {v:'list', title:`Order ${T.order} · document flow`, cols:['Document', 'Number', 'Value', 'Status'],
+      rows:[['Purchase requisition', `${SV[0].pr} / 10`, `${fn(SV[0].value)} AUD`, 'Ordered'], ['Purchase order', `${A.po[0]} / 10`, `${fn(SV[0].value)} AUD`, 'Sent to Marrowind'],
+        ['Purchase requisition', `${SV[1].pr} / 10`, `${fn(SV[1].value)} AUD`, 'Ordered'], ['Purchase order', `${A.po[1]} / 10`, `${fn(SV[1].value)} AUD`, 'Sent to Kestrel']], hit:'r3',
+      cap:'From the order, the planner can follow each service line to its PO without asking purchasing.'}
+  ]
+};
+
+/* ---------- stage 5: the work is done and recorded on lean service entry sheets ---------- */
+const E = [
+  {po:A.po[0], ses:'1000004311', name:'PS-02 pruning, January 2027', inv:'MC-21407', period:'21 Jan 2027 to 22 Jan 2027', qty:'6 H', value:SV[0].value, mdoc:'5000017519', gl:`${SV[0].gl} ${SV[0].glTxt}`, sup:`${SV[0].sup} ${SV[0].supTxt}`, txt:SV[0].txt},
+  {po:A.po[1], ses:'1000004318', name:'PS-02 switchboard imaging, February 2027', inv:'KE-1406', period:'3 Feb 2027 to 3 Feb 2027', qty:'1 VIS', value:SV[1].value, mdoc:'5000017547', gl:`${SV[1].gl} ${SV[1].glTxt}`, sup:`${SV[1].sup} ${SV[1].supTxt}`, txt:SV[1].txt}
+];
+const SES_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
+const sesHome = cap => ({v:'home', title:'Home · maintenance planner', items:[{k:'ses', label:'Manage Service Entry Sheets - Lean Services'}, {k:'mo', label:'Manage Maintenance Orders'}, {k:'tl', label:'Change Task List'}], hit:'ses', cap});
+const sesHead = (e, typed) => [fld('Service entry sheet name *', e.name, typed ? 'typed' : ''), fld('Supplier invoice *', e.inv, typed ? 'typed' : ''), fld('Purchase order *', e.po, typed ? 'typed' : '')];
+const sesItem = e => ({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:`Item 10 · ${e.txt}`, sub:`Purchase order ${e.po}`}, tabs:['General Information', 'Account Assignment', 'Pricing'], tab:0,
+  secs:[{info:'Only dates inside the PO period can be picked.', fields:[fld('Performance period *', e.period, 'typed'), fld('Quantity *', e.qty, 'typed'), fld('Value', `${fn(e.value)} AUD`)]},
+    {t:'Account Assignment', fields:[fld('Order', `${T.order} (from the PO)`, 'cat'), fld('G/L account', e.gl, 'cat'), fld('Cost centre', 'Comes from the order', 'cat')]}],
+  foot:{btns:['Apply', 'Cancel']}, type:1, hit:'Apply'});
+const sesSaved = (e, cap) => ({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:`Service Entry Sheet ${e.ses}`, sub:`${e.name} · Status: Created`, btns:['Accept', 'Withdraw', 'Edit']}, tabs:SES_TABS, tab:1,
+  secs:[{fields:[fld('Supplier invoice', e.inv), fld('Purchase order', e.po), fld('Supplier', e.sup)]}, {t:'Items (1)', table:{cols:['Item', 'Performance period', 'Quantity', 'Value', 'Order'], rows:[['10', e.period, e.qty, `${fn(e.value)} AUD`, T.order]]}}],
+  hit:'Accept', chip:`Accepted: goods receipt ${e.mdoc} posted`, cap});
+const sesFlow = (e, cap) => ({v:'list', title:`Service entry sheet ${e.ses} · document flow`, cols:['Document', 'Number', 'Posting'],
+  rows:[['Purchase order', e.po, `${fn(e.value)} AUD`], ['Service entry sheet', e.ses, `<span class="ms-pill">Automatically Approved</span> · invoice ${e.inv}`], ['Goods receipt', e.mdoc, `Movement type 101 · ${e.qty}`], ['Journal entry', 'With the receipt', `Debit ${esc(e.gl)} on order ${T.order}: ${fn(e.value)} AUD`]], hit:'r3', cap});
+const S5 = {
+  b:[
+    sesHome(`Kestrel imaged the switchboard on 3 Feb and invoiced ${E[1].inv} for one visit. The planner, who has the report, records it.`),
+    Object.assign({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:0, secs:[{fields:sesHead(E[1], 1)}]}, {type:1, hit:'s0f2',
+      cap:'The same three header fields as any entry sheet: a name, the supplier invoice number and the PO.'}),
+    sesItem(E[1]),
+    sesSaved(E[1], 'Create saves it, and Accept confirms the visit. Tavrell has no approval workflow on entry sheets, so the goods receipt posts.'),
+    sesFlow(E[1], `${fn(E[1].value)} AUD posts to order ${T.order}, not straight to a cost centre. The order settles to ${A.kostl} at month end.`)
+  ],
+  a:[
+    sesHome(`Marrowind pruned the PS-02 fence line on 21 and 22 January and invoiced ${E[0].inv} for six hours.`),
+    Object.assign({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:0, secs:[{fields:sesHead(E[0], 1)}]}, {type:1, hit:'s0f2',
+      cap:'Name, invoice number and the PO from the order. Choosing the PO brings across Marrowind and the pruning line.'}),
+    Object.assign(sesItem(E[0]), {cap:'The two days fall inside the 18 to 29 January window the planner set in stage 3, so the dates can be picked. The order comes from the PO and is not changed here.'}),
+    sesSaved(E[0], 'Create, then Accept. The receipt posts at once.'),
+    sesFlow(E[0], `The receipt debits ${SV[0].gl} on order ${T.order}.`),
+    wo(3, [{t:'Details: operation 0020 Services · Services (2)', table:{cols:['Item', 'Description', 'Ordered', 'Received', 'Purchase order'],
+      rows:[['10', esc(SV[0].txt), '6 H', {v:'6 H', s:'cat'}, A.po[0]], ['20', esc(SV[1].txt), '1 VIS', {v:'1 VIS', s:'cat'}, A.po[1]]]}}], {hit:'s00_3',
+      cap:'Back on the order, each service line shows its received quantity. With both lines received, the invoices can be matched (stage 7) and the order completed (stage 8).'}, 'REL', ['Save', 'Complete'])
+  ]
+};
+
+/* ---------- stage 6: a corrective order, a contract price, then a limit item for the unknown ---------- */
+const C = {order:'4100302', ot:'TW01', otTxt:'Corrective maintenance', op:'Repair filter gallery floor, bay 3', start:'8 Feb 2027',
+  s1:{mat:'SV-40071', txt:'Floor coating repair, per hour', qty:16, price:118, oa:'TWC-0240', oaItem:'10', sup:'100052', supTxt:'Ironbark Building Services Pty Ltd', start:'8 Feb 2027', end:'19 Feb 2027', pr:'10045162'},
+  s2:{txt:'Concrete subfloor repair, bay 3', mg:'SRV-CIVL', mgTxt:'Civil and concrete repair services', pg:'B01', exp:4500, limit:5000, start:'15 Feb 2027', end:'12 Mar 2027', pr:'10045163'}};
+C.s1.value = C.s1.qty * C.s1.price;
+const cHead = (status, btns) => ({t:`Maintenance Order ${C.order}`, sub:`${C.ot} ${C.otTxt} · ${T.eqTxt.replace('Raw water pump station PS-02', 'Filter gallery, bay 3')} · Status ${status}`, btns});
+const co = (tab, secs, extra, status = 'REL', btns = ['Save']) => Object.assign({v:'op', title:`Change ${C.otTxt}: ${C.order}`, head:cHead(status, btns), tabs:WO_TABS, tab, secs}, extra);
+const cCols = ['Service', 'Item cat.', 'Qty', 'Price or limit', 'Dates', 'Purch. req.'];
+const cRow1 = (d = {}) => [{v:`${C.s1.mat} Floor coating`, s:"cat"}, {v:'Non-stock', s:'cat'}, d.qty || {v:`${C.s1.qty} H`, s:'cat'}, d.price || {v:`${fn(C.s1.price)} AUD`, s:'cat'}, {v:'8-19 Feb', s:d.dt || 'cat'}, d.pr || ''];
+const cRow2 = (s, pr) => [{v:C.s2.txt, s}, {v:'Limit item', s}, {v:'1 AU', s}, {v:`Limit ${fn(C.s2.limit, 0)} AUD`, s}, {v:'15 Feb-12 Mar', s}, pr || ''];
+const S6 = {
+  b:[
+    co(3, [{t:'Operations (2)', table:{cols:['Operation', 'Description', 'Control key', 'Work center'], rows:[['0010', esc(C.op), 'PM01 Internal', 'CIVIL-NTH'], ['0020', {v:'Services', s:'typed'}, {v:'PM03', s:'typed'}, {v:'CIVIL-NTH', s:'typed'}]]}}],
+      {type:1, hit:'Save', bad:1, chip:'Order type does not support operations with the selected control key (EAM_SERVPROC014)',
+       cap:'The planner adds the contractor operation with the old control key PM03. In an order type set up for lean services, saving stops with EAM_SERVPROC014.'}),
+    co(3, [{t:'Operations (2)', table:{cols:['Operation', 'Description', 'Control key', 'Work center'], rows:[['0010', esc(C.op), 'PM01 Internal', 'CIVIL-NTH'], ['0020', 'Services', {v:'PM02', s:'typed'}, 'CIVIL-NTH']]}}],
+      {type:1, hit:'Save', chip:'Saved',
+       cap:'With PM02 the Services operation saves. This is the operation Tavrell puts the contractor lines on, as on the right, instead of buying the operation itself at one price.'})
+  ],
+  a:[
+    co(3, [{t:'Details: operation 0020 Services · Services (0)', btns:['Select from Structure List', 'Select from Catalog'], empty:'No services yet.'}], {
+      vh:{t:'Service product (product type group 2) · plant 1201 · "*floor*"', items:[[C.s1.mat, C.s1.txt], ['SV-40072', 'Floor coating repair, after hours']], sel:[0]}, hit:'vh-OK',
+      cap:`Corrective order ${C.order}: the coating in filter gallery bay 3 has failed. The planner adds the floor coating service from the catalogue, normal hours.`}, 'CRTD', ['Save', 'Check Entries', 'Set System Status']),
+    co(3, [{t:'Details: operation 0020 Services · Services (1)', table:{cols:cCols, rows:[cRow1({qty:{v:'1 H', s:'cat'}, price:{v:'0.00 AUD', s:'guess'}})]}}], {
+      vh:{t:`Outline agreement for ${C.s1.mat} · plant 1201`, items:[[`${C.s1.oa} / ${C.s1.oaItem}`, `${C.s1.supTxt} · ${fn(C.s1.price)} AUD per hour`]], sel:[0]}, hit:'vh-OK',
+      cap:`One contract covers the service: Ironbark's ${C.s1.oa} item ${C.s1.oaItem}. Picking it brings the price and supplier.`}, 'CRTD', ['Save', 'Check Entries', 'Set System Status']),
+    co(3, [{t:'Details: operation 0020 Services · Services (1)', table:{cols:cCols, rows:[cRow1({qty:{v:`${C.s1.qty} H`, s:'typed'}, dt:'typed'})]}}], {type:1, hit:'Set System Status', chip:`Order ${C.order} released`,
+      cap:`Two days of work, 16 hours, with Manual Requirement Date from ${C.s1.start} to ${C.s1.end}. Every field is complete, so the planner releases.`}, 'CRTD', ['Save', 'Check Entries', 'Set System Status']),
+    co(3, [{t:'Details: operation 0020 Services · Services (1)', table:{cols:cCols, rows:[cRow1({pr:{v:C.s1.pr, s:'cat'}})]}}], {hit:'s00_5',
+      cap:`Release creates requisition ${C.s1.pr} for ${fn(C.s1.value)} AUD. Ironbark lifts the coating on 9 February and finds the concrete underneath has broken up. Nobody can price that yet.`}),
+    co(3, [{t:'Details: operation 0020 Services · Services (2)', btns:['Select from Structure List', 'Select from Catalog'], table:{cols:cCols, rows:[cRow1({pr:{v:C.s1.pr, s:'cat'}}), cRow2('typed')]}},
+      {t:'Line 20 · purchasing', fields:[fld('Material group', `${C.s2.mg} ${C.s2.mgTxt}`, 'typed'), fld('Purchasing group', C.s2.pg, 'typed'), fld('Align Requirement Date', 'Manual Requirement Date', 'typed')]}], {type:1, hit:'Save', chip:`Requisition ${C.s2.pr} created`,
+      cap:`The planner adds a description-only line with item category Enhanced Limit (E): quantity 1 AU, expected value ${fn(C.s2.exp, 0)} AUD, overall limit ${fn(C.s2.limit, 0)} AUD, and a material group, without which the purchasing data is incomplete. The order is already released, so saving creates the requisition straight away.`}),
+    {v:'list', title:`Order ${C.order} · document flow`, cols:['Document', 'Number', 'Value', 'Status'],
+      rows:[['Maintenance order', C.order, '', 'Released'], ['Purchase requisition', `${C.s1.pr} / 10`, `${fn(C.s1.value)} AUD`, 'Awaiting approval'], ['Purchase requisition', `${C.s2.pr} / 10`, `Limit ${fn(C.s2.limit)} AUD, expected ${fn(C.s2.exp)} AUD`, 'Awaiting approval']], hit:'r2',
+      cap:'Two requisitions on one order: a fixed job on contract, and a limit for the unknown part. Ironbark will invoice the subfloor against the limit, which stage 7 follows.'}
+  ]
+};
+
+/* ---------- stage 7: supplier invoices matched to the entry sheets, then the payment run ---------- */
+// Tavrell's lean service PO lines use goods-receipt-based invoice verification, so an invoice matches what the entry sheets received.
+const gst = v => Math.round(v * 10) / 100;
+const INV = [
+  {sup:SV[0].supTxt, supNo:SV[0].sup, inv:E[0].inv, date:'23 Jan 2027', po:A.po[0], ses:E[0].ses, qty:E[0].qty, net:E[0].value, doc:'5105602231', due:'22 Feb 2027', pay:'1500004812', run:'18 Feb 2027'},
+  {sup:SV[1].supTxt, supNo:SV[1].sup, inv:E[1].inv, date:'4 Feb 2027', po:A.po[1], ses:E[1].ses, qty:E[1].qty, net:E[1].value, doc:'5105602318', due:'6 Mar 2027', pay:'1500004907', run:'4 Mar 2027'}
+];
+INV.forEach(x => { x.tax = gst(x.net); x.gross = x.net + x.tax; });
+// The limit line from stage 6: Ironbark's subfloor repair, recorded on an entry sheet as unplanned lines, then invoiced.
+const L = {po:'4500018292', ses:'1000004355', name:'Bay 3 subfloor repair, March 2027', inv:'IB-30915', date:'12 Mar 2027', period:'1 Mar 2027 to 5 Mar 2027', mdoc:'5000017702', doc:'5105602590',
+  lines:[{txt:'Concrete break-out and repour, bay 3', qty:'26 H', price:105, n:26}, {txt:'Concrete supply and pump hire', qty:'1 AU', price:1450, n:1}]};
+L.lines.forEach(x => { x.value = x.n * x.price; });
+L.net = L.lines.reduce((a, x) => a + x.value, 0); L.tax = gst(L.net); L.gross = L.net + L.tax;
+const apHome = (cap, hit = 'csi') => ({v:'home', title:'Home · accounts payable', items:[{k:'csi', label:'Create Supplier Invoice'}, {k:'msi', label:'Manage Supplier Invoices'}, {k:'map', label:'Manage Automatic Payments'}], hit, cap});
+const invHead = (x, typed) => [fld('Invoicing party', `${x.supNo} ${x.sup}`, typed ? 'typed' : 'cat'), fld('Invoice date', x.date, typed ? 'typed' : 'cat'), fld('Reference', x.inv, typed ? 'typed' : 'cat'),
+  fld('Gross amount', `${fn(x.gross)} AUD`, typed ? 'typed' : 'cat'), fld('Tax', `GST 10%: ${fn(x.tax)} AUD`, 'cat'), fld('Purchase order', x.po, typed ? 'typed' : 'cat')];
+const invPage = (head, secs, extra) => Object.assign({v:'op', title:'Create Supplier Invoice', head:Object.assign({t:'Supplier Invoice', btns:['Post', 'Simulate', 'Save as Draft']}, head), tabs:['Basic Data', 'Payment', 'Items', 'Notes', 'Attachments'], tab:0, secs}, extra);
+const invItems = (rows, bal) => ({t:`Purchase Order References (${rows.length})`, table:{cols:['PO item', 'Entry sheet', 'Received', 'Amount'], rows}, info:`Balance ${bal}`});
+const S7 = {
+  b:[
+    apHome(`Ironbark's invoice ${L.inv} for the bay 3 subfloor arrives on ${L.date}. It quotes PO ${L.po}, the limit line from stage 6.`),
+    invPage({sub:'New'}, [{fields:invHead({supNo:C.s1.sup, sup:C.s1.supTxt, date:L.date, inv:L.inv, gross:L.gross, tax:L.tax, po:L.po}, 1)}], {type:1, hit:'s0f5', bad:1,
+      chip:`Nothing received yet on PO ${L.po}: no entry sheet to match`,
+      cap:'On a limit line nothing has been received until someone records the work. The invoice has nothing to match, so accounts payable saves it as a draft and asks the planner.'}),
+    Object.assign({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:`Purchase order ${L.po} · limit item 10`}, tabs:SES_TABS, tab:1,
+      secs:[{fields:[fld('Service entry sheet name *', L.name, 'typed'), fld('Supplier invoice *', L.inv, 'typed'), fld('Purchase order *', L.po, 'typed')]},
+        {t:'Items (2) · unplanned services under limit item 10', table:{cols:['Item', 'Description', 'Quantity', 'Price', 'Value'],
+          rows:L.lines.map((x, j) => [`${(j + 1) * 10}`, {v:x.txt, s:'typed'}, {v:x.qty, s:'typed'}, {v:`${fn(x.price)} AUD`, s:'typed'}, `${fn(x.value)} AUD`])}}]}, {type:2, hit:'s1r1',
+      cap:`The planner, who saw the repair, records it against the limit line: one line for the labour and one for the concrete and pump. With no contract on the limit, the prices are typed from Ironbark's breakdown. ${fn(L.net)} AUD of the ${fn(C.s2.limit, 0)} AUD limit.`}),
+    {v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:`Service Entry Sheet ${L.ses}`, sub:`${L.name} · Status: Created`, btns:['Accept', 'Withdraw', 'Edit']}, tabs:SES_TABS, tab:1,
+      secs:[{fields:[fld('Supplier invoice', L.inv), fld('Purchase order', L.po), fld('Performance period', L.period)]}, {t:'Items (2)', table:{cols:['Item', 'Description', 'Value', 'Order'], rows:L.lines.map((x, j) => [`${(j + 1) * 10}`, esc(x.txt), `${fn(x.value)} AUD`, C.order])}}],
+      hit:'Accept', chip:`Accepted: goods receipt ${L.mdoc} posted`, cap:`Accepting posts the receipt to corrective order ${C.order}. Now there is something to invoice.`},
+    invPage({sub:`Draft · ${L.inv}`}, [{fields:invHead({supNo:C.s1.sup, sup:C.s1.supTxt, date:L.date, inv:L.inv, gross:L.gross, tax:L.tax, po:L.po})},
+      invItems(L.lines.map((x, j) => [`10 · line ${(j + 1) * 10}`, L.ses, x.qty, {v:`${fn(x.value)} AUD`, s:'cat'}]), '0.00 AUD')], {hit:'Post', chip:`Supplier invoice ${L.doc} posted`,
+      cap:`Accounts payable opens the draft again. The entry sheet lines are proposed, ${fn(L.net)} AUD plus GST matches the gross amount, and the balance is zero.`}),
+    {v:'list', title:`Purchase order ${L.po} · limit item 10`, cols:['Overall limit', 'Expected value', 'Received and invoiced', 'Still open'],
+      rows:[[`${fn(C.s2.limit)} AUD`, `${fn(C.s2.exp)} AUD`, `${fn(L.net)} AUD`, `${fn(C.s2.limit - L.net)} AUD`]], hit:'r0',
+      cap:`${fn(C.s2.limit - L.net)} AUD of the limit stays open as a commitment on the order until the planner marks the last entry sheet Final Entry, or purchasing sets Delivery Completed.`}
+  ],
+  a:[
+    apHome(`Marrowind's invoice ${INV[0].inv} for the January pruning arrives on ${INV[0].date}. The planner already accepted entry sheet ${INV[0].ses} in stage 5.`),
+    invPage({sub:'New'}, [{fields:invHead(INV[0], 1)}, invItems([['10', INV[0].ses, INV[0].qty, {v:`${fn(INV[0].net)} AUD`, s:'cat'}]], '0.00 AUD')], {type:2, hit:'Post', chip:`Supplier invoice ${INV[0].doc} posted`,
+      cap:`Accounts payable types the header and the PO. The system proposes what entry sheet ${INV[0].ses} received: 6 hours, ${fn(INV[0].net)} AUD. With GST the balance is zero, so the invoice posts without a block.`}),
+    invPage({sub:'New'}, [{fields:invHead(INV[1], 1)}, invItems([['10', INV[1].ses, INV[1].qty, {v:`${fn(INV[1].net)} AUD`, s:'cat'}]], '0.00 AUD')], {type:2, hit:'Post', chip:`Supplier invoice ${INV[1].doc} posted`,
+      cap:`Kestrel's ${INV[1].inv} matches entry sheet ${INV[1].ses} the same way. Price, quantity and receipt agree, so nobody has to release it.`}),
+    {v:'op', title:'Manage Automatic Payments', head:{t:`Payment run ${INV[0].run} · Tavrell Water`, sub:'Company code 1200 · payment method bank transfer · proposal', btns:['Release Proposal', 'Edit Proposal']}, tabs:['Proposal', 'Exceptions', 'Log'], tab:0,
+      secs:[{fields:[fld('Due by', '25 Feb 2027', 'cat'), fld('Items in proposal', '1', 'cat'), fld('Exceptions', '0', 'cat')]},
+        {t:'Proposal items', table:{cols:['Supplier', 'Invoice', 'Amount', 'Due'], rows:[[esc(INV[0].sup), INV[0].inv, `${fn(INV[0].gross)} AUD`, INV[0].due]]}}],
+      hit:'Release Proposal', chip:`Payment ${INV[0].pay} posted: ${fn(INV[0].gross)} AUD to Marrowind`,
+      cap:`Tavrell pays on 30-day terms in a weekly run. The ${INV[0].run} run picks up Marrowind, due on ${INV[0].due}. Kestrel is not due yet and goes in the ${INV[1].run} run.`},
+    {v:'list', title:`Order ${T.order} · document flow`, cols:['Line', 'Entry sheet', 'Invoice', 'Payment'],
+      rows:INV.map((x, j) => [`${esc(SV[j].short)}<br><small>PO ${x.po}</small>`, x.ses, `${x.doc}<br><small>${fn(x.gross)} AUD</small>`, `${x.pay}<br><small>${x.run}</small>`]), hit:'r1',
+      cap:'Each service line runs from requisition to payment with one document at each step, and the order shows all of them.'}
+  ]
+};
+
+/* ---------- stage 8: confirm the crew's hours, complete technically, settle, close ---------- */
+const K = {act:'MECH', rate:110, plan:8, actual:7.5, teco:'6 Feb 2027', clsd:'1 Mar 2027'};
+K.planLab = K.plan * K.rate; K.actLab = K.actual * K.rate;
+K.sv = SV[0].value + SV[1].value; K.planTot = K.planLab + K.sv; K.actTot = K.actLab + K.sv;
+K.jan = K.actLab + SV[0].value; K.feb = SV[1].value;
+const costs = lab => ({t:'Costs · plan and actual', table:{cols:['Cost element', 'Plan', 'Actual'], rows:[
+  [`Internal labour, ${K.act} ${K.rate} AUD/H`, `${fn(K.planLab)} AUD`, {v:`${fn(lab)} AUD`, s:lab ? 'cat' : 'guess'}],
+  [esc(SV[0].short), `${fn(SV[0].value)} AUD`, `${fn(SV[0].value)} AUD`], [esc(SV[1].short), `${fn(SV[1].value)} AUD`, `${fn(SV[1].value)} AUD`],
+  ['<b>Total</b>', `<b>${fn(K.planTot)} AUD</b>`, `<b>${fn(lab + K.sv)} AUD</b>`]]}});
+const tecoInfo = {t:'Set System Status', fields:[fld('Status', 'Complete Technically', 'typed'), fld('Reference date', K.teco, 'typed'), fld('Assigned notifications', 'Complete them too', 'cat')]};
+const S8 = {
+  b:[
+    wo(3, [{t:'Operations (2)', table:{cols:['Operation', 'Description', 'Control key', 'Work', 'Confirmed'], rows:[['0010', esc(T.op10), 'PM01 Internal', '8 H', {v:'0 H', s:'guess'}], ['0020', esc(T.op20), 'PM02 External', '0 H', 'Services received']]}}, tecoInfo],
+      {type:1, hit:'Set System Status', chip:`Order ${T.order} technically completed (TECO)`,
+       cap:`Both contractors are paid, so the planner completes the order technically on ${K.teco}. Nobody confirmed the crew's 7.5 hours on operation 0010.`}, 'REL', WO_BTNS),
+    wo(5, [costs(0)], {hit:'s00_2',
+      cap:`The order shows the contractors and nothing for Tavrell's own crew. PS-02's maintenance cost for the quarter is understated by ${fn(K.actLab)} AUD, and the work centre shows no actual hours for the day.`}, 'TECO', ['Save', 'Set System Status']),
+    wo(5, [costs(0), {t:'Set System Status', fields:[fld('Status', 'Complete (Business)', 'typed')]}], {type:1, hit:'Set System Status', bad:1,
+      chip:'Not possible: the order still carries a balance. Settle it first',
+      cap:'Trying to close straight away fails. The order still holds costs that have not been settled to the cost centre, so business completion is refused until month-end settlement has run.'}, 'TECO', ['Save', 'Set System Status'])
+  ],
+  a:[
+    {v:'list', title:'Perform Maintenance Jobs · my jobs · Northgate mechanical', cols:['Order and operation', 'Description', 'Start', 'Status'],
+      rows:[[`${T.order} / 0010`, esc(T.op10), T.opStart, '<span class="ms-pill">In Process</span>'], ['4100241 / 0010', 'Clarifier drive gearbox oil change', '19 Jan 2027 07:00', 'Released']], hit:'r0',
+      cap:`At the end of the day on ${T.planned}, the technician opens the job in Perform Maintenance Jobs.`},
+    {v:'op', title:'Perform Maintenance Jobs', head:{t:`Job ${T.order} / 0010`, sub:`${T.op10} · ${T.eqTxt}`, btns:['Record Time', 'Report Damage']}, tabs:['Job Details', 'Components', 'Time Confirmations', 'Attachments'], tab:2,
+      secs:[{t:'Record Time', fields:[fld('Technician', 'Northgate mechanical technician', 'cat'), fld('Work center', T.wc, 'cat'), fld('Work start', T.opStart, 'cat'), fld('Work end', '18 Jan 2027 14:30', 'typed'),
+        fld('Actual work', `${K.actual} H`, 'typed'), fld('Remaining work', '0 H', 'typed'), fld('Final Confirmation', 'Yes', 'typed')]}], foot:{btns:['Post', 'Cancel']}, type:1, hit:'Post',
+      chip:'Time confirmation posted · operation 0010 confirmed (CNF)',
+      cap:`${K.actual} hours against the 8 planned, with Final Confirmation ticked. The confirmation posts ${fn(K.actLab)} AUD of labour, ${K.actual} H at the ${K.act} activity rate, to the order.`},
+    wo(5, [costs(K.actLab)], {hit:'s00_2',
+      cap:`Now the order carries everything PS-02 cost in January: the crew and both contractors, ${fn(K.actTot)} AUD against ${fn(K.planTot)} AUD planned.`}, 'REL', WO_BTNS),
+    wo(5, [costs(K.actLab), tecoInfo], {type:1, hit:'Set System Status', chip:`Order ${T.order} technically completed (TECO) · call 2 completed in plan ${T.mp}`,
+      cap:`With the hours confirmed and both entry sheets marked Final Entry, the planner completes the order technically on ${K.teco}. That also completes call 2 in the maintenance plan.`}, 'REL', WO_BTNS),
+    {v:'list', title:`Maintenance plan ${T.mp} · scheduled calls`, cols:['Call', 'Planned date', 'Package', 'Status'],
+      rows:[['1', '18 Oct 2026', '3M', 'Completed'], ['2', T.planned, '3M', `<span class="ms-pill">Completed ${K.teco}</span>`], ['3', '18 Apr 2027', '3M', 'Scheduled'], ['4', '18 Jul 2027', '3M', 'Scheduled']], hit:'r1',
+      cap:'The plan has Completion Requirement set, so deadline monitoring creates call 3 only because call 2 is now completed. Left open, the April order would never arrive.'},
+    {v:'list', title:'Actual Settlement: Orders (KO8G) · periods 01 and 02/2027', cols:['Period', 'Order', 'Receiver', 'Settled'],
+      rows:[['01/2027', T.order, A.kostl, `${fn(K.jan)} AUD`], ['02/2027', T.order, A.kostl, `${fn(K.feb)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r1',
+      cap:`Month-end settlement moves the order's costs to cost centre ${A.kostl}: January's labour and pruning, then February's thermal imaging. The order's balance is zero.`},
+    wo(5, [costs(K.actLab), {t:'Set System Status', fields:[fld('Status', 'Complete (Business)', 'typed')]}], {type:1, hit:'Set System Status', chip:`Order ${T.order} closed (CLSD)`,
+      cap:`On ${K.clsd} the order is settled, with no open commitments, so the planner closes it. Nothing more can be posted to it.`}, 'TECO', ['Save', 'Set System Status'])
+  ]
+};
+
+/* ---------- stages 7 and 8: pay the contractors, then close the order ---------- */
+function stage7HTML(){
+  const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
+  return `${lead(7, 'Invoice and payment', '', `The contractors invoice. Accounts payable enters each invoice against its PO, and because Tavrell's lean service lines are invoiced against what was received, the system proposes exactly what the planner accepted on the entry sheets. Planned lines match straight away. A limit line has nothing to match until someone records the work, so its invoice waits for the entry sheet. The weekly payment run then pays whatever is due.`)}
+    <div class="sc-who">
+      <div><small>Who</small>Accounts payable, Tavrell Water</div>
+      <div><small>Planned lines</small><span>${INV[0].inv} Marrowind ${fn(INV[0].gross)} AUD, ${INV[1].inv} Kestrel ${fn(INV[1].gross)} AUD</span></div>
+      <div><small>Limit line</small><span>${L.inv} Ironbark ${fn(L.gross)} AUD, on PO <span class="mono">${L.po}</span></span></div>
+      <div><small>Payment terms</small>30 days, weekly payment run</div>
+    </div>
+    <div class="sc-apps">${appChip('F0859')}${appChip('F2027')}${appChip('F0770')}</div>
+  </section>
+  ${playerHTML(KEY, ['Limit line · invoice before entry sheet', '', 'Nothing to match, entry sheet, then post'], ['Planned lines · match and pay', 'acc', 'Two invoices post, one payment run'])}
+  <section class="panel">
+    <h3>What makes an invoice post first time</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Why</th></tr>
+      ${row('Accepted entry sheet', 'With invoices matched to receipts, the entry sheet is the receipt. No accepted sheet means nothing to invoice, which is why the planner records the limit work as soon as it is done.')}
+      ${row('Invoice number on the sheet', `Stage 5 typed the invoice number into each entry sheet, so accounts payable can find the right receipt when the invoice arrives. ${INV[0].inv} and ${INV[1].inv} each point at one sheet.`)}
+      ${row('Prices agreed first', 'The contract price and the quote went onto the order in stage 3, so the PO, the entry sheet and the invoice all carry the same price. A price on the invoice that differs from the PO blocks it for payment.')}
+      ${row('Limit line', `Unplanned lines go on the entry sheet with the supplier's breakdown. Each one draws down the limit, and the rest, here ${fn(C.s2.limit - L.net)} AUD, stays open as a commitment on the order until the line is finished.`)}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">SAP's help for the entry sheet app says the same order: once the entry sheet is approved, the goods receipt is created, and only then can the invoice be created, checked and posted (${src('Manage Service Entry Sheets - Lean Services', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/4ac8acf820ad41a8a5841420085ba68d.html')}). Whether a PO line is invoiced against receipts is a purchasing setting; Tavrell uses it on every lean service line.</p>
+  </section>
+  ${nextBox(8, 'confirm, complete and settle', 'The crew confirms its hours, the planner completes the order, month-end settlement moves the costs to the cost centre, and the order is closed.')}`;
+}
+function stage8HTML(){
+  const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
+  return `${lead(8, 'Confirm, complete and settle', '', `Paying the contractors does not finish the order. Tavrell's own crew did operation 0010, and those hours only reach the order when the technician confirms them. Then the planner completes the order technically, which also completes the call in the maintenance plan. Month-end settlement moves the order's costs to the maintenance cost centre, and once nothing is left on the order it is closed.`)}
+    <div class="sc-who">
+      <div><small>Who</small>Technician, then the maintenance planner</div>
+      <div><small>Order</small>${T.order}, call 2 of plan ${T.mp}</div>
+      <div><small>Actual cost</small>${fn(K.actTot)} AUD: crew ${fn(K.actLab)}, contractors ${fn(K.sv)}</div>
+      <div><small>Settles to</small>Cost centre ${A.kostl}</div>
+    </div>
+    <div class="sc-apps">${appChip('F5104A')}${appChip('W0017')}${tcode('KO8G', 'Actual settlement, collective')}${tcode('IP10', 'Schedule maintenance plan')}</div>
+  </section>
+  ${playerHTML(KEY, ['Completed without the hours', '', 'Crew cost missing, close refused'], ['Confirm, complete, settle, close', 'acc', 'Full cost on the order, next call released'])}
+  <section class="panel">
+    <h3>The order, step by step to closed</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What it does</th></tr>
+      ${row('Confirm hours', `Record Time with Final Confirmation posts actual work at the work centre's activity rate, here ${K.actual} H at ${K.rate} AUD, and marks the operation confirmed.`)}
+      ${row('Final Entry', 'Sets Delivery Completed on the PO line, so no commitment is left on the order for that contractor. On the limit line it also releases what was not used.')}
+      ${row('TECO', 'Complete Technically says the work is done. Assigned notifications can be completed with it, and the maintenance plan marks the call completed.')}
+      ${row('Settle', `The settlement rule, created from the order type's settlement profile, sends 100% to cost centre ${A.kostl}. January settled the crew and the pruning, February the thermal imaging.`)}
+      ${row('Close', 'Complete (Business) closes the order once it is settled and nothing is open. Nothing more can be posted to it.')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Why technical completion matters to the plan: a call counts as completed when its order is technically completed. With <b>Completion Requirement</b> set on the plan, the system creates the next call only after the previous one is completed, so an order left open quietly stops the next quarter's visit (${src('Completion Requirement', 'https://help.sap.com/doc/2194c1536ca9b54ce10000000a174cb4/1610%20002/en-US/faa6ce5314894208e10000000a174cb4.html')}, ${src('Completion of Call Dates', 'https://help.sap.com/doc/2194c1536ca9b54ce10000000a174cb4/1610%20002/en-US/fda6ce5314894208e10000000a174cb4.html')}). Without it, the plan keeps calling on planned dates even when the last order is still open.</p>
+    <p style="margin-top:10px;font-size:.88rem">Corrective order ${C.order} closes the same way: the crew's hours on operation 0010, Final Entry on Ironbark's last entry sheet, technical completion, which also completes the maintenance request it came from, settlement, then business completion.</p>
+  </section>
+  ${nextBox(9, 'what it adds up to', 'What putting services on the task list saves across the whole cycle, and where to look when an order, requisition, invoice or plan looks wrong.')}`;
+}
+/* ---------- page ---------- */
+const BUILT = 9;  // stages built so far
+const KEY = '<div class="sc-key"><span><i class="k-cat"></i>Filled by the system</span><span><i class="k-typed"></i>Typed by the planner</span><span><i class="k-guess"></i>Guessed or missing</span><span><i class="k-off"></i>Locked on the task list</span></div>';
+const lead = (n, t, chip, p) => `<section class="panel"><div class="sc-head"><h2>Stage ${n} · ${esc(t)}</h2>${chip ? `<span class="chip watch">${chip}</span>` : ''}</div><p class="sc-lead" style="margin-top:8px">${p}</p>`;
+const who = () => `<div class="sc-who">
+      <div><small>Who</small>${esc(T.who)}</div>
+      <div><small>Company code and plant</small>${esc(T.cc)} · ${esc(T.plant)}</div>
+      <div><small>Asset</small>${esc(T.eqTxt)}, equipment ${T.eq}</div>
+      <div><small>Task list and plan</small>General task list ${T.tlType}/${T.tl}/${T.tlc}, plan ${T.mp}, every 3 and 12 months</div>
+    </div>`;
+const nextBox = (n, t, p) => `<section class="panel sc-next"><div class="sc-soon"><b>Next: stage ${n}, ${esc(t)}</b><span class="muted" style="font-size:.86rem">${p}</span></div><a class="btn primary" href="#stage${n}">Go to stage ${n}</a></section>`;
+const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const H = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/';
+
+function stage1HTML(){
+  return `${lead(1, 'Put the services on the task list', '', `Tavrell's raw water pump station PS-02 gets the same outside work every quarter: a contractor prunes the vegetation along the fence and an electrician thermal-images the motor control switchboard. The maintenance planner adds both services to the task list once, from the catalogue. Every order the maintenance plan creates from that task list then arrives with the services already on it.`)}
+    ${who()}
+    <div class="sc-apps">${appChip('W0021')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">The task list says <b>what</b> has to happen. Who does it and at what price is decided on each order, so the task list keeps price and supplier locked and lets the planner change only quantity and unit. Lean services sit on the Services tab of the operation's details, as non-stock items (category N). The details also have a Limits tab, but limits for unknown work belong on orders rather than task lists.</p>
+  </section>
+  ${playerHTML(KEY, ['Long text only', '', '72 fields a year, typed from the long text'], ['Services on the task list', 'acc', '2 searches and 2 quantities, once'])}
+  <section class="panel">
+    <h3>Which control key</h3>
+    <p style="margin-top:6px;font-size:.88rem">Tavrell keeps its contractor lines on a separate operation called <b>Services</b>, with control key PM02, next to the operations its own crew does. Work orders that buy lean services run in the order type's <b>Enhanced Procurement Mode</b>, which accepts PM02 but rejects operations whose control key makes them a service (PM03 in the standard system) with message EAM_SERVPROC014. Orders already carrying PM03 operations finish the old way. SAP's documented standard puts lean services on the operation itself instead; stage 7 compares the two.</p>
+    <p style="margin-top:10px;font-size:.88rem">The Services tab also has an Outline Agreement column, and as of 2023 FPS02 a Select from Contract function, so a contract price can travel from the task list into the order. Whether that button shows depends on the release. Tavrell leaves it empty and picks the contract on the order, because contracts change more often than task lists.</p>
+  </section>
+  ${nextBox(2, 'the scheduler calls the work order', `The maintenance plan's deadline monitoring creates the January order, and the two services come with the Services operation 0020.`)}`;
+}
+function stage2HTML(){
+  const row = (a, b, c) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  return `${lead(2, 'The scheduler calls the work order', '', `Maintenance plan ${T.mp} points at task list ${T.tl} through its maintenance item. Deadline monitoring runs every night. When a call reaches its call horizon, the plan creates the work order, and the order copies the due operations from the task list together with everything linked to them, including the services. The planner opens an order that already says what has to be bought.`)}
+    ${who()}
+    <div class="sc-apps">${tcode('IP30', 'Deadline monitoring')}${tcode('IP10', 'Schedule maintenance plan')}${appChip('W0017')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">The Schedule Maintenance Plan app does the same as IP10 for one plan, including a manual call. The item is set to <b>Do Not Release Immediately</b>, so the order is created but not released. Releasing is what creates the requisitions, and the planner wants to check dates and prices first (stage 3).</p>
+  </section>
+  ${playerHTML(KEY, ['Task list without services', '', 'Order arrives empty, lines typed each quarter'], ['Task list with services', 'acc', 'Order arrives with both service lines'])}
+  <section class="panel">
+    <h3>What SAP confirms, and what is inferred</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked on help.sap.com for S/4HANA on-premise (2022 to 2025 FPS02) on 1 Dec 2026, against the steps in a lean services training session.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
+      ${row('<b>Services on the task list</b>', `Lean services can be added to task list operations, as a description or from the product master, with item category N by default or E. Only quantity and unit can be changed. Valid as of S/4HANA 2022. ${src('Process Task List', H + 'e72f747389b340229f7fa343975bfa57/1454645764646a2be10000000a441470.html')}, ${src('2022 release note', H + 'e296651f454c4284ade361292c633d69/a13046a7fa9540fca482d4e999bdb2d9.html')}`, '<span class="chip good">Confirmed</span>')}
+      ${row('<b>Plan to order</b>', `The task list for the order is assigned to the maintenance item. Scheduling (IP10, or deadline monitoring IP30 and IP30H) creates a call object for each due item. ${src('Maintenance Plan', H + 'f7d969cde600466b96094e772632c3f3/617ac253d0a4b54ce10000000a174cb4.html')}, ${src('Scheduling', H + 'f7d969cde600466b96094e772632c3f3/2d396b50389ff015e10000000a44176d.html')}`, '<span class="chip good">Confirmed</span>')}
+      ${row('<b>Task list to order</b>', `Assigning a task list copies its data into the order. Assigning task list operations "also copies all linked resources like components, services", with the current price from an outline agreement if one is set. ${src('Working with Task Lists', H + 'e72f747389b340229f7fa343975bfa57/63158c45866341dc8f406d8b343062c4.html')}`, '<span class="chip good">Confirmed</span>')}
+      ${row('<b>Services in a plan-generated order</b>', 'No single SAP page says this in one sentence. It follows from the two rows above, and the training system showed it.', '<span class="chip watch">Inferred</span>')}
+      ${row('<b>Dates on the service line</b>', `Default Align to Start Date of the operation. Manual Requirement Date lets the planner set start and finish, and they are then no longer moved when the order is rescheduled. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}`, '<span class="chip good">Confirmed</span>')}
+      ${row('<b>Control key PM03</b>', `Orders configured for lean services do not support operations defined as a service by their control key (PM03); use PM02. Error EAM_SERVPROC014 is in KBA 3394009. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}`, '<span class="chip good">Confirmed</span>')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Worth knowing when a plan order looks wrong: SAP has a known pattern where an order created from a maintenance plan does not contain all the task list operations (KBA 3720203). Check the package assignment and task list change status first.</p>
+  </section>
+  ${nextBox(3, 'check, price and release', 'The planner fixes the service dates, takes the price from the contract or the quote, and releases the order. Each service line becomes a requisition.')}`;
+}
+function stage3HTML(){
+  const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
+  return `${lead(3, 'Check, price and release', '', `The order is ready to release except for two things the task list could not know: when each contractor will actually do the work, and at what price. The planner sets real dates, takes Marrowind's price from the contract, enters Kestrel's quote, and releases. Release creates a requisition for each service line, account-assigned to the order, and from there the usual approval and PO process takes over.`)}
+    ${who()}
+    <div class="sc-apps">${appChip('W0017')}</div>
+  </section>
+  ${playerHTML(KEY, ['A token price to get it released', '', 'One-day period, wrong price, a PO change later'], ['Checked, then released', 'acc', 'Real dates, contract and quote prices, 2 requisitions'])}
+  <section class="panel">
+    <h3>What to check before release</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Check</th><th>Why</th></tr>
+      ${row('Service dates', 'They become the PO period. The service entry sheet only accepts a performance period inside it, so a period that is too short means a PO change before the contractor can be paid. Choose Manual Requirement Date and give the contractor a realistic window.')}
+      ${row('Price and supplier', 'Pick the outline agreement on a catalogue service; the search already lists only the contracts for that service. With no contract, enter the quoted price and the desired supplier, and put the quote number in the requirement tracking number. A line with neither cannot be saved: Enter Valuation Price.')}
+      ${row('Every line complete', 'Release sends the lines to purchasing. Fix them first; changing a released line later can send an approved requisition back for approval.')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Each service line has a <b>Reservation/Purc.req</b> setting. Tavrell's order type defaults it to From release, so nothing goes to purchasing while the planner is still checking. On release the setting reads Immediately and each line gets its own requisition, so each contractor's line is approved and ordered on its own. The default and whether lines share one requisition are order type settings.</p>
+  </section>
+  ${nextBox(4, 'approval and purchase order', 'The financial delegate approves both requisitions in one inbox, and two purchasing officers turn them into purchase orders.')}`;
+}
+function stage4HTML(){
+  const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
+  return `${lead(4, 'Approval and purchase order', '', `From here the requisitions are ordinary lean service requisitions. Flexible workflow finds the financial delegate for the cost centre order ${T.order} settles to, exactly as in the Service Catalog scenario. The contract line and the quoted line then go to different purchasing groups, because each service product carries its own. The order stays the account assignment all the way through, so the cost lands on the order.`)}
+    <div class="sc-who">
+      <div><small>Requisitions</small><span><span class="mono">${SV[0].pr}</span> · ${fn(SV[0].value)} AUD, <span class="mono">${SV[1].pr}</span> · ${fn(SV[1].value)} AUD</span></div>
+      <div><small>Workflow used</small>1 · Up to 10,000 AUD, for each</div>
+      <div><small>Financial delegate</small>${esc(A.approver)}, cost centre ${A.kostl}</div>
+      <div><small>Purchase orders</small><span><span class="mono">${A.po[0]}</span> Marrowind, <span class="mono">${A.po[1]}</span> Kestrel</span></div>
+    </div>
+    <div class="sc-apps">${appChip('F0401A')}${tcode('ME21N', 'Create Purchase Order')}${appChip('F0842A')}</div>
+  </section>
+  ${playerHTML('', ['Approval · financial delegate', '', 'Both lines approved in one inbox'], ['Purchase orders · two purchasing groups', 'acc', 'Contract line and quoted line ordered'])}
+  <section class="panel">
+    <h3>What the plant maintenance side adds</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Why it matters</th></tr>
+      ${row('The approver comes from the order', `The requisition's account assignment is the order (category F). The workflow takes the responsible cost centre from it, here ${A.kostl}, so the delegate for maintenance at Northgate approves, not whoever raised it.`)}
+      ${row('One requisition per line', 'Each line is approved and ordered on its own. A query on the Kestrel quote does not hold up Marrowind, who can start on 18 January.')}
+      ${row('The purchasing group comes from the service', 'Pruning goes to F01 Facilities subcontractors, thermal imaging to E02 Electrical and mechanical. Nobody routes the requisition by hand.')}
+      ${row('Contract lines can order themselves', 'The Marrowind line has a contract as source of supply. With automatic PO creation switched on for that supplier, as in the Service Catalog scenario, the PO would need no buyer at all.')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Changing a service line on the order after the requisition is approved can send the requisition back for approval. That is why stage 3 checks dates and prices before release.</p>
+  </section>
+  ${nextBox(5, 'service entry sheet', 'The contractors do the work and invoice. The planner records each job on a lean service entry sheet, and the receipt posts to the order.')}`;
+}
+function stage5HTML(){
+  const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
+  return `${lead(5, 'Service entry sheet', '', `Marrowind pruned the fence line on 21 and 22 January, and Kestrel imaged the switchboard on 3 February. The planner, who knows the work was done, records each job against its PO in ${APP.F2027.n}. The sheet takes the order from the PO, so nobody chooses a cost centre, and accepting it posts the goods receipt to the order.`)}
+    <div class="sc-who">
+      <div><small>Who</small>${esc(T.who)}</div>
+      <div><small>Entry sheets</small><span><span class="mono">${E[0].ses}</span> Marrowind, <span class="mono">${E[1].ses}</span> Kestrel</span></div>
+      <div><small>Invoices</small>${E[0].inv} · ${E[1].inv}</div>
+      <div><small>Posted to</small>Order ${T.order}, settled to ${A.kostl}</div>
+    </div>
+    <div class="sc-apps">${appChip('F2027')}${appChip('W0017')}</div>
+  </section>
+  ${playerHTML(KEY, ['Kestrel · one visit', '', 'Sheet, accept, receipt'], ['Marrowind · six hours', 'acc', 'Sheet, accept, receipt, order updated'])}
+  <section class="panel">
+    <h3>What to watch on an order's entry sheet</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Why</th></tr>
+      ${row('The period must fit the PO', `Marrowind's two days fit the 18 to 29 January window from stage 3. Had the line kept its one-day period on 18 January, the sheet would refuse 21 January and the PO would need changing first.`)}
+      ${row('Account assignment is not changed here', 'The order comes from the PO. Costs reach the cost centre when the order settles at month end, not on the sheet.')}
+      ${row('Who records it', 'Tavrell lets the planner who saw the work, or the work centre supervisor, record and accept. With no approval workflow on entry sheets, the receipt posts on Accept. A larger site could add the entry sheet workflow from the Service Catalog scenario.')}
+    </table></div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">SAP's help confirms the last screen: once the entry sheet is approved, the receipt posts and the Received Quantity is updated in the maintenance order (${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}).</p>
+  </section>
+  ${nextBox(6, 'a corrective order and a limit item', 'Not every job is planned. A broken floor needs a contract service now and a limit for the part nobody can price yet.')}`;
+}
+function stage6HTML(){
+  const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
+  return `${lead(6, 'A corrective order and a limit item', '', `The coating in filter gallery bay 3 at Northgate has failed. An operator reports it with Create Maintenance Request, and the planner turns the request into corrective order ${C.order}. There is no task list for this, so the planner builds the order by hand: a catalogue service on Ironbark's contract for the coating, and, once the concrete underneath turns out to be broken, an enhanced limit item for the repair nobody can price yet. The old habit of a PM03 operation for the contractor no longer saves in an order type set up for lean services.`)}
+    <div class="sc-who">
+      <div><small>Who</small>${esc(T.who)}</div>
+      <div><small>Order</small>${C.order} · ${C.ot} ${C.otTxt}</div>
+      <div><small>Services</small>${C.s1.mat} on contract ${C.s1.oa}, then a limit item of ${fn(C.s2.limit, 0)} AUD</div>
+      <div><small>Requisitions</small><span><span class="mono">${C.s1.pr}</span> coating, <span class="mono">${C.s2.pr}</span> limit</span></div>
+    </div>
+    <div class="sc-apps">${appChip('F1511A')}${appChip('W0017')}</div>
+  </section>
+  ${playerHTML(KEY, ['A PM03 operation for the contractor', '', 'Save stops with EAM_SERVPROC014'], ['Services and a limit on the operation', 'acc', 'Contract price, then a limit for the unknown'])}
+  <section class="panel">
+    <h3>Which kind of line</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>The work</th><th>Line on the order</th><th>What gets bought</th></tr>
+      ${row('Known and in the catalogue', 'Service line, item category N, from the service product', 'Quantity times the contract or quoted price')}
+      ${row('Known, not in the catalogue', 'Service line, item category N, as a description with material group', 'Quantity times a price the planner enters')}
+      ${row('Not known yet', 'Limit line, item category E, with expected value and overall limit', 'Up to the limit, entered on entry sheets as the work is done')}
+      ${row('Where the lines go at Tavrell', 'The Services operation, control key PM02', 'The service and limit lines on it, each with its own requisition')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">SAP's help for adding lean services to an order describes the N and E item categories and the PM03 restriction (${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}). Saving the limit line on a released order creates its requisition straight away because Tavrell's order type creates requisitions on release; that timing is configuration.</p>
+    <p style="margin-top:10px;font-size:.88rem">It also works the other way round: a requisition raised first in Manage Purchase Requisition Professional, with account assignment F and the order number. That suits a one-off buy, but lines raised that way are not on the order's Services tab, so the planner loses the overview.</p>
+  </section>
+  ${nextBox(7, 'invoice and payment', 'The contractors invoice. Accounts payable matches each invoice to what the entry sheets received, including the limit line, and the payment run pays them.')}`;
+}
+function stage9HTML(){
+  const r3 = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
+  const r4 = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  return `<section class="panel"><div class="sc-head"><h2>Stage 9 · What it adds up to</h2></div>
+    <p class="sc-lead" style="margin-top:8px">The quarterly PS-02 visit now runs from the task list to a closed, settled order without anyone retyping a service. The planner's work moved from typing lines to checking them: dates, contract and quote, once per order. Unplanned work uses the same Services tab, with a limit item for what cannot be priced.</p>
+  </section>
+  <section class="panel">
+    <h3>Stage by stage</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who</th><th>What the system did</th><th>What a person did</th></tr>
+      ${r4('1 · Task list', 'Planner, once', 'Description, item category, unit, material group and purchasing group from the service product', 'Two searches and two quantities')}
+      ${r4('2 · Scheduler', 'Maintenance plan', `Called order ${T.order} on ${T.called} with both service lines`, 'Nothing')}
+      ${r4('3 · Release', 'Planner', 'Contract price and supplier, G/L account, two requisitions', 'Dates for both lines, Kestrel and its quote')}
+      ${r4('4 · Approval and PO', 'Delegate and buyers', 'Found the approver from the order, routed each line to its purchasing group', 'Two approvals, two POs checked')}
+      ${r4('5 · Entry sheet', 'Planner', 'Order and G/L account from the PO, receipt posted to the order', 'Name, invoice, period and quantity for each job')}
+      ${r4('6 · Corrective order', 'Planner', 'Contract price, requisitions for both lines', 'The services, the limit and its dates')}
+      ${r4('7 · Invoice and payment', 'Accounts payable', 'Proposed what the entry sheets received, matched price and quantity, picked due invoices for the run', 'Invoice headers typed, the limit line recorded before invoicing, one proposal released')}
+      ${r4('8 · Close', 'Technician and planner', 'Labour cost from the activity rate, call 2 completed in the plan, costs settled to the cost centre', 'Hours confirmed, technical completion, business completion')}
+    </table></div>
+    <div class="sc-tbl-wrap" style="margin-top:12px"><table class="sc-tbl"><tr><th>For PS-02 in a year (four calls)</th><th>Long text only</th><th>Services on the task list</th></tr>
+      ${r3('Service lines typed', '8, about 72 fields', '0 (2 lines set up once)')}
+      ${r3('Material groups guessed', '8', '0, from the service product')}
+      ${r3('Checks before release', 'About 9 fields an order', 'About 9 fields an order, on lines that are already right')}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>When something looks wrong</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The questions a planner or buyer brings to the system team, with the first place to look. KBA numbers are SAP knowledge base articles.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>Likely cause</th><th>Where to look</th></tr>
+      ${r3('A plan order arrives without its services', 'The services were added to the task list after the order was created, sit on an operation whose package is not due, or the maintenance item points at another task list group counter.', 'The maintenance item\'s task list, the operation\'s package and Services tab. An order keeps what it copied when it was created.')}
+      ${r3('A plan order is missing operations', 'Package assignment or task list change status.', 'KBA 3720203.')}
+      ${r3('Save stops with EAM_SERVPROC014', 'An operation with a service control key (PM03) in an order type set up for lean services.', 'Use PM02, or put the services on an internal operation. KBA 3394009.')}
+      ${r3('The order is released but no requisition appears', 'The order type creates requisitions at a different point, or a line is incomplete.', 'Order type settings and the line\'s material group, purchasing group and price. KBA 2636073.')}
+      ${r3('An approved requisition is back in approval', 'A service line on the order was changed after approval.', 'The order\'s change history. KBA 3583669.')}
+      ${r3('Saving stops with Enter Valuation Price', 'A service line with no contract and no price.', 'Pick the outline agreement, or enter the quoted price and desired supplier. Not a token 1.00 AUD.')}
+      ${r3('The entry sheet refuses the performance period', 'The work was done outside the PO period, which came from the line\'s dates.', 'Change the PO period, and next time set Manual Requirement Date before release.')}
+      ${r3('The entry sheet goes over the limit', 'The limit item on the order is used up.', 'Raise the overall limit on the order line. The change goes through approval again.')}
+      ${r3('The invoice finds nothing to match', 'No entry sheet has been accepted, so nothing has been received. Common on limit lines, where the invoice often comes first.', 'The PO history. Record and accept the entry sheet, then post the draft invoice.')}
+      ${r3('The order shows only the contractors\' costs', 'The crew\'s hours were never confirmed.', 'The operation\'s confirmations. Confirm the hours before technical completion.')}
+      ${r3('The next plan order never arrived', 'The plan has Completion Requirement set and the previous order is not technically complete.', 'The plan\'s call history, then the open order. Complete the order, or complete the call in the plan.')}
+      ${r3('Business completion is refused', 'Costs not yet settled, or an open commitment such as a limit line nobody marked Final Entry.', 'The order\'s settlement for the period, and the PO line\'s Delivery Completed indicator.')}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Tavrell vs SAP standard</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Tavrell's set-up on this page compared with SAP's documented standard for S/4HANA 2025 FPS02, checked on help.sap.com on 1 Dec 2026. Each row says whether Tavrell follows the standard, picked one of its options, or does it differently.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Topic</th><th>Tavrell on this page</th><th>SAP standard</th><th>Verdict</th></tr>
+      ${r4('Where the contractor lines sit', 'A separate operation 0020 Services, control key PM02, holds the lean services. The other operations are for Tavrell\'s own crew.', `Lean services go on the operation itself, on a suboperation, or on two suboperations under a grouping operation. A PM02 operation is the other way of buying external work: the operation itself is purchased. SAP does not describe lean services on a PM02 operation. ${src('Internal and external work', H + 'e72f747389b340229f7fa343975bfa57/48e7a2a68b9f4e548a08fe6cd99f2a64.html')}, ${src('External work', H + 'e72f747389b340229f7fa343975bfa57/59d6984797b141a496745e5205b56602.html')}`, '<span class="chip watch">Differs</span>')}
+      ${r4('When requisitions are created', 'On release. Each line shows Reservation/Purc.req From release, then Immediately with its own requisition.', `Only on release is the default, when the order type's Res./purch.req indicator is not set. The other options are Immediately and Immediately with a blocking indicator, and each line can override it. Whether lines share one requisition is the order type's collective requisition setting. ${src('Requirements Planning', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/efc7922405fd4d56b7571930c5eaa798/68c7b65334e6b54ce10000000a174cb4.html')}`, '<span class="chip good">Standard</span>')}
+      ${r4('How the order is released', 'Set System Status, then Release, in Change Maintenance Order on the SAP Web UI.', `The same menu is standard for orders not processed by phases. SAP's newer apps use Change Status in Manage Maintenance Orders (F5241), and the phase model of scope items 4HH and 4HI. ${src('Changing the System Status in the Order', H + 'e72f747389b340229f7fa343975bfa57/8816295411158c24e10000000a4450e5.html')}`, '<span class="chip good">Standard</span>')}
+      ${r4('Service dates', 'Manual Requirement Date, so each contractor gets a realistic window.', `Align to Start Date is the default. Align to Finish Date and Align with Work Center are also offered. Manual dates are not moved when the order is rescheduled. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}`, '<span class="chip">Option chosen</span>')}
+      ${r4('Price and supplier', 'Contract picked on the order; the quote entered by the planner when there is no contract.', `Outline agreement and item are copied into the requisition. A line with neither needs a valuation price. The token price in stage 3 is a workaround, not a process. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}`, '<span class="chip good">Standard</span>')}
+      ${r4('Unknown work', 'A limit line with expected value and overall limit.', `Item category Enhanced Limit (E) with an Expected Value and an Overall Limit. Custom item categories can be configured instead. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')}`, '<span class="chip good">Standard</span>')}
+      ${r4('Approving the entry sheet', 'No approval workflow: the receipt posts when the planner accepts.', `The service performer submits the sheet and a responsible person approves it; then the receipt posts and the Received Quantity on the order is updated. ${src('Lean Services in the Phase Model', H + 'e72f747389b340229f7fa343975bfa57/0547e360c48c4e7d8b119f183cdc497a.html')}`, '<span class="chip watch">Differs</span>')}
+      ${r4('Matching the invoice', 'The invoice is entered with the PO. What the accepted entry sheets received is proposed, and it posts when the balance is zero.', `Once the entry sheet is approved, the receipt is created and the invoice can be created, checked and posted. A limit line is invoiced the same way, after unplanned lines are recorded on an entry sheet. ${src('Manage Service Entry Sheets - Lean Services', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/4ac8acf820ad41a8a5841420085ba68d.html')}`, '<span class="chip good">Standard</span>')}
+      ${r4('Finishing the external work', 'Final Entry on the last entry sheet of each line.', `Final Entry sets Delivery Completed on the PO item after approval. In orders processed by phases, the operation then gets status SECF. ${src('Lean Services in the Phase Model', H + 'e72f747389b340229f7fa343975bfa57/0547e360c48c4e7d8b119f183cdc497a.html')}`, '<span class="chip good">Standard</span>')}
+      ${r4('Recording the crew\'s time', 'Technicians use Record Time in Perform Maintenance Jobs, with Final Confirmation.', `Perform Maintenance Jobs (F5104A) lists released orders that are not processed by phases too, but SAP designed it for scope items 4HH and 4HI and says not every feature works without the phase model. ${src('Perform Maintenance Jobs', H + 'e72f747389b340229f7fa343975bfa57/3da57072a73444f18b5ad8785bc2900e.html')}`, '<span class="chip">Option chosen</span>')}
+      ${r4('Completing and settling', 'Complete Technically, month-end settlement to the cost centre, then Complete (Business).', `The same Set System Status menu sets Complete Technically and Complete (Business). The settlement rule comes from the settlement profile, on release or on completion. ${src('Settle the Maintenance Order', H + 'e72f747389b340229f7fa343975bfa57/b1cc9b3e5fbe43a7b01d212586f805c9.html')}, ${src('Changing the System Status in the Order', H + 'e72f747389b340229f7fa343975bfa57/8816295411158c24e10000000a4450e5.html')}`, '<span class="chip good">Standard</span>')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Following the standard on the first row would mean putting the two services on operation 0010, or on a suboperation of it, and dropping the PM02 Services operation. The rest of the flow would stay the same.</p>
+  </section>
+  <section class="panel">
+    <h3>Habits worth keeping</h3>
+    <ul class="j-list">
+      <li>Put recurring outside work on the task list as services, not in the long text.</li>
+      <li>Leave price and supplier to the order, and pick the contract there.</li>
+      <li>Set real service dates before release; they become the PO period.</li>
+      <li>Use a limit item for work nobody can price, never a quantity that stands in for dollars.</li>
+      <li>Keep the contractor lines on a PM02 Services operation; keep PM03 out of order types set up for lean services.</li>
+      <li>Record the limit work on an entry sheet as soon as it is done, so the invoice has something to match.</li>
+      <li>Confirm the crew's hours, mark the last entry sheet Final Entry, then complete technically. The next plan call waits for it.</li>
+    </ul>
+    <p style="margin-top:10px;font-size:.88rem">A small business with one plant and one planner runs the same set-up: services on the few task lists that need outside work, contracts with its regular contractors, and two approval levels. The saving is the same, just smaller in number.</p>
+  </section>`;
+}
+function render(i){
+  const v = document.getElementById('view');
+  S.tok++;
+  S.frames = [S1, S2, S3, S4, S5, S6, S7, S8][i] || null;
+  v.innerHTML = railHTML(i) + [stage1HTML, stage2HTML, stage3HTML, stage4HTML, stage5HTML, stage6HTML, stage7HTML, stage8HTML, stage9HTML][i]();
+  window.scrollTo(0, 0);
+  v.querySelectorAll('.sc-st').forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1); });
+  const p = document.getElementById('scPlay'); if (p){ S.idx = 0; p.onclick = onPlay; document.getElementById('scPrev').onclick = () => goStep(-1); document.getElementById('scNext').onclick = () => goStep(1); run(); }
+}
+function route(){ const m = /^#stage([1-9])$/.exec(location.hash); render(m ? +m[1] - 1 : 0); }
+window.addEventListener('hashchange', route);
+route();
+</script>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavrell S/4HANA Walkthroughs</title>
+<meta name="description" content="End-to-end SAP S/4HANA 2025 procurement walkthroughs, requisition to payment, for a fictional company. Each stage shows the screens, who acts, and what SAP confirms.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tavrell S/4HANA procurement walkthroughs">
+<meta property="og:description" content="End-to-end SAP S/4HANA 2025 procurement walkthroughs, requisition to payment, for a fictional company.">
+<meta property="og:url" content="https://willrenzo39.github.io/tavrell-walkthroughs/">
+<meta property="og:image" content="https://willrenzo39.github.io/tavrell-walkthroughs/img/enhanced-limit-infrastructure.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F3F5F7;--surface:#FFFFFF;--ink:#16202A;--muted:#5A6573;--line:#D9DFE6;--accent:#0D6B66;--accent-soft:#DCEFEC;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0F1519;--surface:#161E24;--ink:#E4EAEE;--muted:#97A5B1;--line:#2A3540;--accent:#44B7AE;--accent-soft:#163532;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1519;--surface:#161E24;--ink:#E4EAEE;--muted:#97A5B1;--line:#2A3540;--accent:#44B7AE;--accent-soft:#163532;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 28px}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(1.8rem,4vw,2.5rem)}
+h2{font-size:1.2rem}
+.lede{color:var(--muted);max-width:62ch;margin:12px 0 0}
+.fict{display:inline-block;margin-top:16px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.82rem;font-weight:600}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));padding-bottom:32px}
+a.card{display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none}
+a.card:hover,a.card:focus-visible{border-color:var(--accent)}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card small{color:var(--muted);font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.card p{margin:0;color:var(--muted);font-size:.94rem}
+.card span{margin-top:auto;color:var(--accent);font-weight:600;font-size:.94rem}
+.how{border-top:1px solid var(--line);padding:24px 0}
+.how ul{margin:10px 0 0;padding-left:20px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);font-size:.84rem}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>SAP S/4HANA procurement, end to end</h1>
+  <p class="lede">Walkthroughs of everyday procurement scenarios on S/4HANA 2025, from requisition to payment, for a fictional company called Tavrell Group. Each stage shows who acts, which Fiori app they use, a simplified version of the screen, and which details SAP confirms and which are inferred. Built at enterprise scale; the same set-up works for a small business with less of it.</p>
+  <span class="fict">All names and data are fictional</span>
+</header>
+<main class="wrap">
+  <div class="cards">
+    <a class="card" href="lean-services-catalog.html">
+      <small>Lean services · 4 stages so far</small>
+      <h2>Buying a service from the catalog</h2>
+      <p>Grounds maintenance visits bought from the Service Catalog: requisition, approval by flexible workflow, purchase order and service entry sheet.</p>
+      <span>Open walkthrough</span>
+    </a>
+    <a class="card" href="eam-work-order-services.html">
+      <small>Plant maintenance · 9 stages</small>
+      <h2>Services on the task list, in every work order</h2>
+      <p>Contractor services held on the maintenance task list, so every released work order raises its requisitions on its own, through to invoice, completion and settlement.</p>
+      <span>Open walkthrough</span>
+    </a>
+    <a class="card" href="enhanced-limit-infrastructure.html">
+      <small>Infrastructure · 8 stages</small>
+      <h2>A civil works contract on enhanced limits</h2>
+      <p>A signed contract bought on enhanced limit lines, milestone by milestone: no quantity used as dollars, spend tracked on the PO, variations, retention and close-out.</p>
+      <span>Open walkthrough</span>
+    </a>
+  </div>
+  <section class="how">
+    <h2>How to read them</h2>
+    <ul>
+      <li>Most stages put a common workaround on the left beside the standard SAP way on the right.</li>
+      <li>Every app ID was checked in the SAP Fiori apps reference library. Facts are marked SAP confirmed or Inferred, with links to SAP's help.</li>
+      <li>The screens are simplified mock-ups for teaching, not SAP's own design.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">
+  <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA and Fiori are trademarks of SAP SE; these walkthroughs are independent and not affiliated with or endorsed by SAP.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,1501 @@
+<!doctype html><html lang="en-AU"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="A signed civil works contract bought on enhanced limit lines on SAP S/4HANA 2025, from contract to payment and close-out, for the fictional Tavrell Group.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="An infrastructure contract on enhanced limits, milestone by milestone">
+<meta property="og:description" content="A signed civil works contract bought on enhanced limit lines on SAP S/4HANA 2025, from contract to payment and close-out, for the fictional Tavrell Group.">
+<meta property="og:url" content="https://willrenzo39.github.io/tavrell-walkthroughs/enhanced-limit-infrastructure.html">
+<meta property="og:image" content="https://willrenzo39.github.io/tavrell-walkthroughs/img/enhanced-limit-infrastructure.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Tavrell Infrastructure Limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a sticky control bar (version switch + tabs) over a ledger-like workspace; tiles summarise, a side drawer explains the SAP source. */
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --sunken:#EAEEF2; --ink:#16202A; --muted:#5A6573; --line:#D9DFE6;
+  --accent:#0D6B66; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --mark:#B4530E;
+  --good:#2C7A4B; --good-soft:#DDF0E4; --warn:#9A6A0B; --warn-soft:#F7EBCF; --bad:#B23A3A; --bad-soft:#F7DEDE;
+  --s1:#0D6B66; --s2:#3E7CB1; --s3:#B4530E; --s4:#7A6BB0; --s5:#8A9AA8;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.35rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px 10px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.brand small{color:var(--muted);font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--sunken);gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.switch{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.fict{font-size:.75rem;color:var(--mark);border:1px solid currentColor;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.top-static{}
+@media (max-width:700px){.top{position:static}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs a:hover{color:var(--ink)}
+
+main{padding-block:20px 48px}
+.view{display:flex;flex-direction:column;gap:20px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:.85rem}
+.strip b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.watch{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.intro p{max-width:68ch;color:var(--ink)}
+.intro .steps{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+.intro .steps b{color:var(--ink)}
+@media (max-width:820px){.intro{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar label{font-size:.8rem;color:var(--muted)}
+select,input[type=number],input[type=text]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head p{color:var(--muted);font-size:.85rem}
+
+/* KPI tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile.off{background:transparent;border-style:dashed}
+.tile .lbl{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted);font-weight:500}
+.tile .val{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile.off .val{font-size:1rem;color:var(--muted);font-family:var(--f-body);font-weight:500}
+.tile .sub{font-size:.8rem;color:var(--muted);min-height:2.4em}
+.tile .na{font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.tile .src{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:.75rem;color:var(--muted)}
+.tile .src code{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:.78rem;white-space:nowrap}
+.linkbtn:hover{text-decoration:underline}
+.mini{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;display:flex}
+.mini i{display:block;height:100%}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.cols,.cols.even{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{background:var(--sunken);font-weight:600;color:var(--muted);font-size:.74rem;position:sticky;top:0}
+th .sap{display:block;font-family:var(--f-mono);font-weight:400;color:var(--accent);font-size:.7rem}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:220px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:.82rem}
+.bar-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .tr{height:14px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar-row .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;min-width:9ch}
+.dr{color:var(--ink)} .cr{color:var(--mark)}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,16,20,.42);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer .body{overflow-y:auto;padding:16px 18px 32px;display:flex;flex-direction:column;gap:16px}
+.closebtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px;cursor:pointer}
+dl.src{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:0;font-size:.86rem}
+dl.src dt{color:var(--muted)}
+dl.src dd{margin:0}
+@media (max-width:520px){dl.src{grid-template-columns:1fr}dl.src dt{margin-top:6px}}
+.note{font-size:.82rem;color:var(--muted);background:var(--sunken);border-radius:6px;padding:10px 12px}
+
+/* document flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.doc{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
+.doc .kind{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.doc .no{font-family:var(--f-mono);font-weight:500}
+.doc .meta{font-size:.78rem;color:var(--muted)}
+.doc.blocked{border-color:var(--bad)}
+.doc.pending{border-style:dashed}
+.story-btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.steps-run{display:flex;flex-wrap:wrap;gap:8px}
+.log{display:flex;flex-direction:column;gap:12px}
+.log .entry{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+.log .entry.bad{border-left-color:var(--bad)}
+.log .entry h3{font-size:.95rem}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion:no-preference){.tile,.doc{transition:border-color .15s}}
+.tile:hover:not(.off){border-color:var(--accent)}
+/* role walkthroughs */
+.wk-step{display:flex;flex-direction:column;gap:12px}
+.wk-head{display:flex;gap:12px;align-items:flex-start}
+.wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.wk-col{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:10px 12px;font-size:.86rem;min-width:0}
+.wk-col p{overflow-wrap:anywhere}
+.wk-app{white-space:normal}
+.wk-ch,.wk-stuck{font-size:.85rem;overflow-wrap:anywhere}
+.wk-stuck{color:var(--muted)}
+.wk-stuck b,.wk-ch b{color:var(--ink)}
+/* walkthrough player: simplified mock screens */
+.wk-player{display:flex;flex-direction:column;gap:12px}
+.wk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wk-pills{display:inline-flex;gap:4px}
+.wk-pill{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.wk-pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wk-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.ms-wrap{position:relative;width:100%;height:290px;overflow:hidden;border-radius:6px}
+.ms-stage{position:absolute;inset:0}
+.ms-cur{position:absolute;left:0;top:0;opacity:0;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .2s;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.ms-cap{font-size:.82rem;color:var(--ink);min-height:3.6em;margin:0}
+.ms{position:absolute;inset:0;display:flex;flex-direction:column;font:12px/1.35 var(--f-body);color:#1d2328;animation:msIn .25s ease}
+@keyframes msIn{from{opacity:.2}to{opacity:1}}
+.ms.gui{background:#e4e7eb;border:1px solid #9aa4ad}
+.ms-menu{background:#cfd5db;padding:3px 8px;font-size:11px;color:#333}
+.ms-tool{display:flex;gap:6px;align-items:center;padding:4px 8px;background:#d9dee3;border-bottom:1px solid #b6bec6}
+.ms-ok{display:inline-block;min-width:110px;height:18px;background:#fff;border:1px solid #8a949d;padding:0 4px;font-family:var(--f-mono);font-size:11px;line-height:17px}
+.ms-ico{width:14px;height:14px;border-radius:3px;background:#aab3bb}
+.ms-title{padding:6px 10px;font-weight:700;font-size:13px;background:#eef0f2;border-bottom:1px solid #c5ccd2}
+.ms-body{flex:1;padding:10px;overflow:hidden;position:relative}
+.ms-status{height:20px;padding:2px 10px;background:#cfd5db;border-top:1px solid #a9b2ba;font-size:11px;color:#14532d;font-weight:600}
+.ms-tree div{padding:3px 4px}
+.ms-node{margin-left:14px;font-family:var(--f-mono);font-size:11px;border-radius:3px}
+.ms-form{display:flex;flex-direction:column;gap:5px}
+.ms-row{display:grid;grid-template-columns:minmax(80px,38%) 1fr;gap:8px;align-items:center}
+.ms-l{color:#4a545c}
+.ms-v{background:#fff;border:1px solid #b3bcc4;padding:2px 6px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:2px}
+.ms-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ms-btns.right{justify-content:flex-end}
+.ms-btn{border:1px solid #8f99a2;background:#f4f5f6;padding:3px 10px;border-radius:3px;font-weight:600}
+.ms-tab{border-collapse:collapse;width:100%;font-size:11px}
+.ms-tab th,.ms-tab td{border:1px solid #b6bec6;padding:3px 5px;text-align:left;white-space:nowrap;background:#fff}
+.ms-tab th{background:#dde2e7}
+.ms.flp{background:#f5f6f7;border:1px solid #c9d0d6}
+.ms-shell{display:flex;gap:10px;align-items:center;padding:7px 10px;background:#1f3a4d;color:#fff;font-weight:600}
+.ms-logo{width:22px;height:14px;border-radius:3px;background:linear-gradient(135deg,#5fb3e6,#2a7ab8)}
+.ms-search{margin-left:auto;font-weight:400;font-size:11px;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:10px}
+.ms-av{width:18px;height:18px;border-radius:50%;background:#8fb8d6}
+.ms-sec{font-weight:700;margin-bottom:8px}
+.ms-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ms-tile{background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:8px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600;font-size:11px}
+.ms-tile b{font-size:20px;color:#2a6f9e}
+.ms-tile small{font-weight:400;color:#6a747c}
+.ms-tile.gui{border-style:dashed}
+.ms.flp .ms-v{border-color:#d0d6db;border-radius:4px}
+.ms.flp .ms-btn{background:#fff;border-color:#9fb6c8;color:#1f4f73;border-radius:6px}
+.ms.flp .ms-btn:last-child{background:#2a6f9e;color:#fff;border-color:#2a6f9e}
+.ms-inbox{display:grid;grid-template-columns:42% 1fr;gap:8px;height:100%}
+.ms-ilist{display:flex;flex-direction:column;gap:4px}
+.ms-iitem{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column}
+.ms-iitem.on{border-color:#2a6f9e}
+.ms-idet{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.ms-flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ms-fn{background:#fff;border:1px solid #c9d2d9;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;min-width:0}
+.ms-fn.bad{border-color:#c0392b;background:#fdecea}
+.ms-fn b{font-family:var(--f-mono);font-size:10.5px;font-weight:500;overflow-wrap:anywhere}
+.ms-arr{color:#7b868f}
+.ms-joule{position:absolute;right:8px;bottom:8px;width:62%;background:#fff;border:1px solid #b9a8e6;border-radius:8px;padding:7px;box-shadow:0 4px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:4px}
+.ms-msg{padding:4px 7px;border-radius:8px;font-size:11px}
+.ms-msg.you{background:#eef2f6;align-self:flex-end}
+.ms-msg.joule{background:#f1ecfd}
+.ms-toast{position:absolute;left:10px;bottom:10px;z-index:3;background:#14532d;color:#fff;padding:4px 12px;border-radius:12px;font-size:11px;white-space:nowrap}
+.ms-hit{outline:2px solid #e8a317;outline-offset:1px;animation:msHit .5s ease}
+@keyframes msHit{0%{box-shadow:0 0 0 0 rgba(232,163,23,.7)}100%{box-shadow:0 0 0 10px rgba(232,163,23,0)}}
+@media (prefers-reduced-motion:reduce){.ms,.ms-hit{animation:none}.ms-cur{transition:none}}
+@media (max-width:520px){.ms-wrap{height:320px}.ms-row{grid-template-columns:1fr}.ms-l{font-size:10px}}
+/* triage scenarios */
+.wk-player,.tr-scn{scroll-margin-top:150px}
+a.chip{text-decoration:none}
+a.chip:hover{text-decoration:underline}
+.tr-box{display:flex;flex-direction:column;gap:4px;font-size:.86rem;min-width:0}
+.tr-box p,.tr-chk p{overflow-wrap:anywhere}
+.tr-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.tr-q{border-left:3px solid var(--line);padding-left:10px;font-style:italic}
+.tr-tell .tr-q{border-left-color:var(--accent)}
+.tr-diag{display:flex;flex-direction:column;gap:10px}
+.tr-chk{display:flex;flex-direction:column;gap:6px}
+.tr-cq{font-size:.86rem}
+.tr-bk .mono{outline:1px dotted var(--muted);outline-offset:1px;border-radius:2px;padding:0 2px}
+.tr-tb{font-family:var(--f-mono);font-size:.8em;background:var(--sunken);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.tr-now{font-size:.86rem;margin:0;min-height:1.6em}
+.ms.tkt{background:#fbfaf7;border:1px solid #d8d2c4}
+.ms-thead{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:#5b4b8a;color:#fff;font-weight:600}
+.ms-tid{font-family:var(--f-mono);font-weight:400}
+.ms-tdesc{margin-top:8px;background:#fff;border:1px solid #e0dbd0;border-radius:4px;padding:6px 8px;font-style:italic}
+.ms-status.bad{color:#b42318}
+.ms-toast.err{background:#b42318;left:auto;right:10px}
+/* guided journey */
+.j-top{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+.j-chs,.j-bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.j-chs span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j-chs span.on{color:var(--ink);font-weight:600}
+.j-seg{display:block;height:10px;border-radius:5px;background:var(--sunken);border:1px solid var(--line)}
+.j-seg.done{background:var(--accent-soft);border-color:var(--accent)}
+.j-seg.on{background:var(--accent);border-color:var(--accent)}
+.j-seg:hover{border-color:var(--accent)}
+.j-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.j-meta b{color:var(--ink)}
+.j-jump{display:flex;align-items:center;gap:6px}
+.j-jump select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);max-width:60vw}
+.j-eyebrow{display:block;font-family:var(--f-body);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.j-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.j-nav .btn{text-decoration:none;color:var(--ink)}
+.j-nav .btn.primary{color:var(--accent-ink)}
+.j-hero{display:flex;flex-direction:column;gap:10px}
+.j-lede{font-size:1rem;max-width:80ch}
+.j-roles,.j-gain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.j-role{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.j-role:hover{border-color:var(--accent)}
+.j-go{margin-top:auto;color:var(--accent);font-weight:600;font-size:.85rem}
+.j-big{font-family:var(--f-display);font-size:1.5rem}
+.j-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.j-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.j-card{display:flex;flex-direction:column;gap:8px}
+.j-ba{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.86rem}
+.j-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.j-prev{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.j-prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;font-size:.86rem}
+.j-prow .chip{justify-self:start}
+details.tr-scn>summary{list-style:none;cursor:pointer;align-items:center}
+details.tr-scn>summary::-webkit-details-marker{display:none}
+.j-caret{flex:none;color:var(--muted);transition:transform .15s}
+details.tr-scn[open] .j-caret{transform:rotate(180deg)}
+.tr-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+@media (max-width:900px){.j-roles,.j-gain{grid-template-columns:1fr}}
+@media (max-width:700px){.j-chs{display:none}.j-prow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.j-caret{transition:none}}
+</style>
+
+<style>
+/* Lean services scenario: a stage rail over one stage at a time. Mock screens reuse the .ms classes from the main page. */
+.sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
+.sc-st small{color:var(--muted);font-size:.72rem}
+.sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
+.sc-st[aria-current="step"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-st.todo{opacity:.62}
+.sc-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sc-head h2{flex:1 1 320px}
+.sc-lead{font-size:.95rem;max-width:80ch}
+.sc-who{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.sc-who>div{background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.85rem;display:flex;flex-direction:column;gap:2px}
+.sc-who small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.sc-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sc-app{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;background:var(--surface)}
+.sc-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
+.sc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;font-style:normal}
+.sc-count{font-size:.82rem;font-weight:600}
+/* field states on the mock screens */
+.ms-v.cat{background:#eef3f6;color:#3d4d59;border-style:dashed}
+.ms-v.typed{border-color:#2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
+.ms-v.guess{border-color:#c98a14;background:#fff7e6;box-shadow:inset 3px 0 0 #c98a14}
+.sc-key .k-cat{background:#eef3f6;border:1px dashed #8a99a5}
+.sc-key .k-typed{background:#fff;border:1px solid #2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
+.sc-key .k-guess{background:#fff7e6;border:1px solid #c98a14}
+.ms-q{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.ms-q span{flex:1;background:#fff;border:1px solid #9fb6c8;border-radius:14px;padding:3px 10px;min-height:22px;font-size:11.5px}
+.ms-res{display:flex;flex-direction:column;gap:6px}
+.ms-ri{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:6px 8px}
+.ms-ri .ms-img{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#9ccf8f,#4f8f5a)}
+.ms-ri .ms-img.b{background:linear-gradient(135deg,#b9c6d3,#71859a)}
+.ms-ri small{display:block;color:#6a747c}
+.ms-ri .ms-btn{white-space:nowrap}
+.ms-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#e3eef7;color:#1f4f73;font-size:10px;font-weight:600}
+.ms-pill.w{background:#fff1d6;color:#7a5200}
+.ms-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.ms-2col .ms-row{grid-template-columns:minmax(64px,34%) 1fr}
+.ms-note{margin-top:8px;font-size:11px;color:#4a545c}
+/* the material group to G/L chain */
+.sc-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:12px}
+.sc-node{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;min-width:0;font-size:.84rem}
+.sc-node small{color:var(--muted);font-size:.72rem}
+.sc-node.hl{border-color:var(--accent);background:var(--accent-soft)}
+.sc-node.bad{border-color:var(--warn);background:var(--warn-soft)}
+.sc-arr{align-self:center;color:var(--muted)}
+.sc-tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+.sc-tbl th,.sc-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sc-tbl th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sc-tbl-wrap{overflow-x:auto}
+.sc-tbl td{white-space:normal;overflow-wrap:anywhere}
+.sc-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sc-soon{display:flex;flex-direction:column;gap:6px}
+.sc-soon ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+@media (max-width:700px){.ms-2col{grid-template-columns:1fr}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:440px}}
+.ms-v.att{color:#1f4f73;text-decoration:underline;cursor:pointer}
+.ms-doc{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;height:100%}
+.ms-page{background:#fff;border:1px solid #c9d0d6;box-shadow:0 2px 6px rgba(0,0,0,.08);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:11px}
+.ms-page b{font-size:12px}
+.ms-page span{border-bottom:1px dotted #d5dbe0;padding-bottom:3px}
+.ms-checks{background:#eef6f0;border:1px solid #b9dcc4;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11px}
+.ms-checks span{color:#14532d}
+.ms-dlg{position:absolute;inset:0;background:rgba(20,30,40,.35);display:grid;place-items:center;z-index:2}
+.ms-dbox{background:#fff;border-radius:8px;padding:12px;width:min(86%,320px);display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:700px){.ms-doc{grid-template-columns:1fr}}
+.ms-tab td:last-child{white-space:normal}
+.sc-ctl{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sc-ctl #scPlay{min-width:84px}
+.sc-step{font-size:.8rem;color:var(--muted);min-width:76px;text-align:center}
+/* Fiori-style screens (Horizon look): white shell bar, list report and object page */
+.ms-shell{background:#fff;color:#1d2d3e;border-bottom:1px solid #e1e4e8;font-weight:600}
+.ms-search{background:#eff1f2;color:#556b82}
+.ms-logo{background:linear-gradient(135deg,#1b90ff,#0a6ed1)}
+.ms-body.flush{padding:0;display:flex;flex-direction:column}
+.ms-fb{background:#fff;padding:6px 10px 8px;border-bottom:1px solid #e1e4e8}
+.ms-var{font-size:13px;color:#1d2d3e}
+.ms-fbr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px 10px;align-items:end;margin-top:4px}
+.ms-of{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ms-of .ms-l{font-size:10px;color:#556b82}
+.ms-of .ms-v{min-height:20px;font-size:11px}
+.ms-btn.ms-emph{background:#0a6ed1!important;border-color:#0a6ed1!important;color:#fff!important}
+.ms-card{background:#fff;margin:8px;border-radius:8px;box-shadow:0 0 0 1px #e1e4e8;flex:1;overflow:hidden}
+.ms-ct{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+.ms-tbar{display:flex;gap:10px}
+.ms-lnk{color:#0a6ed1;font-weight:600;font-size:11px;padding:1px 4px;border-radius:4px}
+.ms-empty{padding:30px 10px;text-align:center;color:#556b82;font-size:11px}
+.ms-ftab th,.ms-ftab td{border:0;border-bottom:1px solid #e9ecef;padding:3px 6px;font-size:10.5px}
+.ms-ftab th{background:#fff;color:#556b82;font-weight:600}
+.ms-ftab tr.on td{background:#ebf5fe}
+.ms-ftab .ms-v{display:inline-block;max-width:100%;min-height:0;padding:0 4px;font-size:10.5px}
+.ms-cb{width:14px}
+.ms-cb i,.ms-vhl i{display:inline-block;width:10px;height:10px;border:1px solid #89919a;border-radius:2px;background:#fff}
+.ms-cb i.on,.ms-vhl i.on{background:#0a6ed1;border-color:#0a6ed1;box-shadow:inset 0 0 0 2px #fff}
+.ms-oph{background:#fff;padding:6px 10px 0;border-bottom:1px solid #e1e4e8;display:flex;flex-direction:column}
+.ms-oph b{font-size:13px}
+.ms-oph small{color:#556b82;font-size:10px}
+.ms-anc{display:flex;gap:12px;margin-top:4px;overflow:hidden;white-space:nowrap}
+.ms-anc span{font-size:10.5px;padding:3px 0;color:#1d2d3e;border-bottom:2px solid transparent}
+.ms-anc span.on{color:#0a6ed1;border-bottom-color:#0a6ed1;font-weight:600}
+.ms-opb{flex:1;overflow:hidden;padding:6px 8px 40px;display:flex;flex-direction:column;gap:6px}
+.ms-ops{background:#fff;border-radius:6px;box-shadow:0 0 0 1px #e9ecef;padding:6px 8px}
+.ms-ost{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ms-ost b{font-size:11.5px}
+.ms-og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.ms-info{background:#e5f0fa;color:#1d2d3e;border-radius:4px;padding:2px 6px;font-size:10px;margin-bottom:4px}
+.ms-info.w{background:#fef7f1;color:#aa5808}
+.ms-file{display:flex;gap:8px;align-items:center;padding:3px 0}
+.ms-file small{display:block;color:#556b82;font-size:10px}
+.ms-pdf{font-size:9px;font-weight:700;color:#fff;background:#bb0000;border-radius:3px;padding:3px 4px}
+.ms-foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:5px 10px;background:#fff;box-shadow:0 -1px 0 #e1e4e8;z-index:1}
+.ms-foot small{margin-right:auto;color:#556b82;font-size:10px;font-style:italic}
+.ms-vh{width:min(90%,360px)!important}
+.ms-vhl{display:flex;flex-direction:column;border:1px solid #e1e4e8;border-radius:4px}
+.ms-vhl div{display:grid;grid-template-columns:14px 110px 1fr;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #f0f1f2;font-size:11px}
+#scPlayer .ms-wrap{height:360px}
+@media (max-width:700px){.ms-og{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-fbr{grid-template-columns:repeat(2,minmax(0,1fr)) auto}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:480px}}
+.ms-foot .ms-btn:not(.ms-emph),.ms-vh .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-foot ~ .ms-toast{bottom:40px}
+.ms-ftab th,.ms-ftab td{white-space:normal}
+.ms-prog{display:block;width:160px;height:4px;background:#e1e4e8;border-radius:2px;margin-top:2px}
+.ms-prog i{display:block;height:100%;background:#0a6ed1;border-radius:2px}
+.ms-pick{width:min(92%,380px)!important}
+.ms-path{color:#556b82;font-size:10px}
+.ms-pick .ms-vhl div{grid-template-columns:30px 1fr auto}
+.ms-pick .ms-vhl div.on{background:#ebf5fe}
+.ms-pick .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.sc-cases{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sc-case{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer}
+.sc-case small{color:var(--muted);font-size:.72rem}
+.sc-case b{font-size:.88rem;font-weight:600}
+.sc-case[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-case.todo{opacity:.6;cursor:default}
+.ms-hb{display:flex;gap:6px;margin-top:4px}
+.ms-hb .ms-btn{flex:none;padding:2px 8px}
+.ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+/* EAM work order services scenario: loaded after lean-services-catalog.css, which holds the shared stage rail and mock screen styles. */
+.ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
+.sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
+.sc-tbl a{color:var(--accent)}
+</style>
+
+<div class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>An infrastructure contract on enhanced limits, milestone by milestone</h1>
+        <small>Tavrell Group procurement demo: a signed civil works contract bought on enhanced limit lines on SAP S/4HANA 2025, from contract to payment</small>
+      </div>
+      <span class="fict">All names and data are fictional</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap"><div id="view" class="view"></div></main>
+
+<footer class="wrap">
+  <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
+</footer>
+
+<script>
+"use strict";
+/* An infrastructure project bought on enhanced limits: a signed lump-sum contract broken into milestones, one
+   enhanced limit (item category E) line per milestone on the requisition and PO, no price on the PO, and the
+   spend tracked against each line as the contractor claims. All eight stages are built (stages 2 to 7 in two cases).
+   Mock screens are simplified for teaching, not copies of SAP's design.
+   The screen and player helpers below are the same as in lean-services-catalog.js. */
+
+/* ---------- the project, the contract and the milestones ---------- */
+// Company code 1200 and the Northgate UV project come from the main demo (WBS C-1200-NG-UV, capex to G/L 160000,
+// purchasing group C01). The supplier, contract and documents are new to this page and fictional.
+const P = {
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', who:'Contracts officer, capital projects',
+  proj:'C-1200-NG-UV', projTxt:'Northgate UV disinfection upgrade', wbs:'C-1200-NG-UV.02', wbsTxt:'Civil and structural works',
+  sup:'100061', supTxt:'Brindlewood Civil Pty Ltd', oa:'TWC-0251', oaTxt:'UV building civil works, lump sum by milestone',
+  signed:'14 Dec 2026', from:'1 Feb 2027', to:'30 Nov 2027', mg:'SRV-CIVL', mgTxt:'Civil works services', gl:'160000', glTxt:'Assets under construction',
+  pg:'C01', porg:'P110', pr:'10045170', po:'4500018290', budget:1150000
+};
+const M = [
+  {i:'10', t:'M1 Site establishment and set-out', v:85000, due:'28 Feb 2027'},
+  {i:'20', t:'M2 Excavation and foundations', v:265000, due:'30 Apr 2027'},
+  {i:'30', t:'M3 UV building structure and slab', v:410000, due:'31 Jul 2027'},
+  {i:'40', t:'M4 Pipework tie-ins and reinstatement', v:190000, due:'30 Sep 2027'},
+  {i:'50', t:'M5 Practical completion', v:50000, due:'30 Nov 2027'}
+];
+const TOTAL = M.reduce((s, m) => s + m.v, 0);
+
+// Apps named on this page, checked on help.sap.com (S/4HANA 2025 FPS02 on-premise) or the Fiori apps reference library, 29 Nov to 2 Dec 2026.
+const APP = {
+  F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the signed contract and its milestone items. Checked on help.sap.com (2025 FPS02) on 2 Dec 2026.'},
+  F2229:{n:'Manage Purchase Requisition Professional', note:'Stage 2: limit items are created in the Limit Items section.'},
+  F0842A:{n:'Manage Purchase Orders', note:'Stage 3: Contract for Limit and Contract Item for Limit fields; Output Preview button. Checked on help.sap.com (2025 FPS02).'},
+  F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stage 4: each claim is recorded against its milestone line.'},
+  F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 2: where the requisition is approved. Checked in the Fiori apps reference library on 29 Nov 2026.'},
+  F0712:{n:'Manage Supplier Line Items', note:'Stage 7: retention items and their payment block. Checked for the main demo.'},
+  F0770:{n:'Manage Automatic Payments', note:'Stage 6: the payment run. Checked for the main demo.'}
+};
+const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="Checked on help.sap.com or in the Fiori apps reference library, S/4HANA 2025 FPS02 on-premise, 29 Nov to 2 Dec 2026">ID checked</span></span>`;
+const rel = v => `<span class="chip" title="First available in S/4HANA ${v}">From ${v}</span>`;
+const tcode = (code, name) => `<span class="sc-app"><b>${esc(name)}</b> <span class="mono">${code}</span></span>`;
+
+const STAGES = [
+  {t:'The signed contract and the project', who:'Contracts officer'},
+  {t:'The requisition, raised once', who:'Project engineer'},
+  {t:'The purchase order, without a price', who:'Purchasing officer'},
+  {t:'Claiming a milestone', who:'Project engineer'},
+  {t:'Tracking spend and variations', who:'Project manager'},
+  {t:'Invoice and payment', who:'Accounts payable'},
+  {t:'Close-out and settlement', who:'Project manager'},
+  {t:'What it adds up to', who:'Everyone'}
+];
+
+/* ---------- mock screens and player (same as lean-services-catalog.js) ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
+
+/* ---------- mock screens ---------- */
+// Frame: {v:'home'|'search'|'form'|'list'|'inbox', title, items, q, res, cols, rows, btns, two, note, chip, hit, cap}
+// A form field is {label, value, s} where s is 'cat' (filled by the catalog), 'typed' or 'guess'.
+const fld = (label, value, s) => ({label, value, s});
+// A cell or field value can be text, or {v, s} where s is a field state ('cat', 'typed', 'guess').
+const cellHTML = (c, k) => (c && typeof c === 'object') ? `<span class="ms-v ${c.s || ''}" data-k="${k}">${esc(c.v)}</span>` : `<span data-k="${k}">${c ?? ''}</span>`;
+const tableHTML = (t, pre) => `<table class="ms-tab ms-ftab"><tr>${t.sel !== undefined ? '<th class="ms-cb"></th>' : ''}${t.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map((r, j) => `<tr data-k="${pre}r${j}"${t.sel === j ? ' class="on"' : ''}>${t.sel !== undefined ? `<td class="ms-cb" data-k="${pre}c${j}"><i${t.sel === j ? ' class="on"' : ''}></i></td>` : ''}${r.map((c, m) => `<td>${cellHTML(c, `${pre}${j}_${m}`)}</td>`).join('')}</tr>`).join('')}</table>`;
+const ofields = (fs, pre) => `<div class="ms-og">${fs.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="${pre}${j}">${x.s === 'att' ? '&#128206; ' : ''}${esc(x.value)}</span></div>`).join('')}</div>`;
+function fioriHTML(f){  // Fiori list report ('lr') or object page ('op'), laid out like the S/4HANA screens
+  if (f.v === 'lr') return `<div class="ms-fb"><b class="ms-var">Standard &#9662;</b><div class="ms-fbr">${f.filters.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}${x.req ? ' *' : ''}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="fl${j}">${esc(x.value)}</span></div>`).join('')}<span class="ms-btn ms-emph" data-k="go">Go</span></div></div>
+    <div class="ms-card"><div class="ms-ct"><b>${esc(f.table.title)}</b><span class="ms-tbar">${(f.tbtns || []).map(b => `<span class="ms-lnk" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span></div>${f.table.rows.length ? tableHTML(f.table, 't') : `<div class="ms-empty">${esc(f.table.empty || 'To start, set the relevant filters and choose "Go".')}</div>`}</div>`;
+  const head = `<div class="ms-oph"><b>${esc(f.head.t)}</b><small>${esc(f.head.sub || '')}</small>${f.head.btns ? `<span class="ms-hb">${f.head.btns.map((b, j) => `<span class="ms-btn${j === 0 ? ' ms-emph' : ''}" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span>` : ''}<div class="ms-anc">${f.tabs.map((t, j) => `<span${j === f.tab ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</div></div>`;
+  const secs = f.secs.map((x, i) => `<div class="ms-ops">${x.t ? `<div class="ms-ost"><b>${esc(x.t)}</b>${x.btns ? `<span class="ms-tbar">${x.btns.map(b => `<span class="ms-lnk" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span>` : ''}</div>` : ''}${x.info ? `<div class="ms-info${x.warn ? ' w' : ''}">${esc(x.info)}</div>` : ''}${x.fields ? ofields(x.fields, `s${i}f`) : ''}${x.table ? tableHTML(x.table, `s${i}`) : ''}${x.empty ? `<div class="ms-empty" data-k="s${i}drop">${esc(x.empty)}</div>` : ''}${x.files ? x.files.map((n, j) => `<div class="ms-file" data-k="s${i}file${j}"><span class="ms-pdf">PDF</span><span><b>${esc(n.n || n)}</b><small>${esc(n.meta || 'Uploaded just now · GOS attachment')}</small>${n.prog ? `<span class="ms-prog"><i style="width:${n.prog}%"></i></span>` : ''}</span></div>`).join('') : ''}</div>`).join('');
+  return head + `<div class="ms-opb">${secs}</div>`;
+}
+const footHTML = f => f.foot ? `<div class="ms-foot"><small>${esc(f.foot.note || '')}</small>${f.foot.btns.map((b, j) => `<span class="ms-btn${j === 0 ? ' ms-emph' : ''}" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</div>` : '';
+const pickHTML = f => f.pick ? `<div class="ms-dlg"><div class="ms-dbox ms-pick"><b>Open</b><small class="ms-path">${esc(f.pick.folder)}</small><div class="ms-vhl">${f.pick.files.map((x, j) => `<div data-k="pk${j}"${j === f.pick.sel ? ' class="on"' : ''}><span class="ms-pdf">PDF</span><span>${esc(x[0])}</span><span class="ms-l">${esc(x[1])}</span></div>`).join('')}</div><div class="ms-btns right"><span class="ms-btn ms-emph" data-k="pk-Open">Open</span><span class="ms-btn" data-k="pk-Cancel">Cancel</span></div></div></div>` : '';
+const vhHTML = f => f.vh ? `<div class="ms-dlg"><div class="ms-dbox ms-vh"><b>${esc(f.vh.t)}</b><div class="ms-vhl">${f.vh.items.map((x, j) => `<div data-k="vh${j}"><i${f.vh.sel.includes(j) ? ' class="on"' : ''}></i><span class="mono">${esc(x[0])}</span><span>${esc(x[1])}</span></div>`).join('')}</div><div class="ms-btns right"><span class="ms-btn ms-emph" data-k="vh-OK">OK</span><span class="ms-btn" data-k="vh-Cancel">Cancel</span></div></div></div>` : '';
+function screenHTML(f){
+  const btns = (f.btns || []).map(b => `<span class="ms-btn" data-k="${esc(b)}">${esc(b)}</span>`).join('');
+  const fields = (f.items || []).map((x, j) => `<div class="ms-row"><span class="ms-l">${esc(x.label)}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="f${j}">${x.s === 'att' ? '&#128206; ' : ''}${esc(x.value)}</span></div>`).join('');
+  let body = '';
+  if (f.v === 'home') body = `<div class="ms-sec">My work</div><div class="ms-tiles">${f.items.map(x => `<div class="ms-tile" data-k="${x.k}"><span>${esc(x.label)}</span>${x.n ? `<b>${x.n}</b>` : ''}</div>`).join('')}</div>`;
+  else if (f.v === 'search') body = `<div class="ms-q"><span data-k="q">${esc(f.q)}</span><span class="ms-btn" style="flex:none">Search</span></div><div class="ms-res">${f.res.map((r, j) => `<div class="ms-ri" data-k="r${j}"><span class="ms-img${j ? ' b' : ''}"></span><span><b>${esc(r.t)}</b><span class="ms-pill">Service</span><small>${esc(r.sup)} · ${esc(r.price)}</small></span><span class="ms-btn" data-k="add${j}">Add to cart</span></div>`).join('')}</div>`;
+  else if (f.v === 'inbox') body = `<div class="ms-inbox"><div class="ms-ilist">${f.list.map((x, j) => `<div class="ms-iitem${j ? '' : ' on'}" data-k="i${j}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></div>`).join('')}</div><div class="ms-idet"><b>${esc(f.list[0].label)}</b><div class="ms-form" style="margin-top:4px">${fields}</div><div class="ms-btns">${btns}</div></div></div>`;
+  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Delegate\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
+  else if (f.v === 'list') body = `<table class="ms-tab"><tr>${f.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${f.rows.map((r, j) => `<tr data-k="r${j}">${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}`;
+  else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
+  else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
+  const dlg = f.dlg ? `<div class="ms-dlg"><div class="ms-dbox"><b>${esc(f.dlg.t)}</b><span class="ms-l">Note to the requisitioner (optional)</span><span class="ms-v">${esc(f.dlg.note)}</span><div class="ms-btns right">${f.dlg.btns.map(b => `<span class="ms-btn" data-k="d-${esc(b)}">${esc(b)}</span>`).join('')}</div></div></div>` : '';
+  const chip = f.chip ? `<div class="ms-toast${f.bad ? ' err' : ''}"${f.hit ? ' style="opacity:0"' : ''}>${esc(f.chip)}</div>` : '';  // shown after the click
+  return `<div class="ms flp"><div class="ms-shell"><span class="ms-logo"></span><span>${esc(f.title)} &#9662;</span><span class="ms-search">Search in: Apps</span><span class="ms-av"></span></div><div class="ms-body${f.v === 'lr' || f.v === 'op' ? ' flush' : ''}">${body}</div>${footHTML(f)}${dlg}${vhHTML(f)}${pickHTML(f)}${chip}</div>`;
+}
+
+
+/* ---------- player ---------- */
+// Both sides move one step at a time, so Pause, Back and Next can stop on any step for review.
+const S = {tok:0, idx:0, paused:false, running:0, frames:null, case:0};
+const reduceMotion = () => { try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function wait(ms){  // a pausable wait; it gives up when the run it belongs to is replaced
+  const t = S.tok; let left = ms;
+  while (left > 0){ if (t !== S.tok) return; await sleep(Math.min(left, 60)); if (!S.paused) left -= 60; }
+}
+const sides = () => { const v = document.getElementById('scPlayer'); return v ? [[v.querySelector('#scB'), S.frames.b], [v.querySelector('#scA'), S.frames.a]] : []; };
+const steps = () => Math.max(S.frames.b.length, S.frames.a.length);
+function pointAt(host, el){
+  const cursor = host.querySelector('.ms-cur'), hr = host.querySelector('.ms-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
+  cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr.left + Math.min(r.width / 2, 60)}px, ${r.top - hr.top + r.height / 2}px)`;
+}
+function drawFrame(host, fr, n){  // a side shorter than the others stays on its last frame
+  const k = Math.min(n, fr.length - 1), f = fr[k];
+  host.querySelector('.ms-stage').innerHTML = screenHTML(f);
+  host.querySelector('.ms-cap').textContent = `${k + 1}/${fr.length} · ${f.cap}`;
+  return {f, fresh: n < fr.length};
+}
+function land(el){  // the click lands: highlight it, and a tick box ticks its line
+  el.classList.add('ms-hit');
+  if (el.classList.contains('ms-cb')){ el.querySelector('i').classList.add('on'); el.parentElement.classList.add('on'); }
+}
+function showStill(host, fr, n){  // the end state of a step: values filled, the click made, the message shown
+  const {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage');
+  const el = f.hit && stage.querySelector(`[data-k="${f.hit}"]`);
+  host.querySelector('.ms-cur').style.opacity = el ? '1' : '0';
+  if (el){ pointAt(host, el); land(el); }
+  const t = stage.querySelector('.ms-toast'); if (t) t.style.opacity = '1';
+}
+async function animateStep(host, fr, n){
+  if (n >= fr.length) return;
+  const t0 = S.tok, quick = reduceMotion(), {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage'), cursor = host.querySelector('.ms-cur');
+  if (f.type && !quick){  // the user fills in the typed fields one by one
+    const hr0 = host.querySelector('.ms-wrap').getBoundingClientRect();
+    const boxes = [...stage.querySelectorAll('.ms-v.typed, .ms-v.guess')], vals = boxes.map(b => b.textContent);
+    boxes.forEach(b => { b.textContent = ''; });
+    for (let j = 0; j < boxes.length; j++){
+      if (t0 !== S.tok) return;
+      const r = boxes[j].getBoundingClientRect();
+      cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr0.left + 14}px, ${r.top - hr0.top + r.height / 2}px)`;
+      await wait(500); boxes[j].classList.add('ms-hit');
+      for (const ch of vals[j]){ if (t0 !== S.tok) return; boxes[j].textContent += ch; await wait(f.type === 2 ? 22 : 55); }
+      await wait(250); boxes[j].classList.remove('ms-hit');
+    }
+  }
+  const el = f.hit && stage.querySelector(`[data-k="${f.hit}"]`);
+  cursor.style.opacity = el ? '1' : '0';
+  if (el){
+    pointAt(host, el); await wait(quick ? 0 : 850); if (t0 !== S.tok) return;
+    land(el); const t = stage.querySelector('.ms-toast'); if (t) t.style.opacity = '1';
+  }
+}
+function setCtl(){
+  const v = document.getElementById('scPlayer'); if (!v || !S.frames) return;
+  const N = steps(), done = v.dataset.done === '1', live = S.running === S.tok && !S.paused;
+  const btn = v.querySelector('#scPlay');
+  btn.textContent = live ? 'Pause' : done ? 'Replay' : 'Play';
+  btn.setAttribute('aria-pressed', live ? 'true' : 'false');
+  v.querySelector('#scPrev').disabled = S.idx <= 0;
+  v.querySelector('#scNext').disabled = S.idx >= N - 1;
+  v.querySelector('#scStep').textContent = `Step ${Math.min(S.idx, N - 1) + 1} of ${N}`;
+}
+async function run(){
+  const tok = ++S.tok, v = document.getElementById('scPlayer'); if (!v || !S.frames) return;
+  S.running = tok; S.paused = false; delete v.dataset.done;
+  const N = steps(), quick = reduceMotion();
+  for (; S.idx < N; S.idx++){
+    setCtl();
+    await Promise.all(sides().map(([host, fr]) => animateStep(host, fr, S.idx)));
+    if (tok !== S.tok) return;
+    await wait(quick ? 400 : 2600); if (tok !== S.tok) return;
+  }
+  S.idx = N - 1; S.running = 0; v.dataset.done = '1'; setCtl();
+}
+function onPlay(){
+  const v = document.getElementById('scPlayer');
+  if (S.running === S.tok){ S.paused = !S.paused; setCtl(); return; }  // pause or carry on
+  if (v.dataset.done === '1') S.idx = 0;
+  run();
+}
+function goStep(d){  // stop the play-through and show the end state of the chosen step
+  const v = document.getElementById('scPlayer'), N = steps();
+  S.tok++; S.running = 0; S.paused = false; delete v.dataset.done;
+  S.idx = Math.max(0, Math.min(N - 1, S.idx + d));
+  sides().forEach(([host, fr]) => showStill(host, fr, S.idx));
+  if (S.idx === N - 1) v.dataset.done = '1';
+  setCtl();
+}
+const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="polite"></p><span class="sc-count">${count}</span></div>`;
+
+const playerHTML = (key, left, right) => `<section class="panel wk-player" id="scPlayer">
+    <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="polite"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${key}
+      <span class="muted" style="font-size:.78rem">Simplified mock-ups of the screens, not SAP's own design.</span></div>
+    <div class="cols even">${msSide('scB', ...left)}${msSide('scA', ...right)}</div>
+  </section>`;
+function railHTML(cur){
+  return `<nav class="sc-rail" aria-label="Stages">${STAGES.map((s, i) => `<button type="button" class="sc-st${i >= BUILT ? ' todo' : ''}" data-st="${i}"${i === cur ? ' aria-current="step"' : ''}><small>Stage ${i + 1} · ${esc(s.who)}</small><b>${esc(s.t)}</b></button>`).join('')}</nav>`;
+}
+
+/* ---------- stage 1: the signed contract, broken into milestones, and the project it is charged to ---------- */
+const CT_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
+const ctHead = {t:`Purchase Contract ${P.oa}`, sub:`${P.oaTxt} · Status Released`, btns:['Edit', 'Copy']};
+const ct = (tab, secs, extra) => Object.assign({v:'op', title:'Manage Purchase Contracts', head:ctHead, tabs:CT_TABS, tab, secs}, extra);
+const ctGen = [fld('Supplier', `${P.sup} ${P.supTxt}`, 'cat'), fld('Purchasing org. and group', `${P.porg} · ${P.pg} Capital projects`, 'cat'),
+  fld('Validity', `${P.from} to ${P.to}`, 'cat'), fld('Target value (header)', `${fn(TOTAL)} AUD`, 'cat'), fld('Company code', P.cc, 'cat'), fld('Signed', P.signed, 'cat')];
+const ctItems = sel => ({cols:['Item', 'Short text', 'Product type', 'Material group', 'Target value'],
+  rows:M.map(m => [m.i, esc(m.t), '2 Service', P.mg, `${fn(m.v)} AUD`]), sel});
+const pbRows = c => [[P.proj, esc(P.projTxt), `${fn(1480000)} AUD`, c, '0.00 AUD'], [`${P.proj}.01`, 'Design and approvals', `${fn(140000)} AUD`, `${fn(118000)} AUD`, `${fn(96500)} AUD`],
+  [P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, '0.00 AUD', '0.00 AUD'], [`${P.proj}.03`, 'UV reactors and controls', `${fn(190000)} AUD`, '0.00 AUD', '0.00 AUD']];
+const S1 = {
+  b:[
+    ct(1, [{t:'Items (1)', table:{cols:['Item', 'Short text', 'Material group', 'Target value'], rows:[['10', {v:'Civil works, lump sum', s:'typed'}, {v:'General services', s:'guess'}, `${fn(TOTAL)} AUD`]]}},
+      {t:'Header note', fields:[fld('Note', 'Milestones and values: see the signed contract PDF', 'typed')]}], {hit:'s0r0',
+      cap:'The contract is in SAP as one line for the whole job. The five milestones and their values live only in the signed PDF.'}),
+    {v:'list', title:'UV civil works · milestone tracker.xlsx', cols:['Milestone', 'Value', 'Claimed', 'Left'],
+      rows:M.map(m => [esc(m.t), fn(m.v, 0), '', fn(m.v, 0)]),
+      note:'The project engineer keeps the milestones, claims and what is left in a spreadsheet, because the PO line will only show units of 1.00 AUD.', hit:'r4', bad:1, chip:'Milestone spend tracked outside SAP',
+      cap:'Who has claimed what, against which milestone, is answered from the spreadsheet. SAP can only say how many dollar-units are left on one line.'}
+  ],
+  a:[
+    {v:'lr', title:'Manage Purchase Contracts', filters:[{label:'Supplier', value:`${P.sup} ${P.supTxt}`, s:'typed'}, {label:'Purchasing group', value:P.pg, s:'cat'}, {label:'Status', value:'Released', s:'cat'}],
+      table:{title:'Purchase Contracts (1)', cols:['Contract', 'Description', 'Validity', 'Target value', 'Status'], rows:[[P.oa, esc(P.oaTxt), `${P.from} to ${P.to}`, `${fn(TOTAL)} AUD`, 'Released']]}, type:1, hit:'tr0',
+      cap:`The contracts officer finds the contract signed with ${P.supTxt} on ${P.signed}. It was created in Manage Purchase Contracts when the tender was awarded.`},
+    ct(0, [{t:'General Information', fields:ctGen}], {hit:'s0f3',
+      cap:`The header carries the whole price: ${fn(TOTAL, 0)} AUD, valid from ${P.from} to ${P.to}. Nothing about it needs pricing again on the PO.`}),
+    ct(1, [{t:`Items (${M.length})`, table:ctItems(-1)}], {hit:'s0r2',
+      cap:'Each milestone is its own contract item: product type Service, material group SRV-CIVL and a target value. These are the items the limit lines will point to.'}),
+    ct(3, [{t:'Attachments (2)', files:[{n:`${P.oa} signed contract.pdf`, meta:`Signed ${P.signed} · GOS attachment`}, {n:`${P.oa} schedule of milestones.pdf`, meta:`Signed ${P.signed} · GOS attachment`}]}], {hit:'s0file1',
+      cap:'The signed contract and its milestone schedule stay attached, so anyone looking at the contract sees the source of each item.'}),
+    {v:'list', title:`Project Builder (CJ20N) · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
+      rows:pbRows(`${fn(118000)} AUD`), hit:'r2', chip:`Budget ${fn(P.budget, 0)} AUD on ${P.wbs}, nothing committed yet`,
+      note:`The civil works are charged to WBS element ${P.wbs} and capitalised through G/L ${P.gl} ${P.glTxt}.`,
+      cap:'A contract does not commit budget. The requisition and PO lines in stages 2 and 3 do, milestone by milestone.'}
+  ]
+};
+
+
+/* ---------- stage 2: the requisition, one limit line per milestone (case A) or one for the contract (case B) ---------- */
+// Left side, both cases: the habit of one requisition per job that keeps getting new lines. Right side: raised once at award.
+function casesNav(st, CASES){  // case tabs of a stage; data-case is the case letter's place in 'abc'
+  return `<nav class="sc-cases" aria-label="Cases">${CASES.map(c => { const j = 'abc'.indexOf(c[0].toLowerCase()); return `<button type="button" class="sc-case" data-st="${st}" data-case="${j}"${j === S.case ? ' aria-current="true"' : ''}><small>Case ${c[0]}</small><b>${esc(c[1])}</b></button>`; }).join('')}</nav>`;
+}
+const CASES = [['A', 'One limit line per milestone'], ['B', 'One limit line for the contract']];
+const PR_TABS = ['General Information', 'Notes', 'Items', 'Limit Items', 'Attachment', 'Approval Details'];
+const LIM_TABS = ['General Information', 'Requisition Period', 'Document Flow Indicator', 'Account Assignment', 'Contact Information', 'Delivery Address', 'Notes', 'Attachment'];
+const PR_DESC = `UV building civil works, ${P.oa}`;
+const prNew = {t:'New Purchase Requisition', sub:`${PR_DESC} · Purchase Requisition (NB)`};
+const prTile = cap => ({v:'home', title:'Home · project engineer', items:[{k:'prof', label:'Manage Purchase Requisition Professional'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'pb', label:'Project Builder'}], hit:'prof', cap});
+const prHdr = (lim, extra) => Object.assign({v:'op', title:'Manage Purchase Requisition Professional', head:prNew, tabs:PR_TABS, tab:0,
+  secs:[{fields:[fld('Purchase requisition description', PR_DESC, 'typed'), fld('Document type', 'Purchase Requisition (NB)', 'cat'), fld('Automatic source determination', 'No', 'cat')]},
+    {t:'Limit Items (0)', btns:['Create'], empty:'No items available.'}], foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', type:1}, extra);
+// A limit item's General Information, as in Manage Purchase Requisition Professional.
+const limGen = (desc, v, st) => [fld('Product type group', 'Service (2)', 'cat'), fld('Item category', 'Enhanced Limits', 'cat'), fld('Plant *', '1201', st),
+  fld('Account assignment category', 'Project (P)', st), fld('Item description', desc, st), fld('Overall limit', `${fn(v)} AUD`, st), fld('Expected value', `${fn(v)} AUD`, st),
+  fld('Material group', `${P.mg} ${P.mgTxt}`, st), fld('Desired vendor', `${P.sup} ${P.supTxt}`, st), fld('Purchase contract', P.oa, st)];
+const limItem = (no, desc, v, extra) => Object.assign({v:'op', title:'Purchase Requisition Item', head:{t:`${no} · ${desc}`, sub:`Purchase Requisition / Item ${no} · Enhanced limit`}, tabs:LIM_TABS, tab:0,
+  secs:[{t:'General Information', fields:limGen(desc, v, 'typed')}], type:1, hit:'s0f6'}, extra);
+const limAcct = (no, desc, v, extra) => Object.assign({v:'op', title:'Account Assignment', head:{t:'1', sub:`Purchase Requisition / Item ${no} / Account assignment 1`}, tabs:['General Information'], tab:0,
+  secs:[{t:'General Information', fields:[fld('WBS element', `${P.wbs} ${P.wbsTxt}`, 'typed'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat'), fld('Profit center', 'PC-WATER-AU', 'cat'),
+    fld('Distribution (%)', '100.0', 'cat'), fld('Net order value', `${fn(v)} AUD`, 'cat'), fld('Controlling area', '1000 Tavrell', 'cat')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply', type:1}, extra);
+const limPeriod = (no, desc, extra) => Object.assign({v:'op', title:'Purchase Requisition Item', head:{t:`${no} · ${desc}`, sub:`Purchase Requisition / Item ${no} · Enhanced limit`}, tabs:LIM_TABS, tab:1,
+  secs:[{t:'Requisition Period', fields:[fld('Start date', P.from, 'typed'), fld('End date', P.to, 'typed')]},
+    {t:'Document Flow Indicator', fields:[fld('Goods receipt is expected', 'Yes', 'cat'), fld('Invoice receipt is expected', 'Yes', 'cat')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply', type:1}, extra);
+const limTable = rows => ({cols:['Item', 'Description', 'Material group', 'Expected value', 'Overall limit', 'Account assignment'], rows});
+const prDone = (rows, extra) => Object.assign({v:'op', title:'Manage Purchase Requisition Professional', head:prNew, tabs:PR_TABS, tab:3,
+  secs:[{t:`Limit Items (${rows.length})`, table:limTable(rows)}], foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', chip:`Purchase requisition ${P.pr} created`}, extra);
+const mRow = m => [m.i, esc(m.t), P.mg, `${fn(m.v)} AUD`, `${fn(m.v)} AUD`, P.wbs];
+const B_DESC = `${P.oaTxt}, M1 to M${M.length}`;
+
+// The growing requisition: lines from earlier milestones, variations and odd jobs, all under one number.
+const OLD = {pr:'10043802', po:'4500016915', lines:146};
+const oldRows = [['10', 'Civil works stage 1', '250,000 AU', '1.00 AUD'], ['20', 'Survey and set-out', '18,400 AU', '1.00 AUD'], ['30', 'Variation 1, rock excavation', '36,000 AU', '1.00 AUD'],
+  ['…', '…', '…', '…'], ['1450', 'Traffic control, March', '7,250 AU', '1.00 AUD'], ['1460', 'Civil works stage 3', '410,000 AU', '1.00 AUD']];
+const S2L = [
+  {v:'op', title:'Manage Purchase Requisition Professional', head:{t:`Purchase Requisition ${OLD.pr}`, sub:'Northgate UV upgrade, all works · Purchase Requisition (NB)', btns:['Edit']}, tabs:PR_TABS, tab:2,
+    secs:[{t:`Items (${OLD.lines})`, btns:['Create'], table:{cols:['Item', 'Description', 'Quantity', 'Valuation price'], rows:oldRows}}], hit:'Create',
+    cap:`The habit: one requisition for the whole project, opened again whenever a new piece of work comes up. It already holds ${OLD.lines} lines, each a quantity of dollars at 1.00 AUD.`},
+  {v:'op', title:'Purchase Requisition Item', head:{t:'1470 · Civil works stage 4', sub:`Purchase Requisition ${OLD.pr} / Item 1470`}, tabs:['General Information', 'Quantity and Date', 'Valuation', 'Account Assignment'], tab:0, type:1,
+    secs:[{t:'General Information', fields:[fld('Item description', 'Civil works stage 4, see contract', 'typed'), fld('Material group', 'General services', 'guess'), fld('Quantity', '190,000 AU', 'guess'),
+      fld('Valuation price', '1.00 AUD per AU', 'guess'), fld('WBS element', P.wbs, 'typed'), fld('Delivery date', '30 Sep 2027', 'typed')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
+    cap:'Line 1470 is the next milestone, typed as 190,000 units at 1.00 AUD. Nothing on it links to the contract or says which milestone it is, apart from the description.'},
+  {v:'list', title:`Requisition ${OLD.pr} and PO ${OLD.po} · what the line count does`, cols:['', 'Then', 'Now'],
+    rows:[['Lines on the requisition', '1', String(OLD.lines + 1)], ['Lines on the PO', '1', String(OLD.lines)], ['Approvals of the PO', '1', 'Can restart with each change'], ['Contract the PO belongs to', 'One', 'Several, mixed']],
+    note:'The purchasing officer adds each new requisition line to the same PO. SAP advises against documents with a high number of items (KBA 3627886 and 3651263) and a long PO history slows invoice posting (KBA 2558275).', hit:'r1', bad:1, chip:`${OLD.lines + 1} lines and growing`,
+    cap:'Every addition is another line on the same PO, another round of approval, and a longer PO history for accounts payable to read through.'}
+];
+const S2A = {
+  b:S2L,
+  a:[
+    prTile(`When the contract is signed on ${P.signed}, the project engineer raises one requisition for it, in Manage Purchase Requisition Professional.`),
+    prHdr(0, {cap:`The header says what the requisition is for: the contract ${P.oa}. Lines go in the Limit Items tab, where Create opens an enhanced limit item.`}),
+    limItem('10', M[0].t, M[0].v, {cap:`Line 10 is milestone 1. Expected value and overall limit are both the milestone value, ${fn(M[0].v, 0)} AUD: the price is agreed, so there is no contingency to hold back. Purchase contract ${P.oa} and the contractor are typed in.`}),
+    limAcct('10', M[0].t, M[0].v, {cap:`Account assignment P: WBS element ${P.wbs}. The G/L account ${P.gl}, assets under construction, comes from the material group.`}),
+    limPeriod('10', M[0].t, {cap:`The requisition period runs for the whole contract, ${P.from} to ${P.to}, so a late claim on an early milestone still fits inside it.`}),
+    prDone(M.map(mRow), {cap:`The other four milestones go in the same way; only the description and the value change. Five lines, ${fn(TOTAL, 0)} AUD in all, raised once. Variations later get their own requisition.`}),
+    {v:'list', title:`Requisition ${P.pr} · ${PR_DESC}`, cols:['Line', 'Milestone', 'Value', 'Contract'], rows:M.map(m => [m.i, esc(m.t), `${fn(m.v)} AUD`, P.oa]),
+      note:`One requisition, one contract, ${M.length} lines that match the contract's milestone items. Nothing gets added to it later.`, hit:'r4', chip:'Off to approval',
+      cap:'Each line can be approved, and later claimed and tracked, as its own milestone.'},
+    {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
+      items:[fld('Requested by', 'Project engineer'), fld('Items', '5 limit lines'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
+      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      cap:`The program manager for capital works, the financial delegate for this WBS, approves in My Inbox. Requisitions can be approved line by line, so a delegate could hold back a single milestone.`}
+  ]
+};
+const S2B = {
+  b:S2L,
+  a:[
+    prTile(`When the contract is signed on ${P.signed}, the project engineer raises one requisition for it, in Manage Purchase Requisition Professional.`),
+    prHdr(0, {cap:`The header names the contract ${P.oa}. Create in the Limit Items tab opens an enhanced limit item.`}),
+    limItem('10', B_DESC, TOTAL, {cap:`One line for the whole contract: expected value and overall limit are both ${fn(TOTAL, 0)} AUD. The milestones stay on the contract, so the line only needs to name it.`}),
+    limAcct('10', B_DESC, TOTAL, {cap:`Account assignment P: WBS element ${P.wbs}, with G/L ${P.gl} from the material group.`}),
+    limPeriod('10', B_DESC, {cap:`The requisition period is the contract's: ${P.from} to ${P.to}.`}),
+    prDone([['10', esc(B_DESC), P.mg, `${fn(TOTAL)} AUD`, `${fn(TOTAL)} AUD`, P.wbs]], {cap:`One line, ${fn(TOTAL, 0)} AUD. The approver sees the contract value in one figure.`}),
+    {v:'list', title:`Requisition ${P.pr} · ${PR_DESC}`, cols:['Line', 'Covers', 'Value', 'Contract'], rows:[['10', `Milestones M1 to M${M.length}`, `${fn(TOTAL)} AUD`, `${P.oa}, all items`]],
+      note:'Which milestone each claim belongs to is decided on the service entry sheet, by picking the contract item (stage 4).', hit:'r0', chip:'Off to approval',
+      cap:'The requisition is as short as it can be. The milestone detail lives on the contract, not on the requisition.'},
+    {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
+      items:[fld('Requested by', 'Project engineer'), fld('Items', '1 limit line'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
+      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      cap:`The program manager for capital works, the financial delegate for this WBS, approves in My Inbox. One line, one decision, for the whole contract value.`}
+  ]
+};
+
+/* ---------- stage 3: the purchase order, no price to type, and an output without values ---------- */
+// Left, both cases: the next requisition line added to the same PO. Right: PO adopted once from the stage 2 requisition.
+const PO_DATE = '16 Dec 2026';
+const tv = (v, st) => `<span class="ms-v ${st}">${esc(v)}</span>`;  // a coloured value inside a plain list cell
+const meOverview = (rows, cap) => ({v:'list', title:`Create Purchase Order - Advanced (ME21N) · document overview · requisitions for ${P.pg}`, cols:['Requisition', 'Item', 'Description', 'Value'],
+  rows, hit:'r0', cap});
+const poItemCols = ['Item', 'I', 'Short text', 'Qty', 'Expected value', 'Overall limit', 'Contract item'];
+const poItems = (lines, ci, extra) => Object.assign({v:'list', title:`Create Purchase Order - Advanced (ME21N) · Standard PO · ${P.supTxt} · item overview`, cols:poItemCols,
+  rows:lines.map((l, j) => [l.i, 'E', esc(l.t), '0', fn(l.v), fn(l.v), ci ? ci(l, j) : '']), hit:'r0'}, extra);
+const limTab = (l, ciVal, st) => ({v:'form', two:1, title:`Create Purchase Order - Advanced (ME21N) · Item ${l.i} · tab Enhanced Limits`, items:[
+  fld('Overall limit', `${fn(l.v)} AUD`, 'cat'), fld('Expected value', `${fn(l.v)} AUD`, 'cat'), fld('Consumption value', '0.00 AUD', 'cat'),
+  fld('Contract for Limit', P.oa, 'cat'), fld('Contract Item for Limit', ciVal, ciVal ? st : ''), fld('Material group', `${P.mg} ${P.mgTxt}`, 'cat'),
+  fld('Account assignment', `Project (P) · ${P.wbs}`, 'cat'), fld('Performance period', `${P.from} to ${P.to}`, 'cat')], type:ciVal ? 1 : 0});
+const B_LINE = {i:'10', t:B_DESC, v:TOTAL};
+const opHome = cap => ({v:'lr', title:'Manage Purchase Orders', filters:[{label:'Purchase order', value:P.po, s:'typed'}, {label:'Supplier', value:`${P.sup} ${P.supTxt}`, s:'cat'}],
+  table:{title:'Purchase Orders (1)', cols:['Purchase order', 'Supplier', 'Net value', 'Status'], rows:[[P.po, esc(P.supTxt), `${fn(TOTAL)} AUD`, 'Not Yet Sent']]}, type:1, tbtns:['Output Preview'], hit:'Output Preview', cap});
+const outDoc = (lines, cap) => ({v:'doc', title:`Purchase order ${P.po} · Output Preview`, checksT:'What Brindlewood receives',
+  doc:{t:`Purchase order ${P.po}`, lines:[`From: ${P.cc}`, `To: ${P.supTxt} (supplier ${P.sup})`, ...lines, `Under contract ${P.oa}. Prices and terms as per contract.`]},
+  checks:['The contract and, in case A, the contract item on every line', 'No values printed: Tavrell\'s form leaves them out', 'The overall limit is never sent in any case'], hit:'c1', cap});
+const pbCommit = cap => ({v:'list', title:`Project Builder (CJ20N) · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
+  rows:pbRows(`${fn(118000 + TOTAL)} AUD`).map((r, j) => j === 2 ? [r[0], r[1], r[2], `${fn(TOTAL)} AUD`, r[4]] : r), hit:'r2', chip:`${fn(TOTAL, 0)} AUD committed by PO ${P.po}`, cap});
+
+const S3L = [
+  {v:'lr', title:'Manage Purchase Orders', filters:[{label:'Purchase order', value:OLD.po, s:'typed'}], table:{title:'Purchase Orders (1)', cols:['Purchase order', 'Supplier', 'Items', 'Status'],
+    rows:[[OLD.po, 'Several contractors', String(OLD.lines), 'Sent']]}, type:1, hit:'tr0',
+    cap:`Requisition line 1470 lands with the purchasing officer, who opens the project's one PO, ${OLD.po}. It already has ${OLD.lines} items, some for other contractors.`},
+  {v:'list', title:`Change Purchase Order (ME22N) · ${OLD.po} · item overview`, cols:['Item', 'I', 'Short text', 'Qty', 'Net price'],
+    rows:[['1450', '', 'Traffic control, March', '7,250 AU', '1.00'], ['1460', '', 'Civil works stage 3', '410,000 AU', '1.00'], [tv('1470', 'typed'), '', tv('Civil works stage 4, see contract', 'typed'), tv('190,000 AU', 'guess'), tv('1.00', 'guess')]],
+    hit:'r2', bad:1, chip:'Saved. Purchase order back in approval',
+    cap:'Item 1470 is adopted from the requisition: 190,000 units at 1.00 AUD. On save the whole PO, all 147 items, can go back into approval, depending on which changes the workflow treats as critical.'},
+  {v:'doc', title:`Purchase order ${OLD.po} · change output`, checksT:'What the contractor has to work out',
+    doc:{t:`Purchase order ${OLD.po}, change 23`, lines:['147 items across 9 pages', 'Item 1460: Civil works stage 3 · 410,000 AU', 'Item 1470: Civil works stage 4, see contract · 190,000 AU', 'Items for other contractors on pages 2 to 8']},
+      checks:['Which items are theirs, and which are new', 'Which milestone a line is, from its description', 'What 190,000 "AU" means'], hit:'c2', bad:1, chip:'147 items, 1 relevant',
+    cap:'Every change re-sends a long PO. Units of 1.00 AUD say nothing about the milestone or the contract item, so the contractor reads descriptions.'}
+];
+const S3A = {
+  b:S3L,
+  a:[
+    meOverview(M.map(m => [P.pr, m.i, esc(m.t), `${fn(m.v)} AUD`]),
+      `The purchasing officer opens Create Purchase Order - Advanced. The document overview lists requisition ${P.pr} with its ${M.length} lines, and the whole requisition is adopted at once.`),
+    poItems(M, null, {cap:`${M.length} items with item category E: quantity 0, expected value and overall limit copied from the requisition. There is no price to type, because the contract has settled it.`}),
+    Object.assign(limTab(M[0], '10', 'typed'), {hit:'f4', cap:`On item 10's Enhanced Limits tab, Contract for Limit already reads ${P.oa}, from the requisition. The purchasing officer adds Contract Item for Limit 10, milestone 1. The material group must fit the contract item.`}),
+    poItems(M, l => tv(l.i, 'typed'), {hit:'r4', chip:`Purchase order ${P.po} created, sent for approval`,
+      cap:`Items 20 to 50 get contract items 20 to 50 in the same way. Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD.`}),
+    {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
+      items:[fld('Supplier', P.supTxt), fld('Items', '5 limit items'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Budget check', `Passed, ${Math.round(TOTAL / P.budget * 100)}%`)],
+      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
+      cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, under the warning level. The approver sees the whole contract once and approves.`},
+    opHome(`Approved on ${PO_DATE}. Before it is sent, the purchasing officer uses Output Preview in Manage Purchase Orders to see what Brindlewood will receive.`),
+    outDoc(M.map(m => `Item ${m.i}: ${m.t} · contract item ${m.i}`),
+      `Tavrell's form prints one line per milestone with its contract item, and no values. The supplier already has the prices in the signed contract.`),
+    pbCommit(`The PO commits ${fn(TOTAL, 0)} AUD on ${P.wbs}, line by line, so the project sees each milestone as committed spend.`)
+  ]
+};
+const S3B = {
+  b:S3L,
+  a:[
+    meOverview([[P.pr, '10', esc(B_DESC), `${fn(TOTAL)} AUD`]],
+      `The purchasing officer opens Create Purchase Order - Advanced and adopts requisition ${P.pr}: one line.`),
+    poItems([B_LINE], null, {cap:`One item with item category E: quantity 0, expected value and overall limit ${fn(TOTAL, 0)} AUD. No price to type.`}),
+    Object.assign(limTab(B_LINE, '', ''), {hit:'f3', cap:`Contract for Limit reads ${P.oa}. Contract Item for Limit stays empty on purpose: the entry sheet picks the milestone's contract item at each claim.`}),
+    poItems([B_LINE], () => 'Any', {hit:'r0', chip:`Purchase order ${P.po} created, sent for approval`,
+      cap:`Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD in one figure.`}),
+    {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
+      items:[fld('Supplier', P.supTxt), fld('Items', '1 limit item'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Budget check', `Passed, ${Math.round(TOTAL / P.budget * 100)}%`)],
+      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
+      cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, under the warning level. The approver sees the whole contract once and approves.`},
+    opHome(`Approved on ${PO_DATE}. Output Preview in Manage Purchase Orders shows what Brindlewood will receive.`),
+    outDoc([`Item 10: ${B_DESC}`],
+      'One line naming the contract and the milestones it covers, and no value. The milestones and their prices are in the signed contract.'),
+    pbCommit(`The PO commits ${fn(TOTAL, 0)} AUD on ${P.wbs} as one line. The split by milestone shows up as claims are recorded.`)
+  ]
+};
+
+/* ---------- stage 4: a milestone is claimed and recorded on a lean service entry sheet ---------- */
+// Left, both cases: the claim against the growing PO, quantity typed as dollars. Right: the claim against PO 4500018290.
+const SES_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
+const SES_T = 'Manage Service Entry Sheets - Lean Services';
+const C1 = {name:'M1 site establishment, Feb 2027', inv:'BWC-INV-1043', ses:'1000004402', mdoc:'5000017420', period:'1 Feb 2027 to 26 Feb 2027', m:M[0]};
+const C2 = {inv:'BWC-INV-1051', m:M[1], claim:280000};
+const CL = {name:'Civil works stage 4, Sep 2027', inv:'BWC-INV-1037', ses:'1000004397', mdoc:'5000017411', period:'1 Aug 2027 to 24 Sep 2027', v:190000};
+const sesHome = cap => ({v:'home', title:'Home · project engineer', items:[{k:'ses', label:SES_T}, {k:'po', label:'Manage Purchase Orders'}, {k:'pb', label:'Project Builder'}], hit:'ses', cap});
+const sesNew = (name, inv, po, extra) => Object.assign({v:'op', title:SES_T, head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:0,
+  secs:[{fields:[fld('Service entry sheet name *', name, 'typed'), fld('Supplier invoice *', inv, 'typed'), fld('Purchase order *', po, 'typed')]}], type:1, hit:'s0f2'}, extra);
+const sesAdd = (t, items, sel, extra) => Object.assign({v:'op', title:SES_T, head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:1,
+  secs:[{t:'Items (0)', btns:['Add Item from Purchase Order', 'Add Item from Purchase Contract'], empty:'No items yet'}], vh:{t, items, sel:[sel]}, hit:'vh-OK'}, extra);
+const sesItemE = (o, extra) => Object.assign({v:'op', title:SES_T, head:{t:`Item 10 · ${o.txt}`, sub:`Purchase order ${o.po} / item ${o.poi}`}, tabs:['General Information', 'Account Assignment', 'Pricing'], tab:0,
+  secs:[{info:o.info, warn:o.warn, fields:[fld('Performance period *', o.period, 'typed'), fld('Quantity *', o.qty, o.qs || 'typed'), fld('Net price', o.price, o.ps || 'cat'), fld('Value', o.value, o.vs || 'cat'), ...(o.ci ? [fld('Purchase contract / item', o.ci, 'cat')] : [])]},
+    {t:'Account Assignment', fields:[fld('WBS element', `${P.wbs} (from the PO)`, 'cat'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat')]}],
+  foot:{btns:['Apply', 'Cancel']}, type:1, hit:'Apply'}, extra);
+const sesSaved = (c, po, row, cap) => ({v:'op', title:SES_T, head:{t:`Service Entry Sheet ${c.ses}`, sub:`${c.name} · Status: Created`, btns:['Accept', 'Withdraw', 'Edit']}, tabs:SES_TABS, tab:1,
+  secs:[{fields:[fld('Supplier invoice', c.inv), fld('Purchase order', po), fld('Supplier', `${P.sup} ${P.supTxt}`)]}, {t:'Items (1)', table:{cols:['Item', 'PO item', 'Contract item', 'Quantity', 'Value'], rows:[row]}}],
+  hit:'Accept', chip:`Accepted: goods receipt ${c.mdoc} posted · Automatically Approved`, cap});
+const C1A = {txt:C1.m.t, po:P.po, poi:'10', period:C1.period, qty:'1 EA', price:`${fn(C1.m.v)} AUD, from contract item 10`, value:`${fn(C1.m.v)} AUD`, ci:`${P.oa} / 10`};
+const S4L = [
+  sesHome(`Brindlewood sends claim ${CL.inv} for "civil works stage 4", ${fn(CL.v, 0)} AUD. The project engineer records it against the project's one PO.`),
+  sesNew(CL.name, CL.inv, OLD.po, {cap:`Name, invoice number and PO ${OLD.po}, the same PO every contractor on the project is on.`}),
+  sesAdd(`Add Item from Purchase Order · ${OLD.po} · ${OLD.lines + 1} items`, [['1440', 'Electrical tie-in, Voltreach · 0 AU open'], ['1450', 'Traffic control, March · 7,250 AU open'], ['1460', 'Civil works stage 3 · 0 AU open'], ['1470', 'Civil works stage 4, see contract · 190,000 AU open']], 3,
+    {cap:`The engineer scrolls through ${OLD.lines + 1} items, several contractors', and finds 1470 by its description.`}),
+  sesItemE({txt:'Civil works stage 4, see contract', po:OLD.po, poi:'1470', period:CL.period, qty:'190,000 AU', qs:'guess', price:'1.00 AUD', ps:'guess', value:`${fn(CL.v)} AUD`},
+    {cap:'Quantity is the dollar amount: 190,000 units at 1.00 AUD. A part claim would be another number of units, and nothing on the line says which milestone or contract item it is.'}),
+  sesSaved(CL, OLD.po, ['10', '1470', '', '190,000 AU', `${fn(CL.v)} AUD`], 'Create, then Accept. The receipt posts against item 1470.'),
+  {v:'list', title:'UV civil works · milestone tracker.xlsx', cols:['Milestone', 'Value', 'Claimed', 'Left'],
+    rows:[['Civil works stage 3', '410,000', '410,000', '0'], [tv('Civil works stage 4', 'typed'), '190,000', tv('190,000', 'typed'), tv('0', 'typed')], ['Practical completion', '50,000', '', '50,000']],
+    note:'The PO says 190,000 AU received on item 1470. Which milestone that was, and what is left of the contract, still comes from the spreadsheet.', hit:'r1', bad:1, chip:'Spreadsheet updated by hand',
+    cap:'After every claim the engineer updates the spreadsheet, because the PO counts units, not milestones.'}
+];
+const consA = (used, cap, extra) => Object.assign({v:'list', title:`Display Purchase Order (ME23N) · ${P.po} · enhanced limit values per item`, cols:['Item', 'Short text', 'Overall limit', 'Consumed', 'Remaining'],
+  rows:M.map((m, j) => { const u = used[j] || 0; return [m.i, esc(m.t), fn(m.v), u ? tv(fn(u), 'cat') : '0.00', u ? tv(fn(m.v - u), 'cat') : fn(m.v)]; }), hit:'r0', cap}, extra);
+const S4A = {
+  b:S4L,
+  a:[
+    sesHome(`Brindlewood finished site establishment on 26 Feb 2027 and sent claim ${C1.inv} for milestone 1, ${fn(C1.m.v, 0)} AUD. The project engineer, who signed off the site, records it.`),
+    sesNew(C1.name, C1.inv, P.po, {cap:`Name, Brindlewood's invoice number and PO ${P.po}. The PO brings the supplier and contract ${P.oa}.`}),
+    sesAdd(`Add Item from Purchase Order · ${P.po} · ${M.length} items`, M.map(m => [m.i, `${m.t} · contract item ${m.i} · ${fn(m.v, 0)} AUD left`]), 0,
+      {cap:`Add Item from Purchase Order lists the ${M.length} milestone items. The engineer picks item 10, milestone 1.`}),
+    sesItemE(Object.assign({info:`Contract item 10 sets the price. Overall limit of PO item 10: ${fn(C1.m.v)} AUD.`}, C1A),
+      {cap:`The contract item comes from PO item 10, and with it the price: one milestone, ${fn(C1.m.v, 0)} AUD. The engineer types the dates and a quantity of 1. The WBS element comes from the PO.`}),
+    sesSaved(C1, P.po, ['10', '10', `${P.oa} / 10`, '1 EA', `${fn(C1.m.v)} AUD`], 'Create, then Accept. Tavrell has no approval workflow on entry sheets, so the goods receipt posts to the WBS element straight away.'),
+    consA([C1.m.v], `On the PO, item 10 is now fully consumed and items 20 to 50 are untouched. The PO itself shows what is left of each milestone.`),
+    sesItemE({txt:C2.m.t, po:P.po, poi:'20', period:'1 Mar 2027 to 28 Apr 2027', qty:'1 EA', price:`${fn(C2.claim)} AUD`, ps:'typed', value:`${fn(C2.claim)} AUD`, ci:`${P.oa} / 20`, info:'Only if the PO item allows price changes on the entry sheet (2025 FPS01).', warn:1},
+      {bad:1, chip:`Error: value exceeds the overall limit of item 20 (${fn(C2.m.v)} AUD)`,
+      cap:`In April Brindlewood claims ${fn(C2.claim, 0)} AUD for milestone 2, worth ${fn(C2.m.v, 0)}. Without Price Change in SES the contract price holds; with it, the overall limit of item 20 stops the claim. Expected value equals the limit, so there is no headroom: the extra ${fn(C2.claim - C2.m.v, 0)} AUD is a variation, which stage 5 deals with.`})
+  ]
+};
+const S4B = {
+  b:S4L,
+  a:[
+    sesHome(`Brindlewood finished site establishment on 26 Feb 2027 and sent claim ${C1.inv} for milestone 1, ${fn(C1.m.v, 0)} AUD. The project engineer, who signed off the site, records it.`),
+    sesNew(C1.name, C1.inv, P.po, {cap:`Name, Brindlewood's invoice number and PO ${P.po}. The PO brings the supplier and contract ${P.oa}.`}),
+    sesAdd(`Add Item from Purchase Contract · ${P.oa} · via PO ${P.po} item 10`, M.map(m => [m.i, `${m.t} · ${fn(m.v, 0)} AUD`]), 0,
+      {cap:'The single PO item names the contract but no contract item, so the engineer uses Add Item from Purchase Contract and picks contract item 10, milestone 1.'}),
+    sesItemE(Object.assign({}, C1A, {info:`Contract item 10 sets the price. Overall limit of PO item 10: ${fn(TOTAL)} AUD, ${fn(TOTAL)} left.`}),
+      {cap:`PO item 10 and contract item 10 together: the price comes from the contract item, ${fn(C1.m.v, 0)} AUD. The engineer types the dates and a quantity of 1.`}),
+    sesSaved(C1, P.po, ['10', '10', `${P.oa} / 10`, '1 EA', `${fn(C1.m.v)} AUD`], 'Create, then Accept. The goods receipt posts to the WBS element.'),
+    {v:'lr', title:SES_T, filters:[{label:'Purchase order', value:P.po, s:'typed'}, {label:'Status', value:'Accepted', s:'cat'}],
+      table:{title:'Service Entry Sheets (1)', cols:['Entry sheet', 'Name', 'Contract item', 'Value'], rows:[[C1.ses, esc(C1.name), `${P.oa} / 10`, `${fn(C1.m.v)} AUD`]]}, type:1, hit:'tr0',
+      cap:`The PO shows one figure: ${fn(C1.m.v, 0)} AUD consumed of ${fn(TOTAL, 0)}. What is left of each milestone is read from the entry sheets, by contract item.`},
+    sesItemE({txt:B_DESC, po:P.po, poi:'10', period:'1 Mar 2027 to 28 Apr 2027', qty:'1 EA', price:`${fn(C2.claim)} AUD`, ps:'typed', value:`${fn(C2.claim)} AUD`, ci:`${P.oa} / 20`, info:'Only if the PO item allows price changes on the entry sheet (2025 FPS01).', warn:1},
+      {bad:1, chip:`No limit error: ${fn(C2.claim, 0)} fits inside the ${fn(TOTAL, 0)} line`,
+      cap:`In April Brindlewood claims ${fn(C2.claim, 0)} AUD for milestone 2, worth ${fn(C2.m.v, 0)}. Without Price Change in SES the contract price of contract item 20 holds. With it, the claim passes: the only limit is the contract total, so an over-claim on one milestone uses up a later one.`})
+  ]
+};
+
+/* ---------- stage 5: the project manager tracks spend, and the milestone 2 over-claim becomes a variation ---------- */
+// Left, both cases: another requisition line on the growing documents. Right: a contract variation, then the PO follows it.
+const V = {i:'60', t:'V1 Extra rock excavation, M2', v:C2.claim - C2.m.v, ref:'TWC-0251-V1', date:'6 May 2027'};
+const SPENT = C1.m.v + C2.claim;  // M1 and M2 with the variation
+const S5_SES = {name:'M2 excavation and foundations, Apr 2027', inv:C2.inv, ses:'1000004431', mdoc:'5000017466'};
+const pbSpend = (bud, cap, extra) => Object.assign({v:'list', title:`Project Builder (CJ20N) · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
+  rows:[[P.proj, esc(P.projTxt), `${fn(1480000)} AUD`, `${fn(118000 - 96500 + bud - SPENT)} AUD`, `${fn(96500 + SPENT)} AUD`], [`${P.proj}.01`, 'Design and approvals', `${fn(140000)} AUD`, `${fn(118000 - 96500)} AUD`, `${fn(96500)} AUD`],
+    [P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv(`${fn(bud - SPENT)} AUD`, 'cat'), tv(`${fn(SPENT)} AUD`, 'cat')]], hit:'r2', cap}, extra);
+const ctVar = (rows, hdr, cap, extra) => ct(1, [{t:`Items (${rows.length})`, table:{cols:['Item', 'Short text', 'Material group', 'Target value'], rows}},
+  {t:'Header', fields:[fld('Target value (header)', `${fn(hdr)} AUD`, 'typed'), fld('Variation reference', V.ref, 'typed')]}], Object.assign({head:Object.assign({}, ctHead, {btns:['Save', 'Cancel']}), hit:'Save', chip:`Contract ${P.oa} saved, version 2`, cap}, extra));
+const ctRowsBase = M.map(m => [m.i, esc(m.t), P.mg, `${fn(m.v)} AUD`]);
+const me22 = (items, extra) => Object.assign({v:'form', two:1, title:`Change Purchase Order (ME22N) · ${P.po} · tab Enhanced Limits`, items, type:1}, extra);
+const consA5 = (rows, cap, extra) => Object.assign({v:'list', title:`Display Purchase Order (ME23N) · ${P.po} · enhanced limit values per item`, cols:['Item', 'Short text', 'Overall limit', 'Consumed', 'Remaining'], rows, hit:'r1', cap}, extra);
+const aRows = withV => [...M.map((m, j) => { const u = j === 0 ? m.v : j === 1 ? (withV ? m.v : m.v) : 0; return [m.i, esc(m.t), fn(m.v), u ? fn(u) : '0.00', fn(m.v - u)]; }),
+  ...(withV ? [[tv(V.i, 'cat'), tv(V.t, 'cat'), tv(fn(V.v), 'cat'), tv(fn(V.v), 'cat'), tv('0.00', 'cat')]] : [])];
+
+const S5L = [
+  {v:'list', title:'UV civil works · milestone tracker.xlsx', cols:['Line', 'Milestone', 'Value', 'Claimed', 'Left'],
+    rows:[['1460', 'Civil works stage 3', '410,000', '410,000', '0'], ['1470', 'Civil works stage 4', '190,000', tv('205,000', 'guess'), tv('-15,000', 'guess')]],
+    note:'Item 1470 was used up, so the extra 15,000 was received against another line that still had units left. Only the spreadsheet shows the stage is over.', hit:'r1', bad:1, chip:'15,000 over, found in the spreadsheet',
+    cap:'The project manager finds the over-claim weeks later, in the spreadsheet. The PO only counts units, and any line with units left will take a claim.'},
+  {v:'op', title:'Manage Purchase Requisition Professional', head:{t:`Purchase Requisition ${OLD.pr}`, sub:`${OLD.lines + 1} lines · Status: Changed`}, tabs:PR_TABS, tab:2,
+    secs:[{t:`Items (${OLD.lines + 2})`, table:{cols:['Item', 'Description', 'Quantity', 'Price'], rows:[['1470', 'Civil works stage 4', '190,000 AU', '1.00 AUD'], [{v:'1480', s:'typed'}, {v:'Variation 2, rock excavation', s:'typed'}, {v:'15,000 AU', s:'guess'}, {v:'1.00 AUD', s:'guess'}]]}}],
+    hit:'s0r1', type:1, cap:'To cover it, the engineer adds line 1480 to the same requisition: 15,000 units at 1.00 AUD, after the money is already spent.'},
+  {v:'list', title:`Change Purchase Order (ME22N) · ${OLD.po} · item overview`, cols:['Item', 'I', 'Short text', 'Qty', 'Net price'],
+    rows:[['1470', '', 'Civil works stage 4, see contract', '190,000 AU', '1.00'], [tv('1480', 'typed'), '', tv('Variation 2, rock excavation', 'typed'), tv('15,000 AU', 'guess'), tv('1.00', 'guess')]],
+    hit:'r1', bad:1, chip:`Saved. All ${OLD.lines + 2} items back in approval`,
+    cap:`The purchasing officer adds item 1480 to the same PO. The approver sees ${OLD.lines + 2} items and a variation that has already been paid for.`}
+];
+const S5A = {
+  b:S5L,
+  a:[
+    consA5(aRows(false), `In May the project manager opens PO ${P.po}. Item 10 is used up, item 20 is used up at ${fn(C2.m.v, 0)}, and the ${fn(V.v, 0)} AUD extra Brindlewood claimed for rock is still unrecorded: the limit stopped it in stage 4.`,
+      {chip:`${fn(V.v, 0)} AUD claimed, waiting on a variation`}),
+    ctVar([...ctRowsBase, [{v:V.i, s:'typed'}, {v:V.t, s:'typed'}, P.mg, {v:`${fn(V.v)} AUD`, s:'typed'}]], TOTAL + V.v,
+      `Brindlewood's variation for extra rock is agreed on ${V.date}. The contracts officer adds contract item 60, ${fn(V.v, 0)} AUD, and raises the header target to ${fn(TOTAL + V.v, 0)}. The contract stays the source of truth.`, {hit:'s0r5'}),
+    me22([fld('Item', `${V.i} (new, item category E)`, 'typed'), fld('Short text', V.t, 'typed'), fld('Overall limit', `${fn(V.v)} AUD`, 'typed'), fld('Expected value', `${fn(V.v)} AUD`, 'typed'),
+      fld('Contract for Limit', P.oa, 'cat'), fld('Contract Item for Limit', V.i, 'typed'), fld('Account assignment', `Project (P) · ${P.wbs}`, 'cat'), fld('Material group', `${P.mg} ${P.mgTxt}`, 'cat')],
+      {hit:'f5', chip:`Saved. Purchase order ${P.po} sent for approval (+${fn(V.v, 0)} AUD)`,
+      cap:`The purchasing officer adds PO item 60 for the variation, pointing to contract item 60. The PO value goes up by ${fn(V.v, 0)} AUD, so the approver sees the variation before it is paid.`}),
+    {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po} · change`, sub:`${P.supTxt} · +${fn(V.v)} AUD`}],
+      items:[fld('Variation', V.ref), fld('Change', `+${fn(V.v)} AUD`), fld('New net value', `${fn(TOTAL + V.v)} AUD`), fld('Budget check', `Passed, ${Math.round((TOTAL + V.v) / P.budget * 100)}%`)],
+      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      cap:`The approver sees the variation as a change of +${fn(V.v, 0)} AUD. Availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
+    Object.assign(sesSaved(S5_SES, P.po, ['20', '20', `${P.oa} / 20`, '1 EA', `${fn(C2.m.v)} AUD`], ''), {
+      secs:[{fields:[fld('Supplier invoice', S5_SES.inv), fld('Purchase order', P.po), fld('Supplier', `${P.sup} ${P.supTxt}`)]},
+        {t:'Items (2)', table:{cols:['Item', 'PO item', 'Contract item', 'Quantity', 'Value'], rows:[['10', '20', `${P.oa} / 20`, '1 EA', `${fn(C2.m.v)} AUD`], ['20', V.i, `${P.oa} / ${V.i}`, '1 EA', `${fn(V.v)} AUD`]]}}],
+      cap:`Once the PO is approved, the engineer records claim ${S5_SES.inv} on one entry sheet: ${fn(C2.m.v, 0)} against item 20 and ${fn(V.v, 0)} against item 60. Accept posts the receipt.`}),
+    consA5(aRows(true), `The PO now shows the variation as its own line, used up. Every milestone and every variation can be read off the PO.`, {hit:'r5'}),
+    pbSpend(TOTAL + V.v, `On ${P.wbs}, ${fn(SPENT, 0)} AUD is actual and ${fn(TOTAL + V.v - SPENT, 0)} is still committed for milestones 3 to 5. The ${fn(P.budget - TOTAL - V.v, 0)} AUD of budget left is what other variations can use.`)
+  ]
+};
+const S5B = {
+  b:S5L,
+  a:[
+    {v:'lr', title:SES_T, filters:[{label:'Purchase order', value:P.po, s:'typed'}, {label:'Status', value:'Accepted', s:'cat'}],
+      table:{title:'Service Entry Sheets (2)', cols:['Entry sheet', 'Contract item', 'Contract value', 'Claimed'], rows:[[C1.ses, `${P.oa} / 10`, fn(C1.m.v), fn(C1.m.v)], [S5_SES.ses, `${P.oa} / 20`, fn(C2.m.v), {v:fn(C2.claim), s:'guess'}]]}, type:1, hit:'tr1', bad:1,
+      chip:`Milestone 2 is ${fn(V.v, 0)} AUD over, and nothing stopped it`,
+      cap:`In May the project manager checks the entry sheets by contract item. With Price Change in SES on, milestone 2 went through at ${fn(C2.claim, 0)} in stage 4. The PO only shows ${fn(SPENT, 0)} of ${fn(TOTAL, 0)} used.`},
+    ctVar([...ctRowsBase.map((r, j) => j === 1 ? [r[0], r[1], r[2], {v:`${fn(C2.claim)} AUD`, s:'typed'}] : r)], TOTAL + V.v,
+      `The rock variation is agreed on ${V.date}. Because the money is already on contract item 20, the contracts officer raises that item to ${fn(C2.claim, 0)} AUD, and the header to ${fn(TOTAL + V.v, 0)}.`, {hit:'s0r1'}),
+    me22([fld('Item', '10', 'cat'), fld('Short text', B_DESC, 'cat'), fld('Overall limit', `${fn(TOTAL + V.v)} AUD (was ${fn(TOTAL, 0)})`, 'typed'), fld('Expected value', `${fn(TOTAL)} AUD`, 'cat'),
+      fld('Consumption value', `${fn(SPENT)} AUD`, 'cat'), fld('Contract for Limit', P.oa, 'cat')],
+      {hit:'f2', bad:1, chip:'Saved. No new approval: only the overall limit changed',
+      cap:`The purchasing officer raises the overall limit of the single item. Raising only the overall limit does not restart the PO approval (KBA 3460681), so nobody approves the ${fn(V.v, 0)} AUD.`}),
+    me22([fld('Item', '10', 'cat'), fld('Short text', B_DESC, 'cat'), fld('Overall limit', `${fn(TOTAL + V.v)} AUD`, 'typed'), fld('Expected value', `${fn(TOTAL + V.v)} AUD (was ${fn(TOTAL, 0)})`, 'typed'),
+      fld('Consumption value', `${fn(SPENT)} AUD`, 'cat'), fld('Contract for Limit', P.oa, 'cat')],
+      {hit:'f3', chip:`Saved. Purchase order ${P.po} sent for approval (+${fn(V.v, 0)} AUD)`,
+      cap:`The fix is to raise the expected value as well. The expected value sets the item's net price (KBA 3613670), so the PO value goes up by ${fn(V.v, 0)} AUD and the approval can see it, if the workflow is set to react to a value increase.`}),
+    {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po} · change`, sub:`${P.supTxt} · +${fn(V.v)} AUD`}],
+      items:[fld('Variation', V.ref), fld('Change', `+${fn(V.v)} AUD`), fld('New net value', `${fn(TOTAL + V.v)} AUD`), fld('Budget check', `Passed, ${Math.round((TOTAL + V.v) / P.budget * 100)}%`)],
+      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      cap:`The approver sees the variation as a change of +${fn(V.v, 0)} AUD. Availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
+    pbSpend(TOTAL + V.v, `On ${P.wbs}, ${fn(SPENT, 0)} AUD is actual and ${fn(TOTAL + V.v - SPENT, 0)} still committed. The figures match case A, but the variation is approved after it was claimed, not before.`)
+  ]
+};
+
+/* ---------- stage 6: invoices come in through VIM, match the accepted entry sheets, and the payment run pays them ---------- */
+// Tavrell captures supplier invoices with OpenText Vendor Invoice Management (VIM), an add-on to SAP. Screens are simplified and
+// generic: VIM's exact screens, exception names and roles depend on the version and set-up.
+// Left, both cases: an invoice against the growing PO, which VIM cannot match. Right: invoices matched to accepted entry sheets.
+const GST = .10;
+const I1 = {inv:C1.inv, date:'26 Feb 2027', recv:'27 Feb 2027', post:'1 Mar 2027', net:C1.m.v, dp:'481203', doc:'5105600231', due:'28 Mar 2027', run:'26 Mar 2027', pay:'2000006115'};
+const I2 = {inv:C2.inv, date:'28 Apr 2027', net:C2.claim, dp:'481380', docA:'5105600297', postA:'10 May 2027', docB:'5105600266', postB:'30 Apr 2027', due:'28 May 2027'};
+const IL = {inv:CL.inv, date:'24 Sep 2027', net:CL.v + V.v, dp:'481457'};
+const gross = n => n * (1 + GST);
+const RET = .05;  // retention held on each progress claim (Tavrell's contract terms, held through VIM)
+const payable = i => gross(i.net) - i.net * RET;
+const VIM_T = 'VIM Workplace (/OPT/VIM_WP)';
+const VIM_TABS = ['Header', 'Line items', 'Exceptions', 'Invoice image', 'History'];
+const vimHead = (i, po, cap, extra) => Object.assign({v:'op', title:VIM_T, head:{t:`DP document ${i.dp}`, sub:`PO invoice · captured from email · ${P.cc}`}, tabs:VIM_TABS, tab:0,
+  secs:[{info:'Read from the PDF by OCR. Fields in grey were read, not typed.', fields:[fld('Vendor', `${P.sup} ${P.supTxt}`, 'cat'), fld('Invoice date', i.date, 'cat'), fld('Reference', i.inv, 'cat'),
+    fld('Gross amount', `${fn(gross(i.net))} AUD`, 'cat'), fld('GST 10%', `${fn(i.net * GST)} AUD`, 'cat'), fld('Purchase order (on the invoice)', po, 'cat')]}], hit:'s0f5', cap}, extra);
+const vimExc = (i, exc, role, cap, extra) => Object.assign({v:'op', title:VIM_T, head:{t:`DP document ${i.dp}`, sub:`${i.inv} · ${P.supTxt} · Status: Exception`}, tabs:VIM_TABS, tab:2,
+  secs:[{info:exc, warn:1, fields:[fld('Routed to', role, 'cat'), fld('Due date', i.due || '24 Oct 2027', 'cat')]}], hit:'s0f0', bad:1, cap}, extra);
+const vimMatch = (i, rows, docNo, post, cap, extra) => Object.assign({v:'op', title:VIM_T, head:{t:`DP document ${i.dp}`, sub:`${i.inv} · ${P.supTxt} · Status: Posted`}, tabs:VIM_TABS, tab:1,
+  secs:[{info:'Matched to the PO and its accepted entry sheets. No exception, so VIM posts it.', fields:[fld('Gross amount', `${fn(gross(i.net))} AUD`, 'cat'), fld('Balance', '0.00 AUD', 'cat'), fld('Invoice document', `${docNo}, posted ${post}`, 'cat'), fld('Retention 5% (blocked item)', `${fn(i.net * RET)} AUD`, 'cat'), fld('Payable now', `${fn(payable(i))} AUD`, 'cat')]},
+    {t:`Matched lines (${rows.length})`, table:{cols:['PO item', 'Entry sheet', 'Contract item', 'Amount'], rows}}], hit:'s1r0', chip:`Invoice ${docNo} posted, due ${i.due}`, cap}, extra);
+const payRun = (rows, cap, extra) => Object.assign({v:'lr', title:'Manage Automatic Payments', filters:[{label:'Company code', value:'1200', s:'cat'}, {label:'Run date', value:rows[0][0], s:'typed'}],
+  table:{title:'Payment Runs (1)', cols:['Run date', 'Supplier', 'Invoices', 'Amount', 'Payment'], rows}, type:1, hit:'tr0', cap}, extra);
+const poHist = (rows, cap, extra) => Object.assign({v:'list', title:`Display Purchase Order (ME23N) · ${P.po} · purchase order history`, cols:['PO item', 'Document', 'Type', 'Date', 'Amount'], rows, hit:'r0', cap}, extra);
+const vimM1 = [
+  vimHead(I1, P.po, `Brindlewood emails invoice ${I1.inv} to the accounts payable mailbox on ${I1.recv}. VIM reads it: vendor, reference, ${fn(gross(I1.net))} AUD with GST, and the PO number printed on the invoice. Nobody keys it.`),
+  vimExc(I1, `Goods receipt missing: no accepted service entry sheet for PO ${P.po} yet.`, 'Project engineer (requisitioner role)',
+    'The entry sheet is not accepted yet, so VIM cannot match the invoice. It parks it as an exception and sends it to the project engineer, which doubles as a reminder to record the claim.', {bad:0, chip:'Exception sent to the project engineer'}),
+  vimMatch(I1, [['10', C1.ses, `${P.oa} / 10`, fn(C1.m.v)]], I1.doc, I1.post,
+    `The engineer accepts entry sheet ${C1.ses} on 1 Mar (stage 4). VIM checks again, matches PO item 10 to the entry sheet, the balance is zero, and it posts the invoice without anyone in accounts payable touching it.`)
+];
+
+const S6L = [
+  vimHead(IL, OLD.po, `Brindlewood's invoice ${IL.inv} bills "civil works stage 4": ${fn(IL.net, 0)} AUD plus GST, against the project's one PO, ${OLD.po}. VIM reads it.`),
+  vimExc(IL, `Amount difference: invoice ${fn(IL.net)} AUD, received on PO item 1470 ${fn(CL.v)} AUD. ${OLD.lines + 1} other items on the PO.`, 'Accounts payable processor',
+    `VIM cannot tell which of ${OLD.lines + 2} items the invoice belongs to. Item 1470 covers 190,000; the other 15,000 was received on a line called traffic control. The exception goes to an accounts payable processor.`, {chip:'Exception: amount difference'}),
+  vimExc(IL, 'Forwarded: which PO items does this invoice belong to?', 'Project engineer, by VIM workflow',
+    'The processor cannot match it either, so it goes on to the project engineer. Until the answer comes back the invoice stays blocked and the due date gets closer.', {chip:'Waiting on the project, due date close'})
+];
+const S6A = {
+  b:S6L,
+  a:[
+    ...vimM1,
+    vimMatch(I2, [['20', S5_SES.ses, `${P.oa} / 20`, fn(C2.m.v)], [V.i, S5_SES.ses, `${P.oa} / ${V.i}`, fn(V.v)]], I2.docA, I2.postA,
+      `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD sat in a goods receipt missing exception until the variation was approved. Once the entry sheet split it across items 20 and 60 on 10 May, VIM matched it line for line and posted it.`),
+    payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} picks up invoice ${I1.doc} before its due date, net 30 days, and pays ${fn(payable(I1))} AUD as payment ${I1.pay}: the invoice less ${fn(I1.net * RET)} AUD retention, which stays blocked until close-out. Invoice ${I2.docA} is paid in the 28 May run.`),
+    poHist([['10', C1.ses, 'Service entry sheet', '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['20', S5_SES.ses, 'Service entry sheet', '10 May 2027', fn(C2.m.v)], ['20', I2.docA, 'Invoice', I2.postA, fn(C2.m.v)],
+      [V.i, S5_SES.ses, 'Service entry sheet', '10 May 2027', fn(V.v)], [V.i, I2.docA, 'Invoice', I2.postA, fn(V.v)]],
+      'Each PO item carries its own short history: one entry sheet and one invoice per milestone or variation.')
+  ]
+};
+const S6B = {
+  b:S6L,
+  a:[
+    ...vimM1,
+    vimMatch(I2, [['10', S5_SES.ses, `${P.oa} / 20`, fn(I2.net)]], I2.docB, I2.postB,
+      `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD matches the entry sheet accepted in April, so VIM posts it straight through on ${I2.postB}, before the variation is agreed. Nothing raises an exception about the 15,000 over the milestone.`,
+      {bad:1, chip:`Invoice ${I2.docB} posted, variation not yet agreed`}),
+    payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} pays invoice ${I1.doc} less 5% retention before its due date. Invoice ${I2.docB} is paid in the 28 May run whatever happens to the variation approval.`),
+    poHist([['10', C1.ses, 'Service entry sheet', '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['10', S5_SES.ses, 'Service entry sheet', '30 Apr 2027', fn(I2.net)], ['10', I2.docB, 'Invoice', I2.postB, fn(I2.net)]],
+      'All history sits on item 10. The milestone each line belongs to is on the entry sheet, as its contract item, not on the PO.')
+  ]
+};
+
+/* ---------- stage 7: close-out. The last claim, the PO items closed, retention released and the WBS settled to the asset ---------- */
+// Left, both cases: the growing PO leaves units open on many items. Right: every limit used exactly, nothing left committed.
+const RET_TOTAL = (TOTAL + V.v) * RET;
+const C5 = {name:'M5 practical completion, Nov 2027', inv:'BWC-INV-1098', ses:'1000004587', mdoc:'5000017803', m:M[4]};
+const DLP = '30 Nov 2028';
+const AUC = '4000187-0', FA = '1000932-0';
+const closeForm = (items, extra) => Object.assign({v:'form', two:1, title:`Change Purchase Order (ME22N) · ${P.po} · item detail, tab Delivery`, items, type:1}, extra);
+const retList = (rows, cap, extra) => Object.assign({v:'lr', title:'Manage Supplier Line Items', filters:[{label:'Supplier', value:`${P.sup} ${P.supTxt}`, s:'typed'}, {label:'Payment block', value:'Retention (Tavrell key)', s:'cat'}],
+  table:{title:`Supplier Line Items (${rows.length})`, cols:['Invoice', 'Reference', 'Retention held', 'Payment block'], rows}, type:1, hit:`tr${rows.length - 1}`, cap}, extra);
+const RET_ROWS = [[I1.doc, I1.inv, fn(C1.m.v * RET), 'Retention'], ['5105600297', I2.inv, fn(I2.net * RET), 'Retention'], ['5105600364', 'BWC-INV-1067', fn(M[2].v * RET), 'Retention'],
+  ['5105600411', 'BWC-INV-1084', fn(M[3].v * RET), 'Retention'], ['5105600472', C5.inv, fn(C5.m.v * RET), 'Retention']];
+const settle = (cap, extra) => Object.assign({v:'list', title:`Settle Project (CJ88) · WBS ${P.wbs} · settlement history`, cols:['Period', 'Receiver', 'Amount', 'Note'],
+  rows:[['03/2027 to 11/2027', `AUC ${AUC}`, fn(TOTAL + V.v), 'Monthly, as costs post'], [tv('12/2027', 'cat'), tv(`Asset ${FA}`, 'cat'), tv(fn(TOTAL + V.v), 'cat'), 'AUC to the final asset, UV building']], hit:'r1', cap}, extra);
+const pbClose = (cap, extra) => Object.assign({v:'list', title:`Project Builder (CJ20N) · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
+  rows:[[P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv('0.00 AUD', 'cat'), tv(`${fn(TOTAL + V.v)} AUD`, 'cat')]], hit:'r0', chip:`Nothing left committed; ${fn(P.budget - TOTAL - V.v, 0)} AUD of budget can be returned`, cap}, extra);
+const sesM5 = (row, cap) => sesSaved(C5, P.po, row, cap);
+
+const S7L = [
+  {v:'list', title:`Display Purchase Order (ME23N) · ${OLD.po} · items with open quantity`, cols:['Item', 'Short text', 'Ordered', 'Received', 'Open'],
+    rows:[['1180', 'Survey, stage 2', '22,000 AU', '19,850 AU', tv('2,150 AU', 'guess')], ['1450', 'Traffic control, March', '7,250 AU', '22,250 AU', tv('-15,000 AU', 'guess')], ['1460', 'Civil works stage 3', '410,000 AU', '410,000 AU', '0 AU'], ['1490', 'Practical completion', '50,000 AU', '38,600 AU', tv('11,400 AU', 'guess')]],
+    note:'23 items still show units open. Some are real money still owed, some are leftovers, and one is over because the rock was received on it.', hit:'r3', bad:1, chip:'23 items open, about 61,400 AU',
+    cap:`At practical completion the project's one PO, now ${OLD.lines + 3} items, has units open on 23 lines. Nobody can say from the PO which of them Brindlewood is still owed.`},
+  closeForm([fld('Item', '1490 Practical completion', 'cat'), fld('Delivery completed', 'Ticked', 'guess'), fld('Next item', '1180, then 21 more', 'guess')],
+    {hit:'f1', bad:1, chip:'One item at a time, after checking each with the project', cap:'The purchasing officer closes the lines one by one, checking each with the project engineer first, so commitment is not released on money still owed.'}),
+  {v:'list', title:`Project Builder (CJ20N) · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
+    rows:[[P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv('61,400.00 AUD', 'guess'), `${fn(TOTAL + V.v)} AUD`]], hit:'r0', bad:1, chip:'Commitment left on a finished project',
+    cap:'Until every line is closed, the finished project still shows open commitment, the budget cannot be returned, and the WBS element cannot be closed.'}
+];
+const S7A = {
+  b:S7L,
+  a:[
+    sesM5(['10', '50', `${P.oa} / 50`, '1 EA', `${fn(C5.m.v)} AUD`], `Practical completion is certified on 30 Nov 2027. The project engineer records milestone 5 against PO item 50, the last claim on the contract.`),
+    consA5([...M.map(m => [m.i, esc(m.t), fn(m.v), fn(m.v), tv('0.00', 'cat')]), [V.i, esc(V.t), fn(V.v), fn(V.v), tv('0.00', 'cat')]],
+      'Every item is used exactly: five milestones and the variation. There is nothing left over to argue about.', {hit:'r5', chip:'All limits consumed, nothing open'}),
+    closeForm([fld('Items', `10 to 50 and ${V.i}`, 'cat'), fld('Delivery completed', 'Ticked on all six', 'typed'), fld('Final invoice', 'Ticked on all six', 'typed'), fld('Open commitment after save', '0.00 AUD', 'cat')],
+      {hit:'f1', chip:`Purchase order ${P.po} closed`, cap:'The purchasing officer ticks Delivery Completed and Final Invoice on the six items. If a milestone had come in under its value, this is the tick that releases the leftover commitment from the WBS.'}),
+    pbClose(`On ${P.wbs}: ${fn(TOTAL + V.v, 0)} AUD actual and nothing committed. The project manager can return the unused budget and close the WBS element.`),
+    retList(RET_ROWS, `Tavrell held 5% of each progress claim, ${fn(RET_TOTAL)} AUD in all, as blocked items. When the 12-month defects liability period ends on ${DLP} with no defects outstanding, accounts payable removes the block and the next run pays it.`),
+    settle(`During the project, month-end settlement moved the WBS costs to the asset under construction ${AUC}. When the project is technically complete, the final settlement capitalises ${fn(TOTAL + V.v, 0)} AUD to the UV building, asset ${FA}.`)
+  ]
+};
+const S7B = {
+  b:S7L,
+  a:[
+    sesM5(['10', '10', `${P.oa} / 50`, '1 EA', `${fn(C5.m.v)} AUD`], `Practical completion is certified on 30 Nov 2027. The project engineer records milestone 5 against the single PO item, picking contract item 50.`),
+    {v:'list', title:`Display Purchase Order (ME23N) · ${P.po} · enhanced limit values`, cols:['Item', 'Overall limit', 'Consumed', 'Remaining'],
+      rows:[['10', fn(TOTAL + V.v), fn(TOTAL + V.v), tv('0.00', 'cat')]], hit:'r0', chip:'Limit consumed exactly',
+      note:`Had the overall limit stayed at ${fn(TOTAL, 0)}, only ${fn(TOTAL - (TOTAL + V.v - C5.m.v), 0)} AUD would have been left for milestone 5, and its claim would have stopped with the overall limit error.`,
+      cap:`The line ends exactly used up, but only because the limit was raised in stage 5. The ${fn(V.v, 0)} AUD over-claim on milestone 2 used room that belonged to milestone 5.`},
+    closeForm([fld('Item', '10', 'cat'), fld('Delivery completed', 'Ticked', 'typed'), fld('Final invoice', 'Ticked', 'typed'), fld('Open commitment after save', '0.00 AUD', 'cat')],
+      {hit:'f1', chip:`Purchase order ${P.po} closed`, cap:'One tick closes the single item. Any leftover would be released from the WBS here.'}),
+    pbClose(`On ${P.wbs}: ${fn(TOTAL + V.v, 0)} AUD actual and nothing committed. The unused budget can be returned.`),
+    retList(RET_ROWS, `The same 5% retention, ${fn(RET_TOTAL)} AUD, is released after the defects liability period ends on ${DLP}.`),
+    settle(`The WBS settles to the asset under construction ${AUC} during the project, then to the UV building, asset ${FA}, when it is technically complete.`)
+  ]
+};
+
+/* ---------- page ---------- */
+const BUILT = 8;  // stages built so far
+const KEY = '<div class="sc-key"><span><i class="k-cat"></i>Filled by the system</span><span><i class="k-typed"></i>Typed by a person</span><span><i class="k-guess"></i>The workaround</span></div>';
+const lead = (n, t, chip, p) => `<section class="panel"><div class="sc-head"><h2>Stage ${n} · ${esc(t)}</h2>${chip ? `<span class="chip watch">${chip}</span>` : ''}</div><p class="sc-lead" style="margin-top:8px">${p}</p>`;
+const who = () => `<div class="sc-who">
+      <div><small>Who</small>${esc(P.who)}</div>
+      <div><small>Company code and plant</small>${esc(P.cc)} · ${esc(P.plant)}</div>
+      <div><small>Project</small>${esc(P.projTxt)}, WBS element ${P.wbs}</div>
+      <div><small>Contract</small>${P.oa} with ${esc(P.supTxt)}, ${fn(TOTAL, 0)} AUD in ${M.length} milestones</div>
+    </div>`;
+const nextBox = (n, t, p) => `<section class="panel sc-next"><div class="sc-soon"><b>Next: stage ${n}, ${esc(t)}</b><span class="muted" style="font-size:.86rem">${p}</span></div><a class="btn primary" href="#stage${n}">Go to stage ${n}</a></section>`;
+const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const H = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/';
+const SRC = {
+  ctItem: src('New Field: Contract Item for Limit (2025)', H + 'f5d3e1005efd4e86acf9a65abf428082/4fcc8b6c568f42ed9459808eb765722e.html?version=2025.000'),
+  sesLimit: src('Planned and Unplanned Services in Service Entry Sheets', H + 'af9ef57f504840d2b81be8667206d485/10a32cd0f95544e18937b254668a7b74.html?version=2025.002'),
+  sesReq: src('Requirements for the Creation of Service Entry Sheets', H + 'af9ef57f504840d2b81be8667206d485/e175f4d47c13445793593da3fc2d5c98.html?version=2025.002'),
+  valueLimits: src('Use of Value Limits', H + 'af9ef57f504840d2b81be8667206d485/aa1dbf53d25ab64ce10000000a174cb4.html?version=2025.002'),
+  managePO: src('Manage Purchase Orders', H + 'af9ef57f504840d2b81be8667206d485/ecc316567879bf45e10000000a4450e5.html?version=2025.002'),
+  supInv: src('Manage Supplier Invoices', H + 'af9ef57f504840d2b81be8667206d485/4e246b54f94c8f4ce10000000a4450e5.html?version=2025.002'),
+  priceSES: src('Allow Price Changes in SES for Limit Items with Contract (2025 FPS01)', H + 'f5d3e1005efd4e86acf9a65abf428082/a3e7cac77f9f4eae943a4c0881aa84bc.html?version=2025.001')
+};
+
+function stage1HTML(){
+  const row = m => `<tr><td>${esc(m.t)}</td><td>${P.oa} / ${m.i}</td><td>${fn(m.v)} AUD</td><td>${m.due}</td></tr>`;
+  return `${lead(1, 'The signed contract and the project', '', `Tavrell Water has signed a lump-sum contract with ${esc(P.supTxt)} for the civil works of the ${esc(P.projTxt)}: ${fn(TOTAL, 0)} AUD in ${M.length} milestones. The price is settled, so nothing needs pricing on the purchase order. What the project needs from SAP is a commitment for each milestone and a running total of what has been claimed against it, without using quantity as a stand-in for dollars.`)}
+    ${who()}
+    <div class="sc-apps">${appChip('F1600A')} ${tcode('CJ20N', 'Project Builder')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">The page shows S/4HANA 2025. Two fields it leans on are new in 2025: Contract Item for Limit ${rel('2025 FPS00')} and Price Change in SES ${rel('2025 FPS01')}. Stage 8 says what changes on an older release.</p>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">The contract is the source of truth for scope and price. Breaking it into one item per milestone is what lets every later document, from the requisition to the invoice, say which milestone it belongs to.</p>
+  </section>
+  ${playerHTML(KEY, ['One contract line, milestones in a PDF', '', 'Milestones and claims kept in a spreadsheet'], ['A contract item per milestone', 'acc', `${M.length} items, ready for one limit line each`])}
+  <section class="panel">
+    <h3>How the milestones reach the purchase order</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Milestone</th><th>Contract / item</th><th>Value</th><th>Due</th></tr>
+      ${M.map(row).join('')}
+      <tr><td><b>Total</b></td><td></td><td><b>${fn(TOTAL)} AUD</b></td><td></td></tr>
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">From stage 2 the page shows two ways to carry these milestones on enhanced limit lines (item category E), both charged to WBS element ${P.wbs} and both raised once. <b>Case A</b>: one line per milestone, each pointing to its contract item through the <b>Contract for Limit</b> and <b>Contract Item for Limit</b> fields, so the PO shows what is left of each milestone. <b>Case B</b>: one line for the whole contract with Contract for Limit only, and each claim picks its milestone's contract item on the service entry sheet.</p>
+  </section>
+  <section class="panel">
+    <h3>What SAP confirms, and what is Tavrell's choice</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>An enhanced limit line can reference a purchase contract as its source of supply in the Contract for Limit field. The service entry sheet derives the contract from the PO.</td><td>${SRC.sesLimit}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>The Contract Item for Limit field is available in Manage Purchase Orders and Create Purchase Order - Advanced, and is printed on PO outputs for the SOAP and EDI channels.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>For enhanced limit lines with a contract, the PO generally holds only an expected value and an overall limit. As of 2025 FPS01 a Price Change in SES box lets the entry sheet override the price.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>One contract item, and later one PO line, per milestone. SAP does not prescribe how to split the contract.</td><td>Tavrell's set-up</td><td><span class="chip">Option chosen</span></td></tr>
+      <tr><td>A contract commits no budget; requisitions and POs do.</td><td>General SAP behaviour, not re-checked for this page</td><td><span class="chip watch">Inferred</span></td></tr>
+    </table></div>
+  </section>
+  ${nextBox(2, 'the requisition, raised once', `The project engineer raises one requisition for the contract, charged to ${P.wbs}: either one limit line per milestone (case A) or one for the whole contract (case B).`)}`;
+}
+function stage2HTML(){
+  const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const caseA = S.case === 0;
+  return `${lead(2, 'The requisition, raised once', '', caseA
+      ? `The project engineer raises one requisition for contract ${P.oa}, with one enhanced limit line for each of its ${M.length} milestones. Each line's expected value and overall limit are the milestone value, so nothing is held back as contingency: the price is already agreed. The requisition is raised once, at award, and never added to.`
+      : `The project engineer raises one requisition for contract ${P.oa} with a single enhanced limit line for the whole ${fn(TOTAL, 0)} AUD. The milestones stay on the contract as its items; each claim will pick its milestone on the service entry sheet. The requisition is raised once, at award, and never added to.`)}
+    ${casesNav(1, CASES)}
+    <div class="sc-apps">${appChip('F2229')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Both cases leave the left side the same: one requisition for the whole project that gets a new line for every new piece of work, each a quantity of dollars at 1.00 AUD, and a PO that grows with it.</p>
+  </section>
+  ${playerHTML(KEY, ['One requisition that keeps growing', '', `${OLD.lines + 1} lines and counting, all on one PO`], caseA ? ['One line per milestone, raised once', 'acc', `${M.length} lines, one per contract item`] : ['One line for the contract, raised once', 'acc', '1 line; the milestone is picked at the claim'])}
+  <section class="panel">
+    <h3>Three ways to carry the same contract</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing requisition</th><th>Case A · line per milestone</th><th>Case B · line for the contract</th></tr>
+      ${r('Lines on the requisition', `${OLD.lines + 1} and counting`, String(M.length), '1')}
+      ${r('Raised', 'Whenever new work comes up', 'Once, at award', 'Once, at award')}
+      ${r('Link to the contract', 'In the description', `Purchase contract on each line; contract item added on the PO`, 'Purchase contract on the line; contract item picked on each claim')}
+      ${r('Budget per milestone', 'Read from the description', 'Each line is a milestone', 'One figure for the contract')}
+      ${r('Approval', 'Each new line, and the PO can restart', `${M.length} lines, once`, '1 line, once')}
+      ${r('Variations', 'Another line on the same documents', 'Raise the line\'s limit, or a new requisition', 'Raise the line\'s limit, or a new requisition')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">SAP's lean services help allows a limit line without a contract item: if there is a contract, the contract item is chosen on the service entry sheet (${SRC.sesReq}). SAP's value limits help describes one limit per procurement project, checked as the work is recorded (${SRC.valueLimits}). Case A keeps the milestone split on the documents; case B keeps it on the contract.</p>
+    <p style="margin-top:10px;font-size:.88rem"><span class="chip watch">Inferred</span> Whether the requisition itself commits budget on the WBS element depends on how commitments are set up in Controlling. The PO in stage 3 always does.</p>
+  </section>
+  ${nextBox(3, 'the purchase order, without a price', `The purchasing officer turns the requisition into PO ${P.po}. In case A each item gets its contract item; in case B the item names the contract only. Tavrell's PO form prints no values.`)}`;
+}
+function stage3HTML(){
+  const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const caseA = S.case === 0;
+  return `${lead(3, 'The purchase order, without a price', '', caseA
+      ? `The purchasing officer adopts the whole requisition into PO ${P.po}: ${M.length} enhanced limit items, each pointing to its milestone through Contract Item for Limit. There is no price to type and nothing is held back; the PO is approved once and sent with the milestones but no values.`
+      : `The purchasing officer adopts the requisition into PO ${P.po}: one enhanced limit item for ${fn(TOTAL, 0)} AUD with Contract for Limit ${P.oa}. Contract Item for Limit stays empty, so each claim can pick its milestone. The PO is approved once and sent without a value.`)}
+    ${casesNav(2, CASES)}
+    <div class="sc-apps">${tcode('ME21N', 'Create Purchase Order - Advanced')} ${appChip('F0842A')}</div>
+  </section>
+  ${playerHTML(KEY, ['The same PO, one more item', '', `${OLD.lines + 1} items; the whole PO can go back to approval`], caseA ? ['A new PO, one item per milestone', 'acc', `${M.length} items with contract items, approved once`] : ['A new PO, one item for the contract', 'acc', '1 item; contract item left to the claim'])}
+  <section class="panel">
+    <h3>Why the PO shows no value</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>An enhanced limit item has an expected value and an overall limit, and the overall limit is always at least the expected value. When the PO is sent, only the expected value is visible to the supplier; the overall limit is checked when entry sheets are posted.</td><td>${SRC.managePO}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Enhanced limit items have no Print Price indicator and no Condition Control tab, so the standard switch for hiding a price is not available.</td><td>KBA 3531788</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Contract Item for Limit is printed on PO outputs for the SOAP and EDI channels.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Output Preview in Manage Purchase Orders shows the output before it is sent, if the latest BRF+ rules for PO output are in use.</td><td>${SRC.managePO}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Tavrell's PO form leaves the values out, because the contract already holds the prices. Removing them is a change to the form, not a standard setting.</td><td>Tavrell's set-up</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Budget availability control checks the WBS element's budget when the PO commits spend, and warns or stops at set tolerance levels. A warning at 90% and a stop at 100% are used on this page.</td><td>General SAP project system behaviour; the levels are Tavrell's set-up on this page</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>The approver is the program manager for capital works, the financial delegate for the WBS, and acts in My Inbox. Who approves depends on the start conditions of Tavrell's PO workflow.</td><td>Tavrell's workflow set-up</td><td><span class="chip watch">Inferred</span></td></tr>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Three ways at the purchase order</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
+      ${r('Items', `${OLD.lines + 1}, several contractors`, String(M.length), '1')}
+      ${r('Price typed', '1.00 per unit, on every line', 'None', 'None')}
+      ${r('Contract on the PO', 'In the description', `${P.oa} and the item, on each line`, `${P.oa}, item left to the claim`)}
+      ${r('Approval', 'Can restart with each new line', 'Once', 'Once')}
+      ${r('Commitment on the WBS', 'Per line, read as units', 'Per milestone', 'One figure')}
+      ${r('What the supplier receives', 'A long PO, re-sent on each change', 'Milestones and contract items, no values', 'One line naming the contract, no value')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Approval of a PO covers the whole document; requisitions can also be approved line by line. Raising an item's overall limit after approval does not start the PO approval again (KBA 3460681), which stage 5 comes back to.</p>
+  </section>
+  ${nextBox(4, 'claiming a milestone', caseA ? `Brindlewood claims milestone 1. The project engineer records it on a lean service entry sheet against item 10.` : `Brindlewood claims milestone 1. The entry sheet goes against the single item, and Add Item from Purchase Contract picks contract item 10.`)}`;
+}
+function stage4HTML(){
+  const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const caseA = S.case === 0;
+  return `${lead(4, 'Claiming a milestone', '', caseA
+      ? `Brindlewood finishes site establishment and claims milestone 1. The project engineer records the claim on a lean service entry sheet against PO item 10, which already points to contract item 10, so the price comes from the contract and nobody types a dollar figure as a quantity. Accepting it posts the goods receipt to WBS element ${P.wbs}, and the PO shows what is left of each milestone.`
+      : `Brindlewood finishes site establishment and claims milestone 1. The project engineer records the claim against the single PO item and picks contract item 10 with Add Item from Purchase Contract, so the price comes from the contract. Accepting it posts the goods receipt to WBS element ${P.wbs}. The PO shows one running total; the split by milestone is on the entry sheets.`)}
+    ${casesNav(3, CASES)}
+    <div class="sc-apps">${appChip('F2027')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell's entry sheet conventions apply in every case: the claim (the supplier's invoice) arrives first and its number is mandatory, Accept posts the goods receipt, and there is no approval workflow on entry sheets, so the status reads Automatically Approved.</p>
+  </section>
+  ${playerHTML(KEY, ['A claim on the growing PO', '', 'Units received, milestone in the spreadsheet'], caseA ? ['A claim on its milestone item', 'acc', 'Each milestone stops at its own limit'] : ['A claim on the contract item', 'acc', 'One limit for the whole contract'])}
+  <section class="panel">
+    <h3>What SAP confirms, and what is inferred</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>A lean service entry sheet can take items from a purchase order or from a purchase contract. A limit item does not need a contract item on the PO: the contract item can be picked on the entry sheet.</td><td>${SRC.sesReq}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Entry sheets against limit items record planned and unplanned services, and the contract is derived from the PO.</td><td>${SRC.sesLimit}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>For limit items with a contract, the price comes from the contract. Changing it on the entry sheet needs the Price Change in SES box, from 2025 FPS01.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Going over the expected value gives a warning; going over the overall limit gives an error and the entry sheet cannot be saved (message MM_PUR_SES 190).</td><td>KBA 3579514</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Tavrell has Price Change in SES switched on for limit items with a contract, so in case B an over-claim on one milestone goes through.</td><td>Tavrell's set-up on this page; not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>In case B the overall limit only checks the contract total. Whether going over one contract item's target value raises a message depends on message settings.</td><td>Not confirmed for lean services</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>The per-item consumed and remaining view, and the quantity of 1 EA per milestone, are simplified for the page.</td><td>Tavrell's set-up</td><td><span class="chip watch">Inferred</span></td></tr>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Three ways at the claim</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
+      ${r('Finding the line', `Search ${OLD.lines + 1} items by description`, `Pick from ${M.length} milestone items`, `One PO item, then pick from ${M.length} contract items`)}
+      ${r('What is typed', 'Dollars as a quantity', 'Dates and a quantity of 1', 'Dates and a quantity of 1')}
+      ${r('Price', '1.00 per unit', 'From the contract item', 'From the contract item')}
+      ${r('Over-claim on one milestone', 'Passes while units are left', 'Error at the item\'s limit', 'Passes while the contract total has room, if prices can be changed')}
+      ${r('What is left per milestone', 'In a spreadsheet', 'On the PO, item by item', 'From the entry sheets, by contract item')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Case A puts a hard stop on each milestone, which suits a lump-sum contract where every milestone has a fixed price. Case B is lighter on the PO and leans on the contract price, so it is only as safe as the Price Change in SES setting. With the box on, as Tavrell has it, nothing stops one milestone eating into the next.</p>
+  </section>
+  ${nextBox(5, 'tracking spend and variations', `The project manager reads the claimed and remaining value for each milestone, and the ${fn(C2.claim - C2.m.v, 0)} AUD over-claim on milestone 2 becomes a variation: a higher limit, and the catch that raising it does not restart the PO approval.`)}`;
+}
+function stage5HTML(){
+  const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const caseA = S.case === 0;
+  return `${lead(5, 'Tracking spend and variations', '', caseA
+      ? `By May milestones 1 and 2 are claimed, and Brindlewood wants ${fn(V.v, 0)} AUD more for extra rock under the foundations. In case A the item limit stopped that claim in stage 4, so the extra waits for a variation: the contract gets a new item, the PO gets a new line pointing to it, and the PO goes back through approval for the added value before anything is paid.`
+      : `By May milestones 1 and 2 are claimed. In case B the ${fn(V.v, 0)} AUD extra for rock already went through in stage 4, because Price Change in SES is on and the only limit is the contract total. The project manager finds it on the entry sheets, and the variation is agreed after the fact. On the PO, how the limit is raised decides whether anyone approves it.`)}
+    ${casesNav(4, CASES)}
+    <div class="sc-apps">${tcode('ME22N', 'Change Purchase Order')} ${tcode('CJ20N', 'Project Builder')} ${appChip('F1600A')}</div>
+  </section>
+  ${playerHTML(KEY, ['Another line on the growing documents', '', 'Found late, added after it was spent'], caseA ? ['A variation item, approved before it is paid', 'acc', 'The PO shows every milestone and variation'] : ['A higher limit on the contract line', 'acc', 'Approved only if the expected value moves'])}
+  <section class="panel">
+    <h3>What SAP confirms, and what is inferred</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>Raising the overall limit of an enhanced limit item after the PO is approved does not restart the PO's flexible workflow.</td><td>KBA 3460681</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Changing the expected value updates the item's net price, so the PO's value changes with it.</td><td>KBA 3613670</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>An enhanced limit item can point to a contract item through Contract Item for Limit, so a new contract item for a variation can get its own PO item.</td><td>${SRC.ctItem}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>Whether a new PO item, or a higher expected value, sends the PO back for approval depends on the start conditions of Tavrell's PO workflow.</td><td>Tavrell's workflow set-up</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Tavrell has Price Change in SES switched on for limit items with a contract.</td><td>Tavrell's set-up on this page; not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Accepted entry sheets move the amount from committed to actual on the WBS element.</td><td>General SAP behaviour, not re-checked for this page</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>A higher expected value, or a new PO item, raises the commitment, so budget availability control checks the WBS again. Raising the overall limit alone does not, which is another reason it goes unnoticed.</td><td>General SAP behaviour; commitment from the expected value is not re-checked for enhanced limit items</td><td><span class="chip watch">Inferred</span></td></tr>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Three ways to handle the same variation</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
+      ${r('Over-claim found', 'Weeks later, in the spreadsheet', 'At the claim, by the item limit', 'On the entry sheets, after it is posted')}
+      ${r('Contract', 'Unchanged; the PDF is amended', 'New contract item 60', 'Contract item 20 raised')}
+      ${r('PO change', 'Another line on a long PO', 'New item 60, linked to contract item 60', 'Raise the overall limit and the expected value')}
+      ${r('Approval', 'The whole PO, again', 'For the added value, before payment', 'Only if the expected value is raised too')}
+      ${r('Spend per milestone', 'In the spreadsheet', 'On the PO, item by item', 'From the entry sheets, by contract item')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">The trap in both cases is the same: raising the overall limit on its own is quiet. Variations should change the expected value, or add an item, so the PO value moves and the approver sees it.</p>
+  </section>
+  ${nextBox(6, 'invoice and payment', `Accounts payable posts Brindlewood's invoices against the accepted entry sheets, and the payment run pays them on Brindlewood's terms.`)}`;
+}
+function stage6HTML(){
+  const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const caseA = S.case === 0;
+  return `${lead(6, 'Invoice and payment', '', caseA
+      ? `Brindlewood emails each invoice, and VIM reads it and checks it against the PO. The invoice arrives before the claim is recorded, so VIM holds it as a goods receipt missing exception until the entry sheet is accepted, then matches it line for line and posts it: milestone 1 against item 10, milestone 2 and its variation against items 20 and 60. The payment run pays each one on Brindlewood's 30-day terms.`
+      : `Brindlewood emails each invoice, and VIM reads it and checks it against the PO. It holds each invoice until its entry sheet is accepted, then matches it on the single PO item and posts it. The milestone 2 invoice, with the 15,000 over-claim, matches too and is paid on its due date, whether or not the variation has been approved.`)}
+    ${casesNav(5, CASES)}
+    <div class="sc-apps">${tcode('/OPT/VIM_WP', 'VIM Workplace (OpenText)')} ${appChip('F0770')} ${tcode('ME23N', 'Display Purchase Order')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell captures supplier invoices with OpenText Vendor Invoice Management (VIM), an add-on to SAP. Nobody keys PO invoices into SAP's own Create Supplier Invoice tile: VIM reads the PDF, posts it when it matches, and sends only the exceptions to people. Brindlewood never logs in to SAP.</p>
+  </section>
+  ${playerHTML(KEY, ['An invoice against the growing PO', '', 'VIM cannot match it, people are asked'], caseA ? ['Invoices matched to milestone items', 'acc', 'Posted by VIM, paid on time'] : ['Invoices matched to the contract line', 'acc', 'Posted by VIM, over-claim included'])}
+  <section class="panel">
+    <h3>What SAP confirms, and what is inferred</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>SAP's own app for entering PO invoices is Manage Supplier Invoices (tile Create Supplier Invoice). Tavrell does not use it for PO invoices because VIM posts them.</td><td>${SRC.supInv}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>A long purchase order history slows invoice entry.</td><td>KBA 2558275</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>SAP advises against documents with more than about 200 items, because performance can drop (S/4HANA Cloud Public Edition).</td><td>KBAs 3627886 and 3651263</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>VIM reads the invoice, checks it against the PO and its accepted entry sheets, posts it when it matches, and routes exceptions such as a missing receipt or an amount difference to people by role. Screens, exception names and roles depend on the VIM version and Tavrell's set-up.</td><td>OpenText VIM, not SAP standard; not checked in a system for this page</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Service items use goods-receipt-based invoice verification, so an invoice can only match items with an accepted entry sheet.</td><td>Standard for lean service items, not re-checked for this page</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Brindlewood is paid net 30 days from the invoice date, in the run before the due date. GST is 10% input tax.</td><td>Tavrell's set-up</td><td><span class="chip">Option chosen</span></td></tr>
+      <tr><td>VIM holds 5% of each claim as retention: it posts the invoice in full and leaves the retention as a separate blocked item until close-out (stage 7).</td><td>Tavrell's set-up on this page; not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>When Tavrell pays less than a claim, as in case A while the variation is pending, state security of payment laws expect a written answer (a payment schedule) with the reasons, within a set time.</td><td>Australian security of payment legislation, varies by state; not legal advice</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>In case B nothing links paying the invoice to approving the variation.</td><td>Follows from stage 5</td><td><span class="chip watch">Inferred</span></td></tr>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Three ways at the invoice</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
+      ${r('What VIM matches against', `${OLD.lines + 2} items, slow to load`, 'Milestone items with an accepted entry sheet', 'The one item, with its accepted entry sheets')}
+      ${r('Who touches it', 'Accounts payable, then the project', 'Nobody, once the entry sheet is accepted', 'Nobody, once the entry sheet is accepted')}
+      ${r('Over-claim', 'An amount difference exception', 'Held until the variation is approved', 'Posted and paid with the milestone')}
+      ${r('PO history', `Hundreds of lines across ${OLD.lines + 2} items`, 'A short history per milestone', 'All on one item')}
+      ${r('Paid on time', 'Often not, while blocked', 'Yes', 'Yes')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">VIM can only post on its own what the PO and the entry sheets already explain. The work of deciding which milestone a dollar belongs to is done earlier, at the claim, by the person who saw the work; the cleaner that is, the fewer invoices end up as exceptions.</p>
+  </section>
+  ${nextBox(7, 'close-out and settlement', 'The last milestone is claimed, the PO items are closed so nothing stays committed, retention is released, and the WBS settles to the new asset.')}`;
+}
+function stage7HTML(){
+  const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const caseA = S.case === 0;
+  return `${lead(7, 'Close-out and settlement', '', caseA
+      ? `At practical completion the last milestone is claimed, every PO item is used exactly, and closing the PO is a tick per item. Nothing is left committed on the WBS, so the budget that was not needed can be returned. Retention is paid out when the defects liability period ends, and the WBS settles to the new asset.`
+      : `At practical completion the last milestone is claimed against the single item. The line ends exactly used up, but only because the limit was raised for the variation in stage 5: otherwise milestone 5 would have run short. Closing, retention and settlement then work as in case A.`)}
+    ${casesNav(6, CASES)}
+    <div class="sc-apps">${appChip('F2027')} ${tcode('ME22N', 'Change Purchase Order')} ${appChip('F0712')} ${tcode('CJ88', 'Settle Project')}</div>
+  </section>
+  ${playerHTML(KEY, ['Closing the growing PO', '', 'Open units on 23 items, closed one by one'], caseA ? ['Closing milestone items', 'acc', 'All used exactly, closed in one go'] : ['Closing the contract line', 'acc', 'Used exactly, thanks to the raised limit'])}
+  <section class="panel">
+    <h3>What SAP confirms, and what is inferred</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>Delivery Completed and Final Invoice on a PO item stop further receipts and invoices and release what is still committed. How this behaves for enhanced limit items is not documented separately.</td><td>General SAP behaviour, not re-checked for limit items</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>A WBS element with an investment profile settles to an asset under construction during the project, and to the final asset when it is complete (CJ88).</td><td>General SAP behaviour, not re-checked for this page</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Retention of 5% on each progress claim, held as blocked items through VIM and released after a 12-month defects liability period.</td><td>Tavrell's set-up on this page; how VIM splits the retention is not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Manage Supplier Line Items shows the blocked retention items and lets accounts payable release them.</td><td>Fiori apps library, checked for the main demo</td><td><span class="chip good">ID checked</span></td></tr>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Three ways to finish</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
+      ${r('Open at the end', 'Units on 23 items, some owed, some not', 'Nothing', 'Nothing, because the limit was raised')}
+      ${r('Closing the PO', 'Item by item, after asking the project', 'One tick per item', 'One tick')}
+      ${r('Commitment on the WBS', 'Left behind until every line is closed', 'Zero at completion', 'Zero at completion')}
+      ${r('Retention', 'Tracked against a long list of invoices', `${fn(RET_TOTAL, 0)} AUD in 5 blocked items`, `${fn(RET_TOTAL, 0)} AUD in 5 blocked items`)}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">State security of payment laws set how quickly a payment claim must be answered and paid, and how retention is handled. The 30-day terms and 5% retention here are simplified for the page and would need checking against the state's act.</p>
+  </section>
+  ${nextBox(8, 'what it adds up to', 'A stage by stage summary of both cases, which one to use, a triage table, Tavrell vs SAP standard, and what changes on releases older than 2025.')}`;
+}
+function stage8HTML(){
+  const r3 = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
+  const r4 = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  const r5 = (a, b, c, d, e) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td><td>${e}</td></tr>`;
+  return `<section class="panel"><div class="sc-head"><h2>Stage 8 · What it adds up to</h2></div>
+    <p class="sc-lead" style="margin-top:8px">A ${fn(TOTAL, 0)} AUD lump-sum contract went from signature to payment without a single dollar typed as a quantity. The price stayed on the contract, the PO carried limits instead of prices, each claim was recorded against its milestone by the person who saw the work, invoices matched on their own, and the project closed with nothing left committed. The difference between the two cases is where the milestone split lives, and so where an over-claim is caught.</p>
+  </section>
+  <section class="panel">
+    <h3>Stage by stage</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who</th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
+      ${r5('1 · Contract', 'Contracts officer', 'One line; milestones in a PDF and a spreadsheet', `${M.length} contract items, one per milestone`, `${M.length} contract items, one per milestone`)}
+      ${r5('2 · Requisition', 'Project engineer', 'A new line on the same requisition each time', `${M.length} limit lines, raised once`, '1 limit line, raised once')}
+      ${r5('3 · Purchase order', 'Purchasing officer', '1.00 AUD per unit; the whole PO can go back to approval', 'No price; Contract Item for Limit on each item; approved once', 'No price; contract only; approved once')}
+      ${r5('4 · Claim', 'Project engineer', 'Dollars typed as quantity; tracker updated by hand', 'Pick the milestone item; over-claim stopped by its limit', 'Pick the contract item; over-claim passes')}
+      ${r5('5 · Variation', 'Project manager', 'Found late; another line after the money is spent', 'New contract item and PO item, approved before payment', 'Approved only if the expected value is raised')}
+      ${r5('6 · Invoice', 'Accounts payable, through VIM', 'Amount difference exception, routed to the project', 'Posted by VIM once the entry sheet is accepted; 5% retention blocked', 'Posted by VIM, over-claim included; 5% retention blocked')}
+      ${r5('7 · Close-out', 'Project manager, accounts payable', 'Units left on 23 items, closed one by one; commitment lingers', 'Every item used exactly; closed in one go; retention released after the defects period', 'Used exactly only because the limit was raised; closed in one tick')}
+    </table></div>
+    <div class="sc-tbl-wrap" style="margin-top:12px"><table class="sc-tbl"><tr><th>For this contract (${M.length} milestones, one variation)</th><th>One growing PO</th><th>Case A</th><th>Case B</th></tr>
+      ${r4('Dollars typed as a quantity', 'Every line and every claim', 'Never', 'Never')}
+      ${r4('PO approvals', 'Each change, across all items', '2: award and variation', '1 or 2, depending on how the limit is raised')}
+      ${r4('Where spend per milestone is read', 'A spreadsheet', 'The PO', 'The entry sheets')}
+      ${r4('Over-claim on a milestone', 'Not stopped', 'Stopped at the claim', 'Not stopped while Price Change in SES is on')}
+      ${r4('Invoices a person had to touch', 'Each one with a difference', 'None after the entry sheet', 'None after the entry sheet')}
+      ${r4('Commitment left at the end', 'About 61,400 AUD on 23 items, until someone closes them', 'None', 'None')}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Which case to use</h3>
+    <p style="margin-top:6px;font-size:.92rem"><span class="chip good">Recommended</span> <b>Case A for lump-sum milestone contracts.</b> Every milestone has a fixed price, so a hard stop per milestone is what the business wants, and the PO tells the whole story without a spreadsheet. With Price Change in SES switched on, as Tavrell has it, case A is the only one of the two that catches an over-claim before it is paid.</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>Case B</b> suits schedules of rates and panel contracts, where the split between contract items is not known up front and one limit for the whole contract is the honest figure. It works best with Price Change in SES switched off, so the contract price holds on every claim.</p>
+  </section>
+  <section class="panel">
+    <h3>When something looks wrong</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The questions an engineer, buyer or accounts payable officer brings to the system team, with the first place to look. KBA numbers are SAP knowledge base articles.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>Likely cause</th><th>Where to look</th></tr>
+      ${r3('The entry sheet stops with "exceeds the overall limit" (MM_PUR_SES 190)', 'The milestone item is used up. With expected value equal to the limit there is no headroom by design.', 'Is the extra a variation? Raise it on the contract and add a PO item. KBA 3579514.')}
+      ${r3('The entry sheet warns about the expected value', 'The overall limit is above the expected value, and the claim is in the headroom.', 'Expected if the headroom was intended; otherwise check the claim against the contract item.')}
+      ${r3('The claim amount cannot be changed on the entry sheet', 'The price comes from the contract item and Price Change in SES is off for the item.', 'Correct behaviour for a lump sum. A different amount is a variation. 2025 FPS01 release note.')}
+      ${r3('The contract item cannot be picked, or is rejected', 'The PO item already names a different contract item (case A), or the material group does not fit the contract item.', 'Contract Item for Limit on the PO item; use Add Item from Purchase Contract only when it is empty.')}
+      ${r3('The overall limit was raised but nobody approved it', 'Raising the overall limit alone does not restart the PO workflow.', 'Raise the expected value too, or add an item. KBA 3460681.')}
+      ${r3('The supplier says the PO has no value', 'Tavrell\'s PO form leaves values out; enhanced limit items have no Print Price switch.', 'Output Preview in Manage Purchase Orders. KBA 3531788.')}
+      ${r3('A VIM invoice sits in a goods receipt missing exception', 'The claim is not recorded, or the entry sheet is not accepted.', 'The project engineer records and accepts the entry sheet; VIM then matches it on its own.')}
+      ${r3('A VIM invoice has an amount difference on a long PO', 'The invoice spans lines that were received under other descriptions.', 'Long PO history also slows matching (KBA 2558275). Next time, one PO per contract.')}
+      ${r3('The PO is slow to open, change or save', 'Too many items on one document.', 'Keep documents under about 200 items. KBAs 3627886 and 3651263.')}
+      ${r3('The PO or a variation will not save: budget exceeded', 'Budget availability control on the WBS element has reached its stop level.', 'The budget in Project Builder (CJ20N). A budget supplement is approved by the financial delegate first; then save again.')}
+      ${r3('A finished project still shows committed spend', 'PO items are still open, with value left that will never be claimed.', 'Open items on the PO. Once the project confirms nothing more is owed, set Delivery Completed and Final Invoice.')}
+      ${r3('The supplier says retention was not paid after the defects period', 'The retention items are still blocked for payment.', `${appChip('F0712')}, filtered by supplier and the retention payment block. The project confirms the defects period has ended, then accounts payable releases the block.`)}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Tavrell vs SAP standard</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Tavrell's set-up on this page compared with SAP's documented standard for S/4HANA 2025 (FPS00 to FPS02), checked on help.sap.com and in SAP knowledge base previews on 2 Dec 2026. Each row says whether Tavrell follows the standard, picked one of its options, or does it differently.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Topic</th><th>Tavrell on this page</th><th>SAP standard</th><th>Verdict</th></tr>
+      ${r4('Milestones', 'One contract item per milestone; case A links each PO item with Contract Item for Limit.', `Contract for Limit and Contract Item for Limit on enhanced limit items, printed on SOAP and EDI outputs. ${SRC.ctItem} ${rel('2025 FPS00')}`, '<span class="chip good">Standard</span>')}
+      ${r4('Contract item picked at the claim (case B)', 'The PO item names the contract only; the entry sheet picks the item.', `A limit item does not need a contract item; it can be chosen on the entry sheet. ${SRC.sesReq}`, '<span class="chip good">Standard</span>')}
+      ${r4('Headroom', 'Expected value equals the overall limit.', `The overall limit is at least the expected value; how much headroom is a choice. ${SRC.valueLimits}`, '<span class="chip">Option chosen</span>')}
+      ${r4('Price on the entry sheet', 'Price Change in SES switched on at Tavrell; not checked in a system.', `Available from 2025 FPS01 for limit items with a contract. ${SRC.priceSES} ${rel('2025 FPS01')}`, '<span class="chip">Option chosen</span>')}
+      ${r4('What the supplier sees on the PO', 'No values printed.', `Only the expected value is visible to the supplier; the overall limit stays internal. There is no Print Price switch for these items (KBA 3531788). ${SRC.managePO}`, '<span class="chip watch">Differs</span>')}
+      ${r4('Approving entry sheets', 'No workflow: Accept posts the receipt, status Automatically Approved.', 'A flexible workflow for lean service entry sheets is available and optional.', '<span class="chip">Option chosen</span>')}
+      ${r4('Invoice entry', 'OpenText VIM captures, matches and posts PO invoices.', `SAP's own app is Manage Supplier Invoices; VIM is an add-on. ${SRC.supInv}`, '<span class="chip">Add-on</span>')}
+      ${r4('One requisition and PO per project, growing', 'Shown on the left as the habit to move away from.', 'SAP advises keeping documents under about 200 items (KBAs 3627886 and 3651263) and describes one limit per procurement project.', '<span class="chip watch">Differs</span>')}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Who does what: SAP business roles</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">SAP ships business role templates, and most companies copy them into their own roles. The IDs below are from SAP Learning's S/4HANA procurement and project courses. Which template fits each step on this page is inferred, not taken from SAP.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who on this page</th><th>SAP role template</th></tr>
+      ${r3('1 · Contract', 'Contracts officer', 'Purchaser (SAP_BR_PURCHASER), or Purchasing Manager (SAP_BR_PURCHASING_MANAGER) for larger contracts')}
+      ${r3('2 · Requisition', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT)')}
+      ${r3('2, 3, 5 · Approvals', 'Program manager, financial delegate', 'Manager (SAP_BR_MANAGER), acting in My Inbox')}
+      ${r3('3 · Purchase order', 'Purchasing officer', 'Purchaser (SAP_BR_PURCHASER)')}
+      ${r3('4 · Claim', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT), with the lean entry sheet app added')}
+      ${r3('5 · Variation and budget', 'Project manager', 'SAP\'s project manager templates (SAP_BR_PROJECT_MANAGER_PROF, SAP_BR_PROJ_MANAGE_COMM) are built for professional services and commercial projects, so a capital project usually gets a company role')}
+      ${r3('6 · Invoice and payment', 'Accounts payable', 'Accounts Payable Accountant (SAP_BR_AP_ACCOUNTANT), with VIM roles from OpenText on top')}
+      ${r3('7 · Close-out', 'Project manager, accounts payable, project accountant', 'Accounts Payable Accountant for retention; Cost Accountant - Overhead (SAP_BR_OVERHEAD_ACCOUNTANT) or General Ledger Accountant (SAP_BR_GL_ACCOUNTANT) for settlement')}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>If your system is older than 2025</h3>
+    <p style="margin-top:6px;font-size:.92rem">Two fields this page leans on are new in S/4HANA 2025. On an older release the idea still works, with more done by hand.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Field</th><th>Available from</th><th>On an older release</th><th></th></tr>
+      ${r4('Contract Item for Limit', `${rel('2025 FPS00')} ${SRC.ctItem}`, 'Case A keeps one PO item per milestone, but the link to the contract item is only in the description. The engineer picks the contract item on the entry sheet, as in case B.', '<span class="chip watch">Inferred</span>')}
+      ${r4('Price Change in SES', `${rel('2025 FPS01')} ${SRC.priceSES}`, 'The price on an entry sheet against a limit item with a contract comes from the contract and cannot be changed there, so an over-claim on a milestone has to be a variation.', '<span class="chip watch">Inferred</span>')}
+      ${r4('Contract for Limit', 'Not confirmed which release added it', 'If it is there, case B works as shown. If not, the contract is named in the item text.', '<span class="chip watch">Inferred</span>')}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">A system moving up to 2025 gets both fields with the upgrade, but not the habits. After the upgrade it is worth testing three things in the test system before go-live: whether the PO form prints the new contract item, how Price Change in SES is set for limit items, and whether existing limit POs still accept entry sheets as before.</p>
+  </section>
+  <section class="panel">
+    <h3>Habits worth keeping</h3>
+    <ul class="j-list">
+      <li>Put the milestones on the contract as items. Every later document can then say which milestone it is.</li>
+      <li>Raise the requisition and PO once, at award, for the contract. New work for a new contract gets a new PO.</li>
+      <li>Use enhanced limit items for priced contracts: no quantity standing in for dollars, no token 1.00 AUD price.</li>
+      <li>Record each claim against its milestone, by the person who saw the work, before the invoice is due.</li>
+      <li>Handle a variation on the contract first, then on the PO with a new item or a higher expected value, never by raising the overall limit alone.</li>
+      <li>Close each PO item when its milestone is finished, and release retention when the defects period ends, so a finished project carries no commitment and no forgotten payments.</li>
+    </ul>
+    <p style="margin-top:10px;font-size:.88rem">A small business runs the same set-up with less of it: one contract with a handful of milestones, one PO with a line each, and the owner recording claims. The gain is the same: the PO says what has been claimed and what is left, without a spreadsheet beside it.</p>
+  </section>`;
+}
+function laterHTML(i){
+  const s = STAGES[i];
+  const plan = {
+    6:['Stage by stage summary, a triage table and Tavrell vs SAP standard.', 'How a small business runs the same set-up with one contract and a handful of milestones.']
+  }[i] || [];
+  return `<section class="panel"><div class="sc-head"><h2>Stage ${i + 1} · ${esc(s.t)}</h2><span class="chip">Coming next</span></div>
+    <p class="muted" style="margin-top:8px">This stage is coming in a later update. The outline so far:</p>
+    <ul class="j-list">${plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+}
+function render(i){
+  const v = document.getElementById('view');
+  S.tok++;
+  S.frames = (i === 1 ? [S2A, S2B][S.case] : i === 2 ? [S3A, S3B][S.case] : i === 3 ? [S4A, S4B][S.case] : i === 4 ? [S5A, S5B][S.case] : i === 5 ? [S6A, S6B][S.case] : i === 6 ? [S7A, S7B][S.case] : [S1][i]) || null;
+  v.innerHTML = railHTML(i) + ([stage1HTML, stage2HTML, stage3HTML, stage4HTML, stage5HTML, stage6HTML, stage7HTML, stage8HTML][i] || (() => laterHTML(i)))();
+  window.scrollTo(0, 0);
+  v.querySelectorAll('.sc-st').forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1); });
+  v.querySelectorAll('.sc-case:not([disabled])').forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1) + 'abc'[+b.dataset.case]; });
+  const p = document.getElementById('scPlay'); if (p){ S.idx = 0; p.onclick = onPlay; document.getElementById('scPrev').onclick = () => goStep(-1); document.getElementById('scNext').onclick = () => goStep(1); run(); }
+}
+function route(){ const m = /^#stage([1-8])([ab])?$/.exec(location.hash); S.case = m && m[1] !== '1' && m[2] ? 'ab'.indexOf(m[2]) : 0; render(m ? +m[1] - 1 : 0); }
+window.addEventListener('hashchange', route);
+route();
+</script>
