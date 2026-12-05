@@ -492,7 +492,7 @@ SV.forEach(s => { s.value = s.qty * s.price; });
 const APP = {
   W0021:{n:'Change Task List', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. Lean services can be added to task list operations as of S/4HANA 2022.'},
   W0017:{n:'Change Maintenance Order', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. The Services area of an operation holds the lean services.'},
-  F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 4: where the financial delegate approves. Checked in the Fiori apps reference library on 29 Nov 2026.'},
+  F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 4: where the approver approves. Checked in the Fiori apps reference library on 29 Nov 2026.'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 4: the buyer\'s view of the purchase orders. Checked in the Fiori apps reference library on 29 Nov 2026.'},
   F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stages 5 and 7. Checked in the Fiori apps reference library on 29 Nov 2026.'},
   F1511A:{n:'Create Maintenance Request', note:'Stage 6: how a malfunction is reported before there is an order. Checked in the Fiori apps reference library on 1 Dec 2026.'},
@@ -507,7 +507,7 @@ const STAGES = [
   {t:'Put the services on the task list', who:'Maintenance planner'},
   {t:'The scheduler calls the work order', who:'Maintenance plan'},
   {t:'Check, price and release', who:'Maintenance planner'},
-  {t:'Approval and purchase order', who:'Delegate and purchasing'},
+  {t:'Approval and purchase order', who:'Approver and purchasing'},
   {t:'Service entry sheet', who:'Maintenance planner'},
   {t:'A corrective order and a limit item', who:'Maintenance planner'},
   {t:'Invoice and payment', who:'Accounts payable'},
@@ -544,7 +544,7 @@ function screenHTML(f){
   if (f.v === 'home') body = `<div class="ms-sec">My work</div><div class="ms-tiles">${f.items.map(x => `<div class="ms-tile" data-k="${x.k}"><span>${esc(x.label)}</span>${x.n ? `<b>${x.n}</b>` : ''}</div>`).join('')}</div>`;
   else if (f.v === 'search') body = `<div class="ms-q"><span data-k="q">${esc(f.q)}</span><span class="ms-btn" style="flex:none">Search</span></div><div class="ms-res">${f.res.map((r, j) => `<div class="ms-ri" data-k="r${j}"><span class="ms-img${j ? ' b' : ''}"></span><span><b>${esc(r.t)}</b><span class="ms-pill">Service</span><small>${esc(r.sup)} · ${esc(r.price)}</small></span><span class="ms-btn" data-k="add${j}">Add to cart</span></div>`).join('')}</div>`;
   else if (f.v === 'inbox') body = `<div class="ms-inbox"><div class="ms-ilist">${f.list.map((x, j) => `<div class="ms-iitem${j ? '' : ' on'}" data-k="i${j}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></div>`).join('')}</div><div class="ms-idet"><b>${esc(f.list[0].label)}</b><div class="ms-form" style="margin-top:4px">${fields}</div><div class="ms-btns">${btns}</div></div></div>`;
-  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Delegate\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
+  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Approver\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
   else if (f.v === 'list') body = `<table class="ms-tab"><tr>${f.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${f.rows.map((r, j) => `<tr data-k="r${j}">${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}`;
   else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
   else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
@@ -782,13 +782,13 @@ const S3 = {
       cap:'On release each service line gets its own purchase requisition. The number appears in the line, and Reservation/Purc.req now reads Immediately.'}, 'REL', ['Save']),
     {v:'list', title:`Order ${T.order} · document flow`, cols:['Document', 'Number', 'Value', 'Status'],
       rows:[['Maintenance order', T.order, '', 'Released'], ['Operation', '0020 Services', '', 'Released'], ['Purchase requisition', `${SV[0].pr} / 10`, `${fn(SV[0].value)} AUD`, 'Awaiting approval'], ['Purchase requisition', `${SV[1].pr} / 10`, `${fn(SV[1].value)} AUD`, 'Awaiting approval']],
-      hit:'r3', chip:'Off to the financial delegate',
+      hit:'r3', chip:'Off to the approver',
       cap:`The document flow links the order to both requisitions: ${fn(SV[0].value)} AUD to Marrowind on contract, and ${fn(SV[1].value)} AUD to Kestrel on a quote. Both carry the order as account assignment.`}
   ]
 };
 
 
-/* ---------- stage 4: the delegate approves both requisitions, two purchasing officers raise the POs ---------- */
+/* ---------- stage 4: the approver approves both requisitions, two purchasing officers raise the POs ---------- */
 // The order settles to Northgate maintenance's cost centre; the same four workflows as the Service Catalog scenario apply.
 const A = {kostl:'1200-MNT-001', kostlTxt:'Maintenance, Northgate Water Treatment Plant', approver:'Team leader, Northgate maintenance',
   po:['4500018266', '4500018267'], poDate:'6 Jan 2027'};
@@ -802,12 +802,12 @@ const meList = (pg, j, status) => ({v:'list', title:`Create Purchase Order (ME21
   rows:[[SV[j].pr, esc(SV[j].txt), j === 0 ? `Marrowind · ${SV[0].oa}` : `Desired: Kestrel · quote ${SV[1].quote}`, `<span class="ms-pill${j ? ' w' : ''}">${status}</span>`]], hit:'r0'});
 const S4 = {
   b:[
-    {v:'home', title:'Home · financial delegate', items:[{k:'all', label:'My Inbox', n:'2'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mo', label:'Manage Maintenance Orders'}], hit:'all',
-      cap:`Both requisitions from order ${T.order} land in one inbox: the financial delegate for the cost centre the order settles to.`},
+    {v:'home', title:'Home · approver', items:[{k:'all', label:'My Inbox', n:'2'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mo', label:'Manage Maintenance Orders'}], hit:'all',
+      cap:`Both requisitions from order ${T.order} land in one inbox: the approver for the cost centre the order settles to.`},
     prInbox(0, {chip:`Approved: ${SV[0].pr} released`,
       cap:`The Marrowind line shows the contract, the order and the two-week period the planner set. ${fn(SV[0].value)} AUD fits workflow 1, so one approval releases it.`}),
     prInbox(1, {chip:`Approved: ${SV[1].pr} released`,
-      cap:`The Kestrel line has no contract, so the delegate checks the quote number against the price before approving.`}),
+      cap:`The Kestrel line has no contract, so the approver checks the quote number against the price before approving.`}),
     {v:'list', title:`Order ${T.order} · requisitions`, cols:['Requisition', 'Value', 'Workflow', 'Status'],
       rows:[[SV[0].pr, `${fn(SV[0].value)} AUD`, '1 · Up to 10,000 AUD', '<span class="ms-pill">Released</span>'], [SV[1].pr, `${fn(SV[1].value)} AUD`, '1 · Up to 10,000 AUD', '<span class="ms-pill">Released</span>']], hit:'r1',
       cap:'Each line was approved on its own, which is why Tavrell creates one requisition per service line.'}
@@ -874,7 +874,7 @@ const S5 = {
 /* ---------- stage 6: a corrective order, a contract price, then a limit item for the unknown ---------- */
 const C = {order:'4100302', ot:'TW01', otTxt:'Corrective maintenance', op:'Repair filter gallery floor, bay 3', start:'8 Feb 2027',
   s1:{mat:'SV-40071', txt:'Floor coating repair, per hour', qty:16, price:118, oa:'TWC-0240', oaItem:'10', sup:'100052', supTxt:'Ironbark Building Services Pty Ltd', start:'8 Feb 2027', end:'19 Feb 2027', pr:'10045162'},
-  s2:{txt:'Concrete subfloor repair, bay 3', mg:'SRV-CIVL', mgTxt:'Civil and concrete repair services', pg:'B01', exp:4500, limit:5000, start:'15 Feb 2027', end:'12 Mar 2027', pr:'10045163'}};
+  s2:{txt:'Concrete subfloor repair, bay 3', mg:'SRV-CIVL', mgTxt:'Civil and concrete repair services', pg:'B01', exp:4500, limit:6000, start:'15 Feb 2027', end:'12 Mar 2027', pr:'10045163'}};
 C.s1.value = C.s1.qty * C.s1.price;
 const cHead = (status, btns) => ({t:`Maintenance Order ${C.order}`, sub:`${C.ot} ${C.otTxt} · ${T.eqTxt.replace('Raw water pump station PS-02', 'Filter gallery, bay 3')} · Status ${status}`, btns});
 const co = (tab, secs, extra, status = 'REL', btns = ['Save']) => Object.assign({v:'op', title:`Change ${C.otTxt}: ${C.order}`, head:cHead(status, btns), tabs:WO_TABS, tab, secs}, extra);
@@ -1129,24 +1129,24 @@ function stage3HTML(){
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Each service line has a <b>Reservation/Purc.req</b> setting. Tavrell's order type defaults it to From release, so nothing goes to purchasing while the planner is still checking. On release the setting reads Immediately and each line gets its own requisition, so each contractor's line is approved and ordered on its own. The default and whether lines share one requisition are order type settings.</p>
   </section>
-  ${nextBox(4, 'approval and purchase order', 'The financial delegate approves both requisitions in one inbox, and two purchasing officers turn them into purchase orders.')}`;
+  ${nextBox(4, 'approval and purchase order', 'The approver approves both requisitions in one inbox, and two purchasing officers turn them into purchase orders.')}`;
 }
 function stage4HTML(){
   const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
-  return `${lead(4, 'Approval and purchase order', '', `From here the requisitions are ordinary lean service requisitions. Flexible workflow finds the financial delegate for the cost centre order ${T.order} settles to, exactly as in the Service Catalog scenario. The contract line and the quoted line then go to different purchasing groups, because each service product carries its own. The order stays the account assignment all the way through, so the cost lands on the order.`)}
+  return `${lead(4, 'Approval and purchase order', '', `From here the requisitions are ordinary lean service requisitions. Flexible workflow finds the approver for the cost centre order ${T.order} settles to, exactly as in the Service Catalog scenario. The contract line and the quoted line then go to different purchasing groups, because each service product carries its own. The order stays the account assignment all the way through, so the cost lands on the order.`)}
     <div class="sc-who">
       <div><small>Requisitions</small><span><span class="mono">${SV[0].pr}</span> · ${fn(SV[0].value)} AUD, <span class="mono">${SV[1].pr}</span> · ${fn(SV[1].value)} AUD</span></div>
       <div><small>Workflow used</small>1 · Up to 10,000 AUD, for each</div>
-      <div><small>Financial delegate</small>${esc(A.approver)}, cost centre ${A.kostl}</div>
+      <div><small>Approver</small>${esc(A.approver)}, cost centre ${A.kostl}</div>
       <div><small>Purchase orders</small><span><span class="mono">${A.po[0]}</span> Marrowind, <span class="mono">${A.po[1]}</span> Kestrel</span></div>
     </div>
     <div class="sc-apps">${appChip('F0401A')}${tcode('ME21N', 'Create Purchase Order')}${appChip('F0842A')}</div>
   </section>
-  ${playerHTML('', ['Approval · financial delegate', '', 'Both lines approved in one inbox'], ['Purchase orders · two purchasing groups', 'acc', 'Contract line and quoted line ordered'])}
+  ${playerHTML('', ['Approval · approver', '', 'Both lines approved in one inbox'], ['Purchase orders · two purchasing groups', 'acc', 'Contract line and quoted line ordered'])}
   <section class="panel">
     <h3>What the plant maintenance side adds</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Why it matters</th></tr>
-      ${row('The approver comes from the order', `The requisition's account assignment is the order (category F). The workflow takes the responsible cost centre from it, here ${A.kostl}, so the delegate for maintenance at Northgate approves, not whoever raised it.`)}
+      ${row('The approver comes from the order', `The requisition's account assignment is the order (category F). The workflow takes the responsible cost centre from it, here ${A.kostl}, so the approver for maintenance at Northgate approves, not whoever raised it.`)}
       ${row('One requisition per line', 'Each line is approved and ordered on its own. A query on the Kestrel quote does not hold up Marrowind, who can start on 18 January.')}
       ${row('The purchasing group comes from the service', 'Pruning goes to F01 Facilities subcontractors, thermal imaging to E02 Electrical and mechanical. Nobody routes the requisition by hand.')}
       ${row('Contract lines can order themselves', 'The Marrowind line has a contract as source of supply. With automatic PO creation switched on for that supplier, as in the Service Catalog scenario, the PO would need no buyer at all.')}
@@ -1215,7 +1215,7 @@ function stage9HTML(){
       ${r4('1 · Task list', 'Planner, once', 'Description, item category, unit, material group and purchasing group from the service product', 'Two searches and two quantities')}
       ${r4('2 · Scheduler', 'Maintenance plan', `Called order ${T.order} on ${T.called} with both service lines`, 'Nothing')}
       ${r4('3 · Release', 'Planner', 'Contract price and supplier, G/L account, two requisitions', 'Dates for both lines, Kestrel and its quote')}
-      ${r4('4 · Approval and PO', 'Delegate and buyers', 'Found the approver from the order, routed each line to its purchasing group', 'Two approvals, two POs checked')}
+      ${r4('4 · Approval and PO', 'Approver and buyers', 'Found the approver from the order, routed each line to its purchasing group', 'Two approvals, two POs checked')}
       ${r4('5 · Entry sheet', 'Planner', 'Order and G/L account from the PO, receipt posted to the order', 'Name, invoice, period and quantity for each job')}
       ${r4('6 · Corrective order', 'Planner', 'Contract price, requisitions for both lines', 'The services, the limit and its dates')}
       ${r4('7 · Invoice and payment', 'Accounts payable', 'Proposed what the entry sheets received, matched price and quantity, picked due invoices for the run', 'Invoice headers typed, the limit line recorded before invoicing, one proposal released')}

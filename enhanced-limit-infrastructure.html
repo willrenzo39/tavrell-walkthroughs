@@ -543,7 +543,7 @@ function screenHTML(f){
   if (f.v === 'home') body = `<div class="ms-sec">My work</div><div class="ms-tiles">${f.items.map(x => `<div class="ms-tile" data-k="${x.k}"><span>${esc(x.label)}</span>${x.n ? `<b>${x.n}</b>` : ''}</div>`).join('')}</div>`;
   else if (f.v === 'search') body = `<div class="ms-q"><span data-k="q">${esc(f.q)}</span><span class="ms-btn" style="flex:none">Search</span></div><div class="ms-res">${f.res.map((r, j) => `<div class="ms-ri" data-k="r${j}"><span class="ms-img${j ? ' b' : ''}"></span><span><b>${esc(r.t)}</b><span class="ms-pill">Service</span><small>${esc(r.sup)} · ${esc(r.price)}</small></span><span class="ms-btn" data-k="add${j}">Add to cart</span></div>`).join('')}</div>`;
   else if (f.v === 'inbox') body = `<div class="ms-inbox"><div class="ms-ilist">${f.list.map((x, j) => `<div class="ms-iitem${j ? '' : ' on'}" data-k="i${j}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></div>`).join('')}</div><div class="ms-idet"><b>${esc(f.list[0].label)}</b><div class="ms-form" style="margin-top:4px">${fields}</div><div class="ms-btns">${btns}</div></div></div>`;
-  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Delegate\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
+  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Approver\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
   else if (f.v === 'list') body = `<table class="ms-tab"><tr>${f.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${f.rows.map((r, j) => `<tr data-k="r${j}">${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}`;
   else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
   else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
@@ -757,7 +757,7 @@ const S2A = {
     {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
       items:[fld('Requested by', 'Project engineer'), fld('Items', '5 limit lines'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
       btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
-      cap:`The program manager for capital works, the financial delegate for this WBS, approves in My Inbox. Requisitions can be approved line by line, so a delegate could hold back a single milestone.`}
+      cap:`The program manager for capital works, the approver for this WBS, approves in My Inbox. Requisitions can be approved line by line, so an approver could hold back a single milestone.`}
   ]
 };
 const S2B = {
@@ -775,7 +775,7 @@ const S2B = {
     {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
       items:[fld('Requested by', 'Project engineer'), fld('Items', '1 limit line'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
       btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
-      cap:`The program manager for capital works, the financial delegate for this WBS, approves in My Inbox. One line, one decision, for the whole contract value.`}
+      cap:`The program manager for capital works, the approver for this WBS, approves in My Inbox. One line, one decision, for the whole contract value.`}
   ]
 };
 
@@ -1000,51 +1000,51 @@ const S5B = {
   ]
 };
 
-/* ---------- stage 6: invoices come in through VIM, match the accepted entry sheets, and the payment run pays them ---------- */
-// Tavrell captures supplier invoices with OpenText Vendor Invoice Management (VIM), an add-on to SAP. Screens are simplified and
-// generic: VIM's exact screens, exception names and roles depend on the version and set-up.
-// Left, both cases: an invoice against the growing PO, which VIM cannot match. Right: invoices matched to accepted entry sheets.
+/* ---------- stage 6: invoices come in through the capture tool, match the accepted entry sheets, and the payment run pays them ---------- */
+// Tavrell captures supplier invoices with an invoice capture tool, a third-party add-on to SAP. Screens are simplified and
+// generic: the tool's exact screens, exception names and roles depend on the version and set-up.
+// Left, both cases: an invoice against the growing PO, which the capture tool cannot match. Right: invoices matched to accepted entry sheets.
 const GST = .10;
 const I1 = {inv:C1.inv, date:'26 Feb 2027', recv:'27 Feb 2027', post:'1 Mar 2027', net:C1.m.v, dp:'481203', doc:'5105600231', due:'28 Mar 2027', run:'26 Mar 2027', pay:'2000006115'};
 const I2 = {inv:C2.inv, date:'28 Apr 2027', net:C2.claim, dp:'481380', docA:'5105600297', postA:'10 May 2027', docB:'5105600266', postB:'30 Apr 2027', due:'28 May 2027'};
 const IL = {inv:CL.inv, date:'24 Sep 2027', net:CL.v + V.v, dp:'481457'};
 const gross = n => n * (1 + GST);
-const RET = .05;  // retention held on each progress claim (Tavrell's contract terms, held through VIM)
+const RET = .05;  // retention held on each progress claim (Tavrell's contract terms, held through the capture tool)
 const payable = i => gross(i.net) - i.net * RET;
-const VIM_T = 'VIM Workplace (/OPT/VIM_WP)';
-const VIM_TABS = ['Header', 'Line items', 'Exceptions', 'Invoice image', 'History'];
-const vimHead = (i, po, cap, extra) => Object.assign({v:'op', title:VIM_T, head:{t:`DP document ${i.dp}`, sub:`PO invoice · captured from email · ${P.cc}`}, tabs:VIM_TABS, tab:0,
+const CAP_T = 'Invoice capture workplace';
+const CAP_TABS = ['Header', 'Line items', 'Exceptions', 'Invoice image', 'History'];
+const capHead = (i, po, cap, extra) => Object.assign({v:'op', title:CAP_T, head:{t:`Capture document ${i.dp}`, sub:`PO invoice · captured from email · ${P.cc}`}, tabs:CAP_TABS, tab:0,
   secs:[{info:'Read from the PDF by OCR. Fields in grey were read, not typed.', fields:[fld('Vendor', `${P.sup} ${P.supTxt}`, 'cat'), fld('Invoice date', i.date, 'cat'), fld('Reference', i.inv, 'cat'),
     fld('Gross amount', `${fn(gross(i.net))} AUD`, 'cat'), fld('GST 10%', `${fn(i.net * GST)} AUD`, 'cat'), fld('Purchase order (on the invoice)', po, 'cat')]}], hit:'s0f5', cap}, extra);
-const vimExc = (i, exc, role, cap, extra) => Object.assign({v:'op', title:VIM_T, head:{t:`DP document ${i.dp}`, sub:`${i.inv} · ${P.supTxt} · Status: Exception`}, tabs:VIM_TABS, tab:2,
+const capExc = (i, exc, role, cap, extra) => Object.assign({v:'op', title:CAP_T, head:{t:`Capture document ${i.dp}`, sub:`${i.inv} · ${P.supTxt} · Status: Exception`}, tabs:CAP_TABS, tab:2,
   secs:[{info:exc, warn:1, fields:[fld('Routed to', role, 'cat'), fld('Due date', i.due || '24 Oct 2027', 'cat')]}], hit:'s0f0', bad:1, cap}, extra);
-const vimMatch = (i, rows, docNo, post, cap, extra) => Object.assign({v:'op', title:VIM_T, head:{t:`DP document ${i.dp}`, sub:`${i.inv} · ${P.supTxt} · Status: Posted`}, tabs:VIM_TABS, tab:1,
-  secs:[{info:'Matched to the PO and its accepted entry sheets. No exception, so VIM posts it.', fields:[fld('Gross amount', `${fn(gross(i.net))} AUD`, 'cat'), fld('Balance', '0.00 AUD', 'cat'), fld('Invoice document', `${docNo}, posted ${post}`, 'cat'), fld('Retention 5% (blocked item)', `${fn(i.net * RET)} AUD`, 'cat'), fld('Payable now', `${fn(payable(i))} AUD`, 'cat')]},
+const capMatch = (i, rows, docNo, post, cap, extra) => Object.assign({v:'op', title:CAP_T, head:{t:`Capture document ${i.dp}`, sub:`${i.inv} · ${P.supTxt} · Status: Posted`}, tabs:CAP_TABS, tab:1,
+  secs:[{info:'Matched to the PO and its accepted entry sheets. No exception, so the capture tool posts it.', fields:[fld('Gross amount', `${fn(gross(i.net))} AUD`, 'cat'), fld('Balance', '0.00 AUD', 'cat'), fld('Invoice document', `${docNo}, posted ${post}`, 'cat'), fld('Retention 5% (blocked item)', `${fn(i.net * RET)} AUD`, 'cat'), fld('Payable now', `${fn(payable(i))} AUD`, 'cat')]},
     {t:`Matched lines (${rows.length})`, table:{cols:['PO item', 'Entry sheet', 'Contract item', 'Amount'], rows}}], hit:'s1r0', chip:`Invoice ${docNo} posted, due ${i.due}`, cap}, extra);
 const payRun = (rows, cap, extra) => Object.assign({v:'lr', title:'Manage Automatic Payments', filters:[{label:'Company code', value:'1200', s:'cat'}, {label:'Run date', value:rows[0][0], s:'typed'}],
   table:{title:'Payment Runs (1)', cols:['Run date', 'Supplier', 'Invoices', 'Amount', 'Payment'], rows}, type:1, hit:'tr0', cap}, extra);
 const poHist = (rows, cap, extra) => Object.assign({v:'list', title:`Display Purchase Order (ME23N) · ${P.po} · purchase order history`, cols:['PO item', 'Document', 'Type', 'Date', 'Amount'], rows, hit:'r0', cap}, extra);
-const vimM1 = [
-  vimHead(I1, P.po, `Brindlewood emails invoice ${I1.inv} to the accounts payable mailbox on ${I1.recv}. VIM reads it: vendor, reference, ${fn(gross(I1.net))} AUD with GST, and the PO number printed on the invoice. Nobody keys it.`),
-  vimExc(I1, `Goods receipt missing: no accepted service entry sheet for PO ${P.po} yet.`, 'Project engineer (requisitioner role)',
-    'The entry sheet is not accepted yet, so VIM cannot match the invoice. It parks it as an exception and sends it to the project engineer, which doubles as a reminder to record the claim.', {bad:0, chip:'Exception sent to the project engineer'}),
-  vimMatch(I1, [['10', C1.ses, `${P.oa} / 10`, fn(C1.m.v)]], I1.doc, I1.post,
-    `The engineer accepts entry sheet ${C1.ses} on 1 Mar (stage 4). VIM checks again, matches PO item 10 to the entry sheet, the balance is zero, and it posts the invoice without anyone in accounts payable touching it.`)
+const capM1 = [
+  capHead(I1, P.po, `Brindlewood emails invoice ${I1.inv} to the accounts payable mailbox on ${I1.recv}. The capture tool reads it: vendor, reference, ${fn(gross(I1.net))} AUD with GST, and the PO number printed on the invoice. Nobody keys it.`),
+  capExc(I1, `Goods receipt missing: no accepted service entry sheet for PO ${P.po} yet.`, 'Project engineer (requisitioner role)',
+    'The entry sheet is not accepted yet, so the capture tool cannot match the invoice. It parks it as an exception and sends it to the project engineer, which doubles as a reminder to record the claim.', {bad:0, chip:'Exception sent to the project engineer'}),
+  capMatch(I1, [['10', C1.ses, `${P.oa} / 10`, fn(C1.m.v)]], I1.doc, I1.post,
+    `The engineer accepts entry sheet ${C1.ses} on 1 Mar (stage 4). The capture tool checks again, matches PO item 10 to the entry sheet, the balance is zero, and it posts the invoice without anyone in accounts payable touching it.`)
 ];
 
 const S6L = [
-  vimHead(IL, OLD.po, `Brindlewood's invoice ${IL.inv} bills "civil works stage 4": ${fn(IL.net, 0)} AUD plus GST, against the project's one PO, ${OLD.po}. VIM reads it.`),
-  vimExc(IL, `Amount difference: invoice ${fn(IL.net)} AUD, received on PO item 1470 ${fn(CL.v)} AUD. ${OLD.lines + 1} other items on the PO.`, 'Accounts payable processor',
-    `VIM cannot tell which of ${OLD.lines + 2} items the invoice belongs to. Item 1470 covers 190,000; the other 15,000 was received on a line called traffic control. The exception goes to an accounts payable processor.`, {chip:'Exception: amount difference'}),
-  vimExc(IL, 'Forwarded: which PO items does this invoice belong to?', 'Project engineer, by VIM workflow',
+  capHead(IL, OLD.po, `Brindlewood's invoice ${IL.inv} bills "civil works stage 4": ${fn(IL.net, 0)} AUD plus GST, against the project's one PO, ${OLD.po}. The capture tool reads it.`),
+  capExc(IL, `Amount difference: invoice ${fn(IL.net)} AUD, received on PO item 1470 ${fn(CL.v)} AUD. ${OLD.lines + 1} other items on the PO.`, 'Accounts payable processor',
+    `The capture tool cannot tell which of ${OLD.lines + 2} items the invoice belongs to. Item 1470 covers 190,000; the other 15,000 was received on a line called traffic control. The exception goes to an accounts payable processor.`, {chip:'Exception: amount difference'}),
+  capExc(IL, 'Forwarded: which PO items does this invoice belong to?', 'Project engineer, by the capture tool\'s workflow',
     'The processor cannot match it either, so it goes on to the project engineer. Until the answer comes back the invoice stays blocked and the due date gets closer.', {chip:'Waiting on the project, due date close'})
 ];
 const S6A = {
   b:S6L,
   a:[
-    ...vimM1,
-    vimMatch(I2, [['20', S5_SES.ses, `${P.oa} / 20`, fn(C2.m.v)], [V.i, S5_SES.ses, `${P.oa} / ${V.i}`, fn(V.v)]], I2.docA, I2.postA,
-      `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD sat in a goods receipt missing exception until the variation was approved. Once the entry sheet split it across items 20 and 60 on 10 May, VIM matched it line for line and posted it.`),
+    ...capM1,
+    capMatch(I2, [['20', S5_SES.ses, `${P.oa} / 20`, fn(C2.m.v)], [V.i, S5_SES.ses, `${P.oa} / ${V.i}`, fn(V.v)]], I2.docA, I2.postA,
+      `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD sat in a goods receipt missing exception until the variation was approved. Once the entry sheet split it across items 20 and 60 on 10 May, the capture tool matched it line for line and posted it.`),
     payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} picks up invoice ${I1.doc} before its due date, net 30 days, and pays ${fn(payable(I1))} AUD as payment ${I1.pay}: the invoice less ${fn(I1.net * RET)} AUD retention, which stays blocked until close-out. Invoice ${I2.docA} is paid in the 28 May run.`),
     poHist([['10', C1.ses, 'Service entry sheet', '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['20', S5_SES.ses, 'Service entry sheet', '10 May 2027', fn(C2.m.v)], ['20', I2.docA, 'Invoice', I2.postA, fn(C2.m.v)],
       [V.i, S5_SES.ses, 'Service entry sheet', '10 May 2027', fn(V.v)], [V.i, I2.docA, 'Invoice', I2.postA, fn(V.v)]],
@@ -1054,9 +1054,9 @@ const S6A = {
 const S6B = {
   b:S6L,
   a:[
-    ...vimM1,
-    vimMatch(I2, [['10', S5_SES.ses, `${P.oa} / 20`, fn(I2.net)]], I2.docB, I2.postB,
-      `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD matches the entry sheet accepted in April, so VIM posts it straight through on ${I2.postB}, before the variation is agreed. Nothing raises an exception about the 15,000 over the milestone.`,
+    ...capM1,
+    capMatch(I2, [['10', S5_SES.ses, `${P.oa} / 20`, fn(I2.net)]], I2.docB, I2.postB,
+      `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD matches the entry sheet accepted in April, so the capture tool posts it straight through on ${I2.postB}, before the variation is agreed. Nothing raises an exception about the 15,000 over the milestone.`,
       {bad:1, chip:`Invoice ${I2.docB} posted, variation not yet agreed`}),
     payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} pays invoice ${I1.doc} less 5% retention before its due date. Invoice ${I2.docB} is paid in the 28 May run whatever happens to the variation approval.`),
     poHist([['10', C1.ses, 'Service entry sheet', '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['10', S5_SES.ses, 'Service entry sheet', '30 Apr 2027', fn(I2.net)], ['10', I2.docB, 'Invoice', I2.postB, fn(I2.net)]],
@@ -1218,7 +1218,7 @@ function stage3HTML(){
       <tr><td>Output Preview in Manage Purchase Orders shows the output before it is sent, if the latest BRF+ rules for PO output are in use.</td><td>${SRC.managePO}</td><td><span class="chip good">SAP confirmed</span></td></tr>
       <tr><td>Tavrell's PO form leaves the values out, because the contract already holds the prices. Removing them is a change to the form, not a standard setting.</td><td>Tavrell's set-up</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>Budget availability control checks the WBS element's budget when the PO commits spend, and warns or stops at set tolerance levels. A warning at 90% and a stop at 100% are used on this page.</td><td>General SAP project system behaviour; the levels are Tavrell's set-up on this page</td><td><span class="chip watch">Inferred</span></td></tr>
-      <tr><td>The approver is the program manager for capital works, the financial delegate for the WBS, and acts in My Inbox. Who approves depends on the start conditions of Tavrell's PO workflow.</td><td>Tavrell's workflow set-up</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>The approver is the program manager for capital works, responsible for the WBS, and acts in My Inbox. Who approves depends on the start conditions of Tavrell's PO workflow.</td><td>Tavrell's workflow set-up</td><td><span class="chip watch">Inferred</span></td></tr>
     </table></div>
   </section>
   <section class="panel">
@@ -1310,23 +1310,23 @@ function stage6HTML(){
   const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
   const caseA = S.case === 0;
   return `${lead(6, 'Invoice and payment', '', caseA
-      ? `Brindlewood emails each invoice, and VIM reads it and checks it against the PO. The invoice arrives before the claim is recorded, so VIM holds it as a goods receipt missing exception until the entry sheet is accepted, then matches it line for line and posts it: milestone 1 against item 10, milestone 2 and its variation against items 20 and 60. The payment run pays each one on Brindlewood's 30-day terms.`
-      : `Brindlewood emails each invoice, and VIM reads it and checks it against the PO. It holds each invoice until its entry sheet is accepted, then matches it on the single PO item and posts it. The milestone 2 invoice, with the 15,000 over-claim, matches too and is paid on its due date, whether or not the variation has been approved.`)}
+      ? `Brindlewood emails each invoice, and the capture tool reads it and checks it against the PO. The invoice arrives before the claim is recorded, so the capture tool holds it as a goods receipt missing exception until the entry sheet is accepted, then matches it line for line and posts it: milestone 1 against item 10, milestone 2 and its variation against items 20 and 60. The payment run pays each one on Brindlewood's 30-day terms.`
+      : `Brindlewood emails each invoice, and the capture tool reads it and checks it against the PO. It holds each invoice until its entry sheet is accepted, then matches it on the single PO item and posts it. The milestone 2 invoice, with the 15,000 over-claim, matches too and is paid on its due date, whether or not the variation has been approved.`)}
     ${casesNav(5, CASES)}
-    <div class="sc-apps">${tcode('/OPT/VIM_WP', 'VIM Workplace (OpenText)')} ${appChip('F0770')} ${tcode('ME23N', 'Display Purchase Order')}</div>
-    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell captures supplier invoices with OpenText Vendor Invoice Management (VIM), an add-on to SAP. Nobody keys PO invoices into SAP's own Create Supplier Invoice tile: VIM reads the PDF, posts it when it matches, and sends only the exceptions to people. Brindlewood never logs in to SAP.</p>
+    <div class="sc-apps">${appChip('F0770')} ${tcode('ME23N', 'Display Purchase Order')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell captures supplier invoices with an invoice capture tool, a third-party add-on to SAP. Nobody keys PO invoices into SAP's own Create Supplier Invoice tile: the capture tool reads the PDF, posts it when it matches, and sends only the exceptions to people. Brindlewood never logs in to SAP.</p>
   </section>
-  ${playerHTML(KEY, ['An invoice against the growing PO', '', 'VIM cannot match it, people are asked'], caseA ? ['Invoices matched to milestone items', 'acc', 'Posted by VIM, paid on time'] : ['Invoices matched to the contract line', 'acc', 'Posted by VIM, over-claim included'])}
+  ${playerHTML(KEY, ['An invoice against the growing PO', '', 'The capture tool cannot match it, people are asked'], caseA ? ['Invoices matched to milestone items', 'acc', 'Posted by the capture tool, paid on time'] : ['Invoices matched to the contract line', 'acc', 'Posted by the capture tool, over-claim included'])}
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
-      <tr><td>SAP's own app for entering PO invoices is Manage Supplier Invoices (tile Create Supplier Invoice). Tavrell does not use it for PO invoices because VIM posts them.</td><td>${SRC.supInv}</td><td><span class="chip good">SAP confirmed</span></td></tr>
+      <tr><td>SAP's own app for entering PO invoices is Manage Supplier Invoices (tile Create Supplier Invoice). Tavrell does not use it for PO invoices because the capture tool posts them.</td><td>${SRC.supInv}</td><td><span class="chip good">SAP confirmed</span></td></tr>
       <tr><td>A long purchase order history slows invoice entry.</td><td>KBA 2558275</td><td><span class="chip good">SAP confirmed</span></td></tr>
       <tr><td>SAP advises against documents with more than about 200 items, because performance can drop (S/4HANA Cloud Public Edition).</td><td>KBAs 3627886 and 3651263</td><td><span class="chip good">SAP confirmed</span></td></tr>
-      <tr><td>VIM reads the invoice, checks it against the PO and its accepted entry sheets, posts it when it matches, and routes exceptions such as a missing receipt or an amount difference to people by role. Screens, exception names and roles depend on the VIM version and Tavrell's set-up.</td><td>OpenText VIM, not SAP standard; not checked in a system for this page</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>The capture tool reads the invoice, checks it against the PO and its accepted entry sheets, posts it when it matches, and routes exceptions such as a missing receipt or an amount difference to people by role. Screens, exception names and roles depend on the tool and Tavrell's set-up.</td><td>Third-party add-on, not SAP standard; not checked in a system for this page</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>Service items use goods-receipt-based invoice verification, so an invoice can only match items with an accepted entry sheet.</td><td>Standard for lean service items, not re-checked for this page</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>Brindlewood is paid net 30 days from the invoice date, in the run before the due date. GST is 10% input tax.</td><td>Tavrell's set-up</td><td><span class="chip">Option chosen</span></td></tr>
-      <tr><td>VIM holds 5% of each claim as retention: it posts the invoice in full and leaves the retention as a separate blocked item until close-out (stage 7).</td><td>Tavrell's set-up on this page; not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>The capture tool holds 5% of each claim as retention: it posts the invoice in full and leaves the retention as a separate blocked item until close-out (stage 7).</td><td>Tavrell's set-up on this page; not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>When Tavrell pays less than a claim, as in case A while the variation is pending, state security of payment laws expect a written answer (a payment schedule) with the reasons, within a set time.</td><td>Australian security of payment legislation, varies by state; not legal advice</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>In case B nothing links paying the invoice to approving the variation.</td><td>Follows from stage 5</td><td><span class="chip watch">Inferred</span></td></tr>
     </table></div>
@@ -1334,13 +1334,13 @@ function stage6HTML(){
   <section class="panel">
     <h3>Three ways at the invoice</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
-      ${r('What VIM matches against', `${OLD.lines + 2} items, slow to load`, 'Milestone items with an accepted entry sheet', 'The one item, with its accepted entry sheets')}
+      ${r('What the capture tool matches against', `${OLD.lines + 2} items, slow to load`, 'Milestone items with an accepted entry sheet', 'The one item, with its accepted entry sheets')}
       ${r('Who touches it', 'Accounts payable, then the project', 'Nobody, once the entry sheet is accepted', 'Nobody, once the entry sheet is accepted')}
       ${r('Over-claim', 'An amount difference exception', 'Held until the variation is approved', 'Posted and paid with the milestone')}
       ${r('PO history', `Hundreds of lines across ${OLD.lines + 2} items`, 'A short history per milestone', 'All on one item')}
       ${r('Paid on time', 'Often not, while blocked', 'Yes', 'Yes')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">VIM can only post on its own what the PO and the entry sheets already explain. The work of deciding which milestone a dollar belongs to is done earlier, at the claim, by the person who saw the work; the cleaner that is, the fewer invoices end up as exceptions.</p>
+    <p style="margin-top:10px;font-size:.88rem">The capture tool can only post on its own what the PO and the entry sheets already explain. The work of deciding which milestone a dollar belongs to is done earlier, at the claim, by the person who saw the work; the cleaner that is, the fewer invoices end up as exceptions.</p>
   </section>
   ${nextBox(7, 'close-out and settlement', 'The last milestone is claimed, the PO items are closed so nothing stays committed, retention is released, and the WBS settles to the new asset.')}`;
 }
@@ -1359,7 +1359,7 @@ function stage7HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
       <tr><td>Delivery Completed and Final Invoice on a PO item stop further receipts and invoices and release what is still committed. How this behaves for enhanced limit items is not documented separately.</td><td>General SAP behaviour, not re-checked for limit items</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>A WBS element with an investment profile settles to an asset under construction during the project, and to the final asset when it is complete (CJ88).</td><td>General SAP behaviour, not re-checked for this page</td><td><span class="chip watch">Inferred</span></td></tr>
-      <tr><td>Retention of 5% on each progress claim, held as blocked items through VIM and released after a 12-month defects liability period.</td><td>Tavrell's set-up on this page; how VIM splits the retention is not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
+      <tr><td>Retention of 5% on each progress claim, held as blocked items through the capture tool and released after a 12-month defects liability period.</td><td>Tavrell's set-up on this page; how the capture tool splits the retention is not checked in a system</td><td><span class="chip watch">Inferred</span></td></tr>
       <tr><td>Manage Supplier Line Items shows the blocked retention items and lets accounts payable release them.</td><td>Fiori apps library, checked for the main demo</td><td><span class="chip good">ID checked</span></td></tr>
     </table></div>
   </section>
@@ -1390,7 +1390,7 @@ function stage8HTML(){
       ${r5('3 · Purchase order', 'Purchasing officer', '1.00 AUD per unit; the whole PO can go back to approval', 'No price; Contract Item for Limit on each item; approved once', 'No price; contract only; approved once')}
       ${r5('4 · Claim', 'Project engineer', 'Dollars typed as quantity; tracker updated by hand', 'Pick the milestone item; over-claim stopped by its limit', 'Pick the contract item; over-claim passes')}
       ${r5('5 · Variation', 'Project manager', 'Found late; another line after the money is spent', 'New contract item and PO item, approved before payment', 'Approved only if the expected value is raised')}
-      ${r5('6 · Invoice', 'Accounts payable, through VIM', 'Amount difference exception, routed to the project', 'Posted by VIM once the entry sheet is accepted; 5% retention blocked', 'Posted by VIM, over-claim included; 5% retention blocked')}
+      ${r5('6 · Invoice', 'Accounts payable, through the capture tool', 'Amount difference exception, routed to the project', 'Posted by the capture tool once the entry sheet is accepted; 5% retention blocked', 'Posted by the capture tool, over-claim included; 5% retention blocked')}
       ${r5('7 · Close-out', 'Project manager, accounts payable', 'Units left on 23 items, closed one by one; commitment lingers', 'Every item used exactly; closed in one go; retention released after the defects period', 'Used exactly only because the limit was raised; closed in one tick')}
     </table></div>
     <div class="sc-tbl-wrap" style="margin-top:12px"><table class="sc-tbl"><tr><th>For this contract (${M.length} milestones, one variation)</th><th>One growing PO</th><th>Case A</th><th>Case B</th></tr>
@@ -1417,10 +1417,10 @@ function stage8HTML(){
       ${r3('The contract item cannot be picked, or is rejected', 'The PO item already names a different contract item (case A), or the material group does not fit the contract item.', 'Contract Item for Limit on the PO item; use Add Item from Purchase Contract only when it is empty.')}
       ${r3('The overall limit was raised but nobody approved it', 'Raising the overall limit alone does not restart the PO workflow.', 'Raise the expected value too, or add an item. KBA 3460681.')}
       ${r3('The supplier says the PO has no value', 'Tavrell\'s PO form leaves values out; enhanced limit items have no Print Price switch.', 'Output Preview in Manage Purchase Orders. KBA 3531788.')}
-      ${r3('A VIM invoice sits in a goods receipt missing exception', 'The claim is not recorded, or the entry sheet is not accepted.', 'The project engineer records and accepts the entry sheet; VIM then matches it on its own.')}
-      ${r3('A VIM invoice has an amount difference on a long PO', 'The invoice spans lines that were received under other descriptions.', 'Long PO history also slows matching (KBA 2558275). Next time, one PO per contract.')}
+      ${r3('A captured invoice sits in a goods receipt missing exception', 'The claim is not recorded, or the entry sheet is not accepted.', 'The project engineer records and accepts the entry sheet; the capture tool then matches it on its own.')}
+      ${r3('A captured invoice has an amount difference on a long PO', 'The invoice spans lines that were received under other descriptions.', 'Long PO history also slows matching (KBA 2558275). Next time, one PO per contract.')}
       ${r3('The PO is slow to open, change or save', 'Too many items on one document.', 'Keep documents under about 200 items. KBAs 3627886 and 3651263.')}
-      ${r3('The PO or a variation will not save: budget exceeded', 'Budget availability control on the WBS element has reached its stop level.', 'The budget in Project Builder (CJ20N). A budget supplement is approved by the financial delegate first; then save again.')}
+      ${r3('The PO or a variation will not save: budget exceeded', 'Budget availability control on the WBS element has reached its stop level.', 'The budget in Project Builder (CJ20N). A budget supplement is approved first; then save again.')}
       ${r3('A finished project still shows committed spend', 'PO items are still open, with value left that will never be claimed.', 'Open items on the PO. Once the project confirms nothing more is owed, set Delivery Completed and Final Invoice.')}
       ${r3('The supplier says retention was not paid after the defects period', 'The retention items are still blocked for payment.', `${appChip('F0712')}, filtered by supplier and the retention payment block. The project confirms the defects period has ended, then accounts payable releases the block.`)}
     </table></div>
@@ -1435,7 +1435,7 @@ function stage8HTML(){
       ${r4('Price on the entry sheet', 'Price Change in SES switched on at Tavrell; not checked in a system.', `Available from 2025 FPS01 for limit items with a contract. ${SRC.priceSES} ${rel('2025 FPS01')}`, '<span class="chip">Option chosen</span>')}
       ${r4('What the supplier sees on the PO', 'No values printed.', `Only the expected value is visible to the supplier; the overall limit stays internal. There is no Print Price switch for these items (KBA 3531788). ${SRC.managePO}`, '<span class="chip watch">Differs</span>')}
       ${r4('Approving entry sheets', 'No workflow: Accept posts the receipt, status Automatically Approved.', 'A flexible workflow for lean service entry sheets is available and optional.', '<span class="chip">Option chosen</span>')}
-      ${r4('Invoice entry', 'OpenText VIM captures, matches and posts PO invoices.', `SAP's own app is Manage Supplier Invoices; VIM is an add-on. ${SRC.supInv}`, '<span class="chip">Add-on</span>')}
+      ${r4('Invoice entry', 'A third-party invoice capture tool captures, matches and posts PO invoices.', `SAP's own app is Manage Supplier Invoices; the capture tool is an add-on. ${SRC.supInv}`, '<span class="chip">Add-on</span>')}
       ${r4('One requisition and PO per project, growing', 'Shown on the left as the habit to move away from.', 'SAP advises keeping documents under about 200 items (KBAs 3627886 and 3651263) and describes one limit per procurement project.', '<span class="chip watch">Differs</span>')}
     </table></div>
   </section>
@@ -1445,11 +1445,11 @@ function stage8HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who on this page</th><th>SAP role template</th></tr>
       ${r3('1 · Contract', 'Contracts officer', 'Purchaser (SAP_BR_PURCHASER), or Purchasing Manager (SAP_BR_PURCHASING_MANAGER) for larger contracts')}
       ${r3('2 · Requisition', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT)')}
-      ${r3('2, 3, 5 · Approvals', 'Program manager, financial delegate', 'Manager (SAP_BR_MANAGER), acting in My Inbox')}
+      ${r3('2, 3, 5 · Approvals', 'Program manager, approver', 'Manager (SAP_BR_MANAGER), acting in My Inbox')}
       ${r3('3 · Purchase order', 'Purchasing officer', 'Purchaser (SAP_BR_PURCHASER)')}
       ${r3('4 · Claim', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT), with the lean entry sheet app added')}
       ${r3('5 · Variation and budget', 'Project manager', 'SAP\'s project manager templates (SAP_BR_PROJECT_MANAGER_PROF, SAP_BR_PROJ_MANAGE_COMM) are built for professional services and commercial projects, so a capital project usually gets a company role')}
-      ${r3('6 · Invoice and payment', 'Accounts payable', 'Accounts Payable Accountant (SAP_BR_AP_ACCOUNTANT), with VIM roles from OpenText on top')}
+      ${r3('6 · Invoice and payment', 'Accounts payable', 'Accounts Payable Accountant (SAP_BR_AP_ACCOUNTANT), with the capture tool\'s own roles on top')}
       ${r3('7 · Close-out', 'Project manager, accounts payable, project accountant', 'Accounts Payable Accountant for retention; Cost Accountant - Overhead (SAP_BR_OVERHEAD_ACCOUNTANT) or General Ledger Accountant (SAP_BR_GL_ACCOUNTANT) for settlement')}
     </table></div>
   </section>

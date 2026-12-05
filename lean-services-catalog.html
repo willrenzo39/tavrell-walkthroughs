@@ -502,7 +502,7 @@ const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${es
 
 const STAGES = [
   {t:'Find it in the catalog', who:'Requisitioner'},
-  {t:'Approval by flexible workflow', who:'Financial delegate'},
+  {t:'Approval by flexible workflow', who:'Approver'},
   {t:'Purchase order', who:'Purchasing officer'},
   {t:'Service entry sheet', who:'Requisitioner'},
   {t:'Supplier invoice', who:'Accounts payable'},
@@ -535,7 +535,7 @@ function screenHTML(f){
   if (f.v === 'home') body = `<div class="ms-sec">My work</div><div class="ms-tiles">${f.items.map(x => `<div class="ms-tile" data-k="${x.k}"><span>${esc(x.label)}</span>${x.n ? `<b>${x.n}</b>` : ''}</div>`).join('')}</div>`;
   else if (f.v === 'search') body = `<div class="ms-q"><span data-k="q">${esc(f.q)}</span><span class="ms-btn" style="flex:none">Search</span></div><div class="ms-res">${f.res.map((r, j) => `<div class="ms-ri" data-k="r${j}"><span class="ms-img${j ? ' b' : ''}"></span><span><b>${esc(r.t)}</b><span class="ms-pill">Service</span><small>${esc(r.sup)} · ${esc(r.price)}</small></span><span class="ms-btn" data-k="add${j}">Add to cart</span></div>`).join('')}</div>`;
   else if (f.v === 'inbox') body = `<div class="ms-inbox"><div class="ms-ilist">${f.list.map((x, j) => `<div class="ms-iitem${j ? '' : ' on'}" data-k="i${j}"><b>${esc(x.label)}</b><small>${esc(x.sub)}</small></div>`).join('')}</div><div class="ms-idet"><b>${esc(f.list[0].label)}</b><div class="ms-form" style="margin-top:4px">${fields}</div><div class="ms-btns">${btns}</div></div></div>`;
-  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Delegate\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
+  else if (f.v === 'doc') body = `<div class="ms-doc"><div class="ms-page"><b>${esc(f.doc.t)}</b>${f.doc.lines.map(l => `<span>${esc(l)}</span>`).join('')}</div><div class="ms-checks"><b>${esc(f.checksT || 'Approver\'s check')}</b>${f.checks.map((c, j) => `<span data-k="c${j}">&#10003; ${esc(c)}</span>`).join('')}</div></div>`;
   else if (f.v === 'list') body = `<table class="ms-tab"><tr>${f.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${f.rows.map((r, j) => `<tr data-k="r${j}">${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}`;
   else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
   else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
@@ -606,7 +606,7 @@ const S1 = {
       secs:[{t:'Attachment (1)', btns:['Upload', 'Add a Link'], fields:[fld('Select document type to upload *', 'GOS Attachments', 'cat')],
         files:[{n:P.att, meta:'Draft · Uploaded by Site operations coordinator · 29.11.2026 09:10 · 412 KB · Document type: GOS Attachments'}]}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'s0file0', chip:'File uploaded',
-      cap:'The file uploads into the draft. It shows who uploaded it, when, its size and document type, and stays on the requisition so the financial delegate can open it in My Inbox.'},
+      cap:'The file uploads into the draft. It shows who uploaded it, when, its size and document type, and stays on the requisition so the approver can open it in My Inbox.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:5,
       secs:[{t:'Attachment (1)', btns:['Upload', 'Add a Link'], files:[{n:P.att, meta:'Draft · 412 KB · GOS Attachments'}]},
         {t:'Approval Details', table:{cols:['Type', 'Name', 'Status', 'Recipients'], rows:[['Approval', 'Release of purchase requisition', 'Not started', esc(P.approver)]]}}],
@@ -614,7 +614,7 @@ const S1 = {
       cap:'Approval Details already shows who will approve, because flexible workflow works it out before the requisition is created. Create sends it.'},
     {v:'list', title:'My Purchase Requisitions', cols:['Requisition', 'Item', 'Value', 'Status'],
       rows:[[P.pr, esc(P.item), `${fn(P.value)} AUD`, '<span class="ms-pill w">Awaiting approval</span>']], hit:'r0',
-      note:'Next: flexible workflow sends it to the financial delegate (stage 2).',
+      note:'Next: flexible workflow sends it to the approver (stage 2).',
       cap:'The requisition waits for approval. The requisitioner can see where it is without ringing anyone.'}
   ]
 };
@@ -814,27 +814,27 @@ const S2 = {
   ],
   a:[
     {v:'list', title:`Requisition ${P.pr} · finding the approver`, cols:['Check', 'Result'],
-      rows:[['Workflow 1: total less than 10,000 AUD', `${fn(P.value)} AUD, so it fits`], ['Cost centre on the item', P.kostl], ['Financial delegate', esc(P.approver)], ['Sent to', 'Their inbox, with an email alert']], hit:'r2',
-      cap:'When the requisition is saved, the first workflow that fits is picked and the financial delegate is found from the cost centre. Nobody chooses a name.'},
-    {v:'home', title:'Home · financial delegate', items:[{k:'all', label:'My Inbox', n:'2'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mon', label:'Monitor Purchase Requisition Items'}], hit:'all',
-      cap:'The team leader is Northgate\'s financial delegate for this value. An email alert brings them to the launchpad, where the My Inbox tile shows two requisitions waiting.'},
+      rows:[['Workflow 1: total less than 10,000 AUD', `${fn(P.value)} AUD, so it fits`], ['Cost centre on the item', P.kostl], ['Approver', esc(P.approver)], ['Sent to', 'Their inbox, with an email alert']], hit:'r2',
+      cap:'When the requisition is saved, the first workflow that fits is picked and the approver is found from the cost centre. Nobody chooses a name.'},
+    {v:'home', title:'Home · approver', items:[{k:'all', label:'My Inbox', n:'2'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mon', label:'Monitor Purchase Requisition Items'}], hit:'all',
+      cap:'The team leader is Northgate\'s approver for this value. An email alert brings them to the launchpad, where the My Inbox tile shows two requisitions waiting.'},
     {v:'inbox', title:'My Inbox · Purchase requisitions (2)', list:[
       {label:`Purchase requisition ${P.pr}`, sub:`${P.qty} × ${P.item} · ${fn(P.value)} AUD`}, {label:'Purchase requisition 10045088', sub:'Laboratory glassware · 418.00 AUD'}],
       items:[fld('Supplier', P.supTxt), fld('Contract', `${P.oa} item ${P.oaItem}`), fld('Cost centre', P.kostl), fld('G/L account', `${P.gl} ${P.glTxt}`), fld('Attachments (1)', P.att, 'att')],
       btns:['Ask a question', 'Reject', 'Approve'], hit:'f4',
-      cap:'In My Inbox the requisition opens with its supplier, contract, cost centre and account. Before deciding, the delegate opens the attachment.'},
+      cap:'In My Inbox the requisition opens with its supplier, contract, cost centre and account. Before deciding, the approver opens the attachment.'},
     {v:'doc', title:P.att, doc:{t:'Scope of works: Northgate grounds, December 2026', lines:['Areas: front lawn, perimeter fence line, settling pond banks', `Visits: ${P.qty}, all before 18 Dec 2026 (council inspection)`, `Rate: ${fn(P.price)} AUD per visit under contract ${P.oa}`, 'Site map: areas marked A, B and C']},
       checks:[`${P.qty} visits, same as the requisition`, `Rate matches contract ${P.oa}`, `Cost centre ${P.kostl} is Northgate operations`, 'Work is before the inspection date'], hit:'c3',
-      cap:'The attachment opens beside the requisition. The delegate checks the scope against what was asked for: visits, rate, cost centre and timing.'},
+      cap:'The attachment opens beside the requisition. The approver checks the scope against what was asked for: visits, rate, cost centre and timing.'},
     {v:'inbox', title:'My Inbox · Purchase requisitions (2)', list:[
       {label:`Purchase requisition ${P.pr}`, sub:`${P.qty} × ${P.item} · ${fn(P.value)} AUD`}, {label:'Purchase requisition 10045088', sub:'Laboratory glassware · 418.00 AUD'}],
       items:[fld('Supplier', P.supTxt), fld('Contract', `${P.oa} item ${P.oaItem}`), fld('Cost centre', P.kostl), fld('G/L account', `${P.gl} ${P.glTxt}`), fld('Attachments (1)', P.att, 'att')],
       btns:['Ask a question', 'Reject', 'Approve'], dlg:{t:`Approve purchase requisition ${P.pr}?`, note:'Scope and rate checked against the contract.', btns:['Cancel', 'Approve']}, hit:'d-Approve', chip:'Approved: requisition released',
-      cap:'Back in My Inbox, the delegate clicks Approve and adds an optional note. Approving releases the requisition, so purchasing can turn it into a PO. Ask a question or Reject would send it back with a reason.'},
+      cap:'Back in My Inbox, the approver clicks Approve and adds an optional note. Approving releases the requisition, so purchasing can turn it into a PO. Ask a question or Reject would send it back with a reason.'},
     {v:'list', title:`My Purchase Requisitions · ${P.pr} · approval history`, cols:['When', 'Who', 'What'],
-      rows:[['29 Nov, 9:12 am', 'Site operations coordinator', 'Submitted, 1 attachment'], ['29 Nov, 9:12 am', 'System', 'Workflow 1 picked, sent to the financial delegate'], ['29 Nov, 10:40 am', esc(P.approver), '<span class="ms-pill">Approved</span> "Scope and rate checked against the contract."']], hit:'r2',
+      rows:[['29 Nov, 9:12 am', 'Site operations coordinator', 'Submitted, 1 attachment'], ['29 Nov, 9:12 am', 'System', 'Workflow 1 picked, sent to the approver'], ['29 Nov, 10:40 am', esc(P.approver), '<span class="ms-pill">Approved</span> "Scope and rate checked against the contract."']], hit:'r2',
       note:'Release status: Released. Next: the purchase order (stage 3).',
-      cap:'Released in 88 minutes, with the delegate\'s note and a record of who did what and when that is ready for audit.'}
+      cap:'Released in 88 minutes, with the approver\'s note and a record of who did what and when that is ready for audit.'}
   ]
 };
 
@@ -1187,17 +1187,17 @@ function stage2HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 2 · Approval by flexible workflow</h2><span class="chip good">Reviewed</span></div>
-    <p class="sc-lead" style="margin-top:8px">Tavrell approves every requisition with flexible workflow, SAP's recommended approval method for purchasing documents in S/4HANA. Procurement turns the delegation of authority into four rules once. From then on the system sends each requisition to the right financial delegate, who checks it and its attachments in their inbox and releases it.</p>
+    <p class="sc-lead" style="margin-top:8px">Tavrell approves every requisition with flexible workflow, SAP's recommended approval method for purchasing documents in S/4HANA. Procurement turns the delegation of authority into four rules once. From then on the system sends each requisition to the right approver, who checks it and its attachments in their inbox and releases it.</p>
     <div class="sc-who">
       <div><small>Requisition</small><span><span class="mono">${P.pr}</span> · ${fn(P.value)} AUD</span></div>
       <div><small>Workflow used</small>1 · Up to 10,000 AUD</div>
-      <div><small>Financial delegate</small>${esc(P.approver)} (limit ${fn(P.limit, 0)} AUD)</div>
+      <div><small>Approver</small>${esc(P.approver)} (limit ${fn(P.limit, 0)} AUD)</div>
       <div><small>Time to release</small>88 minutes</div>
     </div>
     <div class="sc-apps">${appChip('F2705')}${appChip('F2412')}${appChip('F0401A')}</div>
   </section>
 
-  ${playerHTML('', ['Set up once · procurement', '', '4 workflows cover every requisition'], ['Every requisition after that · financial delegate', 'acc', 'Found by the rules, checked, released'])}
+  ${playerHTML('', ['Set up once · procurement', '', '4 workflows cover every requisition'], ['Every requisition after that · approver', 'acc', 'Found by the rules, checked, released'])}
 
   <section class="panel">
     <h3>What flexible workflow gives Tavrell</h3>
@@ -1205,9 +1205,9 @@ function stage2HTML(){
       ${row('The approver is found, not chosen', `The team leader of <span class="mono">${P.kostl}</span> comes from ${appChip('F2412')}. The requisitioner never picks a name, so nothing goes to the wrong person.`)}
       ${row('The delegation of authority lives in the system', 'The four workflows are Tavrell\'s approval limits. The same requisition at 12,000 AUD would add the cost centre manager as a second step without anyone deciding to.')}
       ${row('Rules change in an app', 'Procurement edits, reorders and activates workflows in Manage Workflow for Purchase Requisitions, without programming.')}
-      ${row('Everything to decide in one place', 'The delegate sees supplier, contract, cost centre, account and the attached scope in the inbox, on a laptop or phone, and can ask a question instead of rejecting.')}
+      ${row('Everything to decide in one place', 'The approver sees supplier, contract, cost centre, account and the attached scope in the inbox, on a laptop or phone, and can ask a question instead of rejecting.')}
       ${row('Absences don\'t stall the queue', 'Substitutes set in My Inbox pick up the work, and the 2-day deadline sends a reminder.')}
-      ${row('Every step is recorded', `The approval history, with the delegate\'s note, sits on the requisition ready for audit, and ${appChip('F3980')} shows how long approvals take.`)}
+      ${row('Every step is recorded', `The approval history, with the approver\'s note, sits on the requisition ready for audit, and ${appChip('F3980')} shows how long approvals take.`)}
       ${row('Corrections without starting again', `An approver who needs to fix something small can use ${appChip('F4007')} instead of sending it back.`)}
     </table></div>
   </section>
@@ -1223,8 +1223,8 @@ function stage2HTML(){
 
   <section class="panel">
     <h3>Splitting one line across cost centres</h3>
-    <p style="margin-top:8px;font-size:.88rem">A requisition line can be split across several cost centres, by quantity, percentage or amount. Flexible workflow still treats the split line as one item, so <b>one approver signs for the whole line</b>, whatever the cost centres. The other cost centres' delegates are not asked.</p>
-    <p style="margin-top:8px;font-size:.88rem">When each cost centre's financial delegate should approve their own share, enter <b>one line per cost centre</b>. Each line then finds its own approver through the workflow, and each delegate sees only their part in My Inbox.</p>
+    <p style="margin-top:8px;font-size:.88rem">A requisition line can be split across several cost centres, by quantity, percentage or amount. Flexible workflow still treats the split line as one item, so <b>one approver signs for the whole line</b>, whatever the cost centres. The other cost centres' approvers are not asked.</p>
+    <p style="margin-top:8px;font-size:.88rem">When each cost centre's approver should approve their own share, enter <b>one line per cost centre</b>. Each line then finds its own approver through the workflow, and each approver sees only their part in My Inbox.</p>
     <p class="muted" style="margin-top:8px;font-size:.84rem">Enhanced limit items take a single account assignment, so they cannot be split. Service entry sheets can also split a visit across cost centres; stage 4 explains how.</p>
   </section>
 
@@ -1239,7 +1239,7 @@ function stage3HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 3 · The purchase order</h2></div>
-    <p class="sc-lead" style="margin-top:8px">Once the financial delegate releases the requisition, the facilities purchasing officer turns it into a purchase order in Create Purchase Order (ME21N), the same transaction they used before lean services. Adopting the requisition brings across the supplier, contract and price, so nothing is re-keyed. The supplier gets the PO by email, and the contract shows how much has been spent against it.</p>
+    <p class="sc-lead" style="margin-top:8px">Once the approver releases the requisition, the facilities purchasing officer turns it into a purchase order in Create Purchase Order (ME21N), the same transaction they used before lean services. Adopting the requisition brings across the supplier, contract and price, so nothing is re-keyed. The supplier gets the PO by email, and the contract shows how much has been spent against it.</p>
     <div class="sc-who">
       <div><small>Purchase order</small><span><span class="mono">${P.po}</span> · ${fn(P.value)} AUD</span></div>
       <div><small>Created by</small>Facilities purchasing officer, 25 minutes after release</div>
@@ -1332,7 +1332,7 @@ function stage4HTML(){
       <li><b>Invoice first.</b> The entry sheet is entered once the invoice is in, so its number goes on the sheet and accounts payable can match the two.</li>
       <li><b>Dates inside the PO period.</b> A sheet can be entered late, for example in January for work done in December, but its performance period has to fall within the PO dates. If the work ran past them, the purchasing officer extends the PO first.</li>
       <li><b>Withdraw and revoke.</b> A sheet that should not go ahead can be withdrawn. After it is accepted, it can be revoked from the list of entry sheets, then corrected or deleted. Revoked sheets stay in the PO history.</li>
-      <li><b>Splitting a visit across cost centres.</b> A sheet can have several lines against the same PO item, each with its own cost centre, for example 0.5 of a visit each. No workflow runs on the split, so any agreement with the other cost centre's owner happens outside the system.</li>
+      <li><b>Splitting a visit across cost centres.</b> Enter two lines against the same PO item. On the first, type 0.5 and the other required fields, then scroll to Account Assignment and enter the first cost centre. Do the same on the second line for the other 0.5 and the second cost centre, then accept the sheet, which posts both. No workflow runs on the split, so the other cost centre's owner agrees outside the system.</li>
       <li><b>Adding an approval step.</b> Where the person entering the sheet should not be the only check, ${appChip('F3173')} can send each sheet to the person responsible for the cost centre, who approves in ${appChip('F2446')}. The workflow runs once per sheet, so one approver signs for all its lines.</li>
     </ul>
     <p style="margin-top:10px;font-size:.88rem">A small business works the same way: the person who saw the work enters the invoice number and accepts the sheet, and the receipt posts.</p>
