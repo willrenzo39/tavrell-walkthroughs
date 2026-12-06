@@ -1,0 +1,843 @@
+<!doctype html><html lang="en-AU"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="A fictional procurement framework for the Tavrell Group, built from public Australian rules and standard SAP S/4HANA features: quote tiers, approvals and documents, with an enterprise and a small business profile and a checker.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The rules every requisition is checked against">
+<meta property="og:description" content="A fictional procurement framework for the Tavrell Group, built from public Australian rules and standard SAP S/4HANA features: quote tiers, approvals and documents, with an enterprise and a small business profile and a checker.">
+<meta property="og:url" content="https://willrenzo39.github.io/tavrell-walkthroughs/procurement-framework.html">
+<meta property="og:image" content="https://willrenzo39.github.io/tavrell-walkthroughs/img/procurement-framework.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><a id="home-link" href="index.html" style="position:fixed;left:16px;bottom:16px;z-index:9999;background:#0b1f2a;color:#fff;padding:10px 16px;border-radius:999px;font:600 15px/1.2 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25)">&larr; Home</a>
+<title>Tavrell Procurement Framework</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --sunken:#EAEEF2; --ink:#16202A; --muted:#5A6573; --line:#D9DFE6;
+  --accent:#0D6B66; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --mark:#B4530E;
+  --good:#2C7A4B; --good-soft:#DDF0E4; --warn:#9A6A0B; --warn-soft:#F7EBCF; --bad:#B23A3A; --bad-soft:#F7DEDE;
+  --s1:#0D6B66; --s2:#3E7CB1; --s3:#B4530E; --s4:#7A6BB0; --s5:#8A9AA8;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.35rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px 10px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.brand small{color:var(--muted);font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--sunken);gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.switch{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.fict{font-size:.75rem;color:var(--mark);border:1px solid currentColor;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.top-static{}
+@media (max-width:700px){.top{position:static}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs a:hover{color:var(--ink)}
+
+main{padding-block:20px 48px}
+.view{display:flex;flex-direction:column;gap:20px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:.85rem}
+.strip b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.watch{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.intro p{max-width:68ch;color:var(--ink)}
+.intro .steps{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+.intro .steps b{color:var(--ink)}
+@media (max-width:820px){.intro{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar label{font-size:.8rem;color:var(--muted)}
+select,input[type=number],input[type=text]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head p{color:var(--muted);font-size:.85rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile.off{background:transparent;border-style:dashed}
+.tile .lbl{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted);font-weight:500}
+.tile .val{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile.off .val{font-size:1rem;color:var(--muted);font-family:var(--f-body);font-weight:500}
+.tile .sub{font-size:.8rem;color:var(--muted);min-height:2.4em}
+.tile .na{font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.tile .src{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:.75rem;color:var(--muted)}
+.tile .src code{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:.78rem;white-space:nowrap}
+.linkbtn:hover{text-decoration:underline}
+.mini{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;display:flex}
+.mini i{display:block;height:100%}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.cols,.cols.even{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{background:var(--sunken);font-weight:600;color:var(--muted);font-size:.74rem;position:sticky;top:0}
+th .sap{display:block;font-family:var(--f-mono);font-weight:400;color:var(--accent);font-size:.7rem}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:220px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:.82rem}
+.bar-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .tr{height:14px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar-row .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;min-width:9ch}
+.dr{color:var(--ink)} .cr{color:var(--mark)}
+
+.scrim{position:fixed;inset:0;background:rgba(10,16,20,.42);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer .body{overflow-y:auto;padding:16px 18px 32px;display:flex;flex-direction:column;gap:16px}
+.closebtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px;cursor:pointer}
+dl.src{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:0;font-size:.86rem}
+dl.src dt{color:var(--muted)}
+dl.src dd{margin:0}
+@media (max-width:520px){dl.src{grid-template-columns:1fr}dl.src dt{margin-top:6px}}
+.note{font-size:.82rem;color:var(--muted);background:var(--sunken);border-radius:6px;padding:10px 12px}
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.doc{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
+.doc .kind{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.doc .no{font-family:var(--f-mono);font-weight:500}
+.doc .meta{font-size:.78rem;color:var(--muted)}
+.doc.blocked{border-color:var(--bad)}
+.doc.pending{border-style:dashed}
+.story-btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.steps-run{display:flex;flex-wrap:wrap;gap:8px}
+.log{display:flex;flex-direction:column;gap:12px}
+.log .entry{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+.log .entry.bad{border-left-color:var(--bad)}
+.log .entry h3{font-size:.95rem}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion:no-preference){.tile,.doc{transition:border-color .15s}}
+.tile:hover:not(.off){border-color:var(--accent)}
+.wk-step{display:flex;flex-direction:column;gap:12px}
+.wk-head{display:flex;gap:12px;align-items:flex-start}
+.wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.wk-col{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:10px 12px;font-size:.86rem;min-width:0}
+.wk-col p{overflow-wrap:anywhere}
+.wk-app{white-space:normal}
+.wk-ch,.wk-stuck{font-size:.85rem;overflow-wrap:anywhere}
+.wk-stuck{color:var(--muted)}
+.wk-stuck b,.wk-ch b{color:var(--ink)}
+.wk-player{display:flex;flex-direction:column;gap:12px}
+.wk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wk-pills{display:inline-flex;gap:4px}
+.wk-pill{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.wk-pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wk-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.ms-wrap{position:relative;width:100%;height:290px;overflow:hidden;border-radius:6px}
+.ms-stage{position:absolute;inset:0}
+.ms-cur{position:absolute;left:0;top:0;opacity:0;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .2s;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.ms-cap{font-size:.82rem;color:var(--ink);min-height:3.6em;margin:0}
+.ms{position:absolute;inset:0;display:flex;flex-direction:column;font:12px/1.35 var(--f-body);color:#1d2328;animation:msIn .25s ease}
+@keyframes msIn{from{opacity:.2}to{opacity:1}}
+.ms.gui{background:#e4e7eb;border:1px solid #9aa4ad}
+.ms-menu{background:#cfd5db;padding:3px 8px;font-size:11px;color:#333}
+.ms-tool{display:flex;gap:6px;align-items:center;padding:4px 8px;background:#d9dee3;border-bottom:1px solid #b6bec6}
+.ms-ok{display:inline-block;min-width:110px;height:18px;background:#fff;border:1px solid #8a949d;padding:0 4px;font-family:var(--f-mono);font-size:11px;line-height:17px}
+.ms-ico{width:14px;height:14px;border-radius:3px;background:#aab3bb}
+.ms-title{padding:6px 10px;font-weight:700;font-size:13px;background:#eef0f2;border-bottom:1px solid #c5ccd2}
+.ms-body{flex:1;padding:10px;overflow:hidden;position:relative}
+.ms-status{height:20px;padding:2px 10px;background:#cfd5db;border-top:1px solid #a9b2ba;font-size:11px;color:#14532d;font-weight:600}
+.ms-tree div{padding:3px 4px}
+.ms-node{margin-left:14px;font-family:var(--f-mono);font-size:11px;border-radius:3px}
+.ms-form{display:flex;flex-direction:column;gap:5px}
+.ms-row{display:grid;grid-template-columns:minmax(80px,38%) 1fr;gap:8px;align-items:center}
+.ms-l{color:#4a545c}
+.ms-v{background:#fff;border:1px solid #b3bcc4;padding:2px 6px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:2px}
+.ms-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ms-btns.right{justify-content:flex-end}
+.ms-btn{border:1px solid #8f99a2;background:#f4f5f6;padding:3px 10px;border-radius:3px;font-weight:600}
+.ms-tab{border-collapse:collapse;width:100%;font-size:11px}
+.ms-tab th,.ms-tab td{border:1px solid #b6bec6;padding:3px 5px;text-align:left;white-space:nowrap;background:#fff}
+.ms-tab th{background:#dde2e7}
+.ms.flp{background:#f5f6f7;border:1px solid #c9d0d6}
+.ms-shell{display:flex;gap:10px;align-items:center;padding:7px 10px;background:#1f3a4d;color:#fff;font-weight:600}
+.ms-logo{width:22px;height:14px;border-radius:3px;background:linear-gradient(135deg,#5fb3e6,#2a7ab8)}
+.ms-search{margin-left:auto;font-weight:400;font-size:11px;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:10px}
+.ms-av{width:18px;height:18px;border-radius:50%;background:#8fb8d6}
+.ms-sec{font-weight:700;margin-bottom:8px}
+.ms-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ms-tile{background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:8px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600;font-size:11px}
+.ms-tile b{font-size:20px;color:#2a6f9e}
+.ms-tile small{font-weight:400;color:#6a747c}
+.ms-tile.gui{border-style:dashed}
+.ms.flp .ms-v{border-color:#d0d6db;border-radius:4px}
+.ms.flp .ms-btn{background:#fff;border-color:#9fb6c8;color:#1f4f73;border-radius:6px}
+.ms.flp .ms-btn:last-child{background:#2a6f9e;color:#fff;border-color:#2a6f9e}
+.ms-inbox{display:grid;grid-template-columns:42% 1fr;gap:8px;height:100%}
+.ms-ilist{display:flex;flex-direction:column;gap:4px}
+.ms-iitem{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column}
+.ms-iitem.on{border-color:#2a6f9e}
+.ms-idet{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.ms-flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ms-fn{background:#fff;border:1px solid #c9d2d9;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;min-width:0}
+.ms-fn.bad{border-color:#c0392b;background:#fdecea}
+.ms-fn b{font-family:var(--f-mono);font-size:10.5px;font-weight:500;overflow-wrap:anywhere}
+.ms-arr{color:#7b868f}
+.ms-joule{position:absolute;right:8px;bottom:8px;width:62%;background:#fff;border:1px solid #b9a8e6;border-radius:8px;padding:7px;box-shadow:0 4px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:4px}
+.ms-msg{padding:4px 7px;border-radius:8px;font-size:11px}
+.ms-msg.you{background:#eef2f6;align-self:flex-end}
+.ms-msg.joule{background:#f1ecfd}
+.ms-toast{position:absolute;left:10px;bottom:10px;z-index:3;background:#14532d;color:#fff;padding:4px 12px;border-radius:12px;font-size:11px;white-space:nowrap}
+.ms-hit{outline:2px solid #e8a317;outline-offset:1px;animation:msHit .5s ease}
+@keyframes msHit{0%{box-shadow:0 0 0 0 rgba(232,163,23,.7)}100%{box-shadow:0 0 0 10px rgba(232,163,23,0)}}
+@media (prefers-reduced-motion:reduce){.ms,.ms-hit{animation:none}.ms-cur{transition:none}}
+@media (max-width:520px){.ms-wrap{height:320px}.ms-row{grid-template-columns:1fr}.ms-l{font-size:10px}}
+.wk-player,.tr-scn{scroll-margin-top:150px}
+a.chip{text-decoration:none}
+a.chip:hover{text-decoration:underline}
+.tr-box{display:flex;flex-direction:column;gap:4px;font-size:.86rem;min-width:0}
+.tr-box p,.tr-chk p{overflow-wrap:anywhere}
+.tr-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.tr-q{border-left:3px solid var(--line);padding-left:10px;font-style:italic}
+.tr-tell .tr-q{border-left-color:var(--accent)}
+.tr-diag{display:flex;flex-direction:column;gap:10px}
+.tr-chk{display:flex;flex-direction:column;gap:6px}
+.tr-cq{font-size:.86rem}
+.tr-bk .mono{outline:1px dotted var(--muted);outline-offset:1px;border-radius:2px;padding:0 2px}
+.tr-tb{font-family:var(--f-mono);font-size:.8em;background:var(--sunken);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.tr-now{font-size:.86rem;margin:0;min-height:1.6em}
+.ms.tkt{background:#fbfaf7;border:1px solid #d8d2c4}
+.ms-thead{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:#5b4b8a;color:#fff;font-weight:600}
+.ms-tid{font-family:var(--f-mono);font-weight:400}
+.ms-tdesc{margin-top:8px;background:#fff;border:1px solid #e0dbd0;border-radius:4px;padding:6px 8px;font-style:italic}
+.ms-status.bad{color:#b42318}
+.ms-toast.err{background:#b42318;left:auto;right:10px}
+.j-top{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+.j-chs,.j-bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.j-chs span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j-chs span.on{color:var(--ink);font-weight:600}
+.j-seg{display:block;height:10px;border-radius:5px;background:var(--sunken);border:1px solid var(--line)}
+.j-seg.done{background:var(--accent-soft);border-color:var(--accent)}
+.j-seg.on{background:var(--accent);border-color:var(--accent)}
+.j-seg:hover{border-color:var(--accent)}
+.j-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.j-meta b{color:var(--ink)}
+.j-jump{display:flex;align-items:center;gap:6px}
+.j-jump select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);max-width:60vw}
+.j-eyebrow{display:block;font-family:var(--f-body);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.j-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.j-nav .btn{text-decoration:none;color:var(--ink)}
+.j-nav .btn.primary{color:var(--accent-ink)}
+.j-hero{display:flex;flex-direction:column;gap:10px}
+.j-lede{font-size:1rem;max-width:80ch}
+.j-roles,.j-gain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.j-role{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.j-role:hover{border-color:var(--accent)}
+.j-go{margin-top:auto;color:var(--accent);font-weight:600;font-size:.85rem}
+.j-big{font-family:var(--f-display);font-size:1.5rem}
+.j-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.j-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.j-card{display:flex;flex-direction:column;gap:8px}
+.j-ba{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.86rem}
+.j-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.j-prev{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.j-prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;font-size:.86rem}
+.j-prow .chip{justify-self:start}
+details.tr-scn>summary{list-style:none;cursor:pointer;align-items:center}
+details.tr-scn>summary::-webkit-details-marker{display:none}
+.j-caret{flex:none;color:var(--muted);transition:transform .15s}
+details.tr-scn[open] .j-caret{transform:rotate(180deg)}
+.tr-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+@media (max-width:900px){.j-roles,.j-gain{grid-template-columns:1fr}}
+@media (max-width:700px){.j-chs{display:none}.j-prow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.j-caret{transition:none}}
+</style>
+
+<style>
+.sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
+.sc-st small{color:var(--muted);font-size:.72rem}
+.sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
+.sc-st[aria-current="step"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-st.todo{opacity:.62}
+.sc-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sc-head h2{flex:1 1 320px}
+.sc-lead{font-size:.95rem;max-width:80ch}
+.sc-who{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.sc-who>div{background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.85rem;display:flex;flex-direction:column;gap:2px}
+.sc-who small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.sc-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sc-app{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;background:var(--surface)}
+.sc-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
+.sc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;font-style:normal}
+.sc-count{font-size:.82rem;font-weight:600}
+.ms-v.cat{background:#eef3f6;color:#3d4d59;border-style:dashed}
+.ms-v.typed{border-color:#2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
+.ms-v.guess{border-color:#c98a14;background:#fff7e6;box-shadow:inset 3px 0 0 #c98a14}
+.sc-key .k-cat{background:#eef3f6;border:1px dashed #8a99a5}
+.sc-key .k-typed{background:#fff;border:1px solid #2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
+.sc-key .k-guess{background:#fff7e6;border:1px solid #c98a14}
+.ms-q{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.ms-q span{flex:1;background:#fff;border:1px solid #9fb6c8;border-radius:14px;padding:3px 10px;min-height:22px;font-size:11.5px}
+.ms-res{display:flex;flex-direction:column;gap:6px}
+.ms-ri{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:6px 8px}
+.ms-ri .ms-img{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#9ccf8f,#4f8f5a)}
+.ms-ri .ms-img.b{background:linear-gradient(135deg,#b9c6d3,#71859a)}
+.ms-ri small{display:block;color:#6a747c}
+.ms-ri .ms-btn{white-space:nowrap}
+.ms-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#e3eef7;color:#1f4f73;font-size:10px;font-weight:600}
+.ms-pill.w{background:#fff1d6;color:#7a5200}
+.ms-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.ms-2col .ms-row{grid-template-columns:minmax(64px,34%) 1fr}
+.ms-note{margin-top:8px;font-size:11px;color:#4a545c}
+.sc-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:12px}
+.sc-node{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;min-width:0;font-size:.84rem}
+.sc-node small{color:var(--muted);font-size:.72rem}
+.sc-node.hl{border-color:var(--accent);background:var(--accent-soft)}
+.sc-node.bad{border-color:var(--warn);background:var(--warn-soft)}
+.sc-arr{align-self:center;color:var(--muted)}
+.sc-tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+.sc-tbl th,.sc-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sc-tbl th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sc-tbl-wrap{overflow-x:auto}
+.sc-tbl td{white-space:normal;overflow-wrap:anywhere}
+.sc-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sc-soon{display:flex;flex-direction:column;gap:6px}
+.sc-soon ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+@media (max-width:700px){.ms-2col{grid-template-columns:1fr}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:440px}}
+.ms-v.att{color:#1f4f73;text-decoration:underline;cursor:pointer}
+.ms-doc{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;height:100%}
+.ms-page{background:#fff;border:1px solid #c9d0d6;box-shadow:0 2px 6px rgba(0,0,0,.08);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:11px}
+.ms-page b{font-size:12px}
+.ms-page span{border-bottom:1px dotted #d5dbe0;padding-bottom:3px}
+.ms-checks{background:#eef6f0;border:1px solid #b9dcc4;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11px}
+.ms-checks span{color:#14532d}
+.ms-dlg{position:absolute;inset:0;background:rgba(20,30,40,.35);display:grid;place-items:center;z-index:2}
+.ms-dbox{background:#fff;border-radius:8px;padding:12px;width:min(86%,320px);display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:700px){.ms-doc{grid-template-columns:1fr}}
+.ms-tab td:last-child{white-space:normal}
+.sc-ctl{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sc-ctl #scPlay{min-width:84px}
+.sc-step{font-size:.8rem;color:var(--muted);min-width:76px;text-align:center}
+.ms-shell{background:#fff;color:#1d2d3e;border-bottom:1px solid #e1e4e8;font-weight:600}
+.ms-search{background:#eff1f2;color:#556b82}
+.ms-logo{background:linear-gradient(135deg,#1b90ff,#0a6ed1)}
+.ms-body.flush{padding:0;display:flex;flex-direction:column}
+.ms-fb{background:#fff;padding:6px 10px 8px;border-bottom:1px solid #e1e4e8}
+.ms-var{font-size:13px;color:#1d2d3e}
+.ms-fbr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px 10px;align-items:end;margin-top:4px}
+.ms-of{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ms-of .ms-l{font-size:10px;color:#556b82}
+.ms-of .ms-v{min-height:20px;font-size:11px}
+.ms-btn.ms-emph{background:#0a6ed1!important;border-color:#0a6ed1!important;color:#fff!important}
+.ms-card{background:#fff;margin:8px;border-radius:8px;box-shadow:0 0 0 1px #e1e4e8;flex:1;overflow:hidden}
+.ms-ct{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+.ms-tbar{display:flex;gap:10px}
+.ms-lnk{color:#0a6ed1;font-weight:600;font-size:11px;padding:1px 4px;border-radius:4px}
+.ms-empty{padding:30px 10px;text-align:center;color:#556b82;font-size:11px}
+.ms-ftab th,.ms-ftab td{border:0;border-bottom:1px solid #e9ecef;padding:3px 6px;font-size:10.5px}
+.ms-ftab th{background:#fff;color:#556b82;font-weight:600}
+.ms-ftab tr.on td{background:#ebf5fe}
+.ms-ftab .ms-v{display:inline-block;max-width:100%;min-height:0;padding:0 4px;font-size:10.5px}
+.ms-cb{width:14px}
+.ms-cb i,.ms-vhl i{display:inline-block;width:10px;height:10px;border:1px solid #89919a;border-radius:2px;background:#fff}
+.ms-cb i.on,.ms-vhl i.on{background:#0a6ed1;border-color:#0a6ed1;box-shadow:inset 0 0 0 2px #fff}
+.ms-oph{background:#fff;padding:6px 10px 0;border-bottom:1px solid #e1e4e8;display:flex;flex-direction:column}
+.ms-oph b{font-size:13px}
+.ms-oph small{color:#556b82;font-size:10px}
+.ms-anc{display:flex;gap:12px;margin-top:4px;overflow:hidden;white-space:nowrap}
+.ms-anc span{font-size:10.5px;padding:3px 0;color:#1d2d3e;border-bottom:2px solid transparent}
+.ms-anc span.on{color:#0a6ed1;border-bottom-color:#0a6ed1;font-weight:600}
+.ms-opb{flex:1;overflow:hidden;padding:6px 8px 40px;display:flex;flex-direction:column;gap:6px}
+.ms-ops{background:#fff;border-radius:6px;box-shadow:0 0 0 1px #e9ecef;padding:6px 8px}
+.ms-ost{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ms-ost b{font-size:11.5px}
+.ms-og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.ms-info{background:#e5f0fa;color:#1d2d3e;border-radius:4px;padding:2px 6px;font-size:10px;margin-bottom:4px}
+.ms-info.w{background:#fef7f1;color:#aa5808}
+.ms-file{display:flex;gap:8px;align-items:center;padding:3px 0}
+.ms-file small{display:block;color:#556b82;font-size:10px}
+.ms-pdf{font-size:9px;font-weight:700;color:#fff;background:#bb0000;border-radius:3px;padding:3px 4px}
+.ms-foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:5px 10px;background:#fff;box-shadow:0 -1px 0 #e1e4e8;z-index:1}
+.ms-foot small{margin-right:auto;color:#556b82;font-size:10px;font-style:italic}
+.ms-vh{width:min(90%,360px)!important}
+.ms-vhl{display:flex;flex-direction:column;border:1px solid #e1e4e8;border-radius:4px}
+.ms-vhl div{display:grid;grid-template-columns:14px 110px 1fr;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #f0f1f2;font-size:11px}
+#scPlayer .ms-wrap{height:360px}
+@media (max-width:700px){.ms-og{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-fbr{grid-template-columns:repeat(2,minmax(0,1fr)) auto}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:480px}}
+.ms-foot .ms-btn:not(.ms-emph),.ms-vh .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-foot ~ .ms-toast{bottom:40px}
+.ms-ftab th,.ms-ftab td{white-space:normal}
+.ms-prog{display:block;width:160px;height:4px;background:#e1e4e8;border-radius:2px;margin-top:2px}
+.ms-prog i{display:block;height:100%;background:#0a6ed1;border-radius:2px}
+.ms-pick{width:min(92%,380px)!important}
+.ms-path{color:#556b82;font-size:10px}
+.ms-pick .ms-vhl div{grid-template-columns:30px 1fr auto}
+.ms-pick .ms-vhl div.on{background:#ebf5fe}
+.ms-pick .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.sc-cases{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sc-case{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer}
+.sc-case small{color:var(--muted);font-size:.72rem}
+.sc-case b{font-size:.88rem;font-weight:600}
+.sc-case[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-case.todo{opacity:.6;cursor:default}
+.ms-hb{display:flex;gap:6px;margin-top:4px}
+.ms-hb .ms-btn{flex:none;padding:2px 8px}
+.ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
+.sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
+.sc-tbl a{color:var(--accent)}
+#view{display:flex;flex-direction:column;gap:14px}
+.fw-honest{border-left:4px solid var(--warn)}
+.fw-honest h2{font-size:1.15rem}
+.fw-honest p{margin:6px 0 0;font-size:.92rem;max-width:80ch}
+.fw-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0}
+.fw-bar .muted{font-size:.86rem}
+.fw-prof{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px}
+.fw-prof button{font:600 .9rem var(--f-body);border:0;background:none;color:var(--ink);padding:8px 16px;min-height:44px;border-radius:999px;cursor:pointer}
+.fw-prof button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.fw-prof button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fw-phase>h2{font-size:1.3rem;margin:6px 0 2px}
+.fw-phase>p{margin:0 0 10px;color:var(--muted);font-size:.92rem}
+.fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.fw-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fw-card h3{font-size:1.02rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}
+.fw-card dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:2px 0 0;font-size:.88rem}
+.fw-card dt{color:var(--muted);font-weight:600}
+.fw-card dd{margin:0;overflow-wrap:anywhere}
+.fw-card.fw-off{opacity:.55}
+.fw-id{align-self:flex-end;font-size:.72rem;color:var(--muted);margin-top:auto}
+.fw-sources h2{font-size:1.15rem}
+.fw-sources>p{margin:4px 0 0;font-size:.86rem}
+.fw-sources h3{margin:12px 0 0;font-size:.92rem}
+.fw-sources li{overflow-wrap:anywhere}
+.fw-date{font-size:.84rem;white-space:nowrap}
+.fw-checker>h2{font-size:1.15rem}
+.fw-check-lead{margin:4px 0 0;font-size:.92rem;max-width:80ch}
+.fw-chk{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+.fw-form{display:grid;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px;min-width:0}
+.fw-form h3{margin:0;font-size:1rem}
+.fw-sample{margin:0 0 6px;font-size:.9rem}
+.fw-sample .muted{display:block;font-size:.84rem}
+.fw-field{display:grid;gap:4px}
+.fw-field label{font-weight:600;font-size:.88rem}
+.fw-field input,.fw-field select,.fw-reason{font:1rem var(--f-body);padding:8px 10px;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.fw-tick{display:flex;align-items:center;gap:10px;min-height:44px;font-size:.92rem;cursor:pointer}
+.fw-tick input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.fw-form input:focus-visible,.fw-form select:focus-visible,.fw-reason:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fw-out{display:grid;gap:8px;min-width:0}
+.fw-row{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0}
+.fw-row[data-state="Met"]{border-left-color:var(--good)}
+.fw-row[data-state="Missing"]{border-left-color:var(--warn)}
+.fw-row[data-state="Hard stop"]{border-left-color:var(--bad)}
+.fw-row[data-state="Not applicable"]{opacity:.7}
+.fw-row-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}
+.fw-say{margin:4px 0 0;font-size:.9rem}
+.fw-reason-l{display:block;margin:8px 0 4px;font-size:.84rem;font-weight:600;color:var(--muted)}
+.fw-fixed{margin:2px 0 0;font-size:.84rem}
+.fw-fc-h{margin:8px 0 0;font-size:.95rem}
+.fw-fc{font-family:var(--f-mono);font-size:.84rem;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunken);border-radius:var(--r);padding:12px;margin:0}
+.fw-redirect{background:var(--bad-soft);border-radius:var(--r);padding:12px 14px}
+.fw-redirect h3{margin:0;font-size:1rem}
+.fw-redirect p{margin:6px 0 0;font-size:.9rem}
+@media (max-width:760px){.fw-chk{grid-template-columns:1fr}}
+@media (max-width:520px){.fw-card dl{grid-template-columns:1fr;gap:1px 0}.fw-card dd{margin-bottom:6px}}
+@media (prefers-reduced-motion:no-preference){.fw-card{transition:opacity .2s}}
+</style>
+
+<div class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>The rules every requisition is checked against</h1>
+        <small>Tavrell Group procurement demo: a fictional procurement framework, built from public Australian rules and standard SAP features, that the intake agent checks on every proposal</small>
+      </div>
+      <span class="fict">All names and data are fictional</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap"><div id="view" class="view"></div></main>
+
+<footer class="wrap">
+  <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
+</footer>
+
+<script>
+"use strict";
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const OK = '<span class="chip good">SAP-confirmed</span>';
+const INF = '<span class="chip watch">Inferred, not tested</span>';
+const CHECKED = '5 Dec 2026';
+const ext = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const own = (t, u) => `<a href="${u}">${esc(t)}</a>`;
+
+const LINKS = {
+  cprs:{u:'https://www.finance.gov.au/sites/default/files/2025-10/Commonwealth-Procurement-Rules-2025.pdf', t:'Commonwealth Procurement Rules 2025 (Department of Finance, commenced 17 Nov 2025)',
+    used:'Contract first (4.12), Quote tier (3.7, 9.2 to 9.3, 9.7), Single-source justification (10.3(d), 10.5), Split order (9.5), Paperwork (7.2), Conflict of interest (6.8).'},
+  swms:{u:'https://safeworkaustralia.gov.au/duties-tool/construction/hazards-information/high-risk-construction-work-requiring-swms', t:'High-risk construction work requiring a SWMS (Safe Work Australia)',
+    used:'Paperwork: work on or near energised electrical installations or services is high-risk construction work and needs a SWMS.'},
+  noAbn:{u:'https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/payments-you-need-to-withhold-from/withholding-from-suppliers/withholding-if-abn-not-provided', t:'Withholding if ABN not provided (ATO)',
+    used:'Supplier valid: with no ABN, withhold at the top rate when the payment is more than A$75 excluding GST.'},
+  abnJson:{u:'https://abr.business.gov.au/json/', t:'ABN Lookup web services, JSON (Australian Business Register)',
+    used:'Supplier valid: the public service that looks up an ABN (method AbnDetails.aspx; a free GUID is needed).'},
+  iawo:{u:'https://www.ato.gov.au/businesses-and-organisations/small-business-newsroom/20000-instant-asset-writeoff-iawo-here-to-stay', t:'"$20,000 instant asset write-off here to stay" (ATO)',
+    used:'Asset or expense: A$20,000 per asset, permanent from 1 Jul 2026, aggregated turnover under A$10 million.'},
+  nms:{u:'https://help.sap.com/saphelp_ssb/helpdata/en/b0/363b520a7d8344e10000000a44538d/content.htm', t:'Non-Managed Spend (SAP Help)',
+    used:'Retrospective: spend paid to suppliers without a purchase order reference.', label:OK},
+  kba1:{u:'https://userapps.support.sap.com/sap/support/knowledge/en/2635952', t:'SAP KBA 2635952, Copy Purchase Requisition header text to Purchase Order',
+    used:'Framework check note: only the item text is copied; the PR header text is not copied to the PO (public preview).', label:OK},
+  kba2:{u:'https://userapps.support.sap.com/sap/support/knowledge/en/3643255', t:'SAP KBA 3643255, Header note text from Purchase Requisition not copied to Purchase Order header text',
+    used:'Framework check note: the PR header note is not carried over to the PO header (public preview).', label:OK},
+  precond:{u:'https://blogs.sap.com/2019/12/03/sap-s-4hana-cloud-flexible-workflow-with-new-custom-pre-condition-for-purchase-requisition/', t:'Flexible workflow with a new custom pre-condition for purchase requisition (SAP blog, 3 Dec 2019)',
+    used:'Dodged free text: custom preconditions for PR flexible workflow in S/4HANA Cloud, BAdIs SWF_WORKFLOW_CONDITION_DEF and SWF_WORKFLOW_CONDITION_EVAL.', label:OK},
+  analytics:{u:'https://learning.sap.com/courses/business-processes-in-sap-s-4hana-sourcing-procurement/using-analytical-apps', t:'Using Analytical Apps (SAP Learning)',
+    used:'Spend reports: the app names Off-Contract Spend, Contract Leakage, Purchase Requisition Item Types and Non-Managed Spend.', label:OK},
+  limit:{u:'enhanced-limit-infrastructure.html#stage2', t:'Enhanced limit walkthrough, stage 2 (this site)', own:1,
+    used:'Limit sanity: a limit item carries an overall limit and an expected value.'},
+  workflow:{u:'lean-services-catalog.html#stage2', t:'Lean services walkthrough, stage 2 (this site)', own:1,
+    used:'Approval level: approval by flexible workflow.', label:OK},
+  intake:{u:'lean-services-intake-agent.html#stage6', t:'Intake agent page (this site)', own:1,
+    used:'The honesty line at the top: where the agent checks these rules.'}
+};
+const lk = (k, t) => (LINKS[k].own ? own : ext)(t, LINKS[k].u);
+const mono = s => `<span class="mono">${esc(s)}</span>`;
+
+const PHASES = [
+  ['Before you ask', 'Stop it before a requisition exists.'],
+  ['On the requisition', 'The agent flags these on the proposal card.'],
+  ['At approval', 'What the approver sees, and what SAP catches.'],
+  ['After the fact', 'Monthly reports that catch what got through.']
+];
+const TIER_ENT = 'Under A$10,000: 1 written quote. A$10,000 to under A$125,000: 3 written quotes or a single-source justification. A$125,000 and over: procurement runs an open approach to market (the agent flags it and hands it to the buyer).';
+const TIER_SB = 'Under A$2,000: keep the receipt. A$2,000 to under A$20,000: 2 quotes. A$20,000 and over: 3 quotes and the owner\'s sign-off.';
+
+const RULES = [
+  {id:'FR-RETRO', name:'Retrospective', phase:0, by:'Agent', byNote:'hard stop', stop:1,
+    what:'The request says the work is done, or the goods or invoice have arrived',
+    ent:'Hard stop: no proposal card. The requester sends the invoice to Accounts Payable with a retrospective note. It is approved as a non-PO invoice and recorded as a breach',
+    sb:'Hard stop: the owner approves the bill in the accounting package, with the note attached',
+    based:`"No PO, no work" common practice; ${lk('nms', 'Non-Managed Spend')} (SAP analytics)`},
+  {id:'FR-CONTRACT', name:'Contract first', phase:0, by:'Agent',
+    what:'A catalogue item or valid contract exists for the material group, but the request is free text or names another supplier',
+    ent:'Flag', sb:'Use the preferred supplier list', based:lk('cprs', 'CPRs 2025 para 4.12')},
+  {id:'FR-DUP', name:'Duplicate request', phase:0, by:'Agent',
+    what:'The same item, plant and period is already on an open PR or PO',
+    ent:'Flag, with the PR number', sb:'Flag', based:'Common control: there is no single public source for it'},
+  {id:'FR-TIER', name:'Quote tier', phase:1, by:'Agent',
+    what:'Whole-of-life value, GST inclusive, against the number of written quotes attached',
+    ent:TIER_ENT, sb:TIER_SB, based:`${lk('cprs', 'CPRs 2025')} paras 3.7 (GST inclusive), 9.2 to 9.3 (whole-of-life value), 9.7 (A$125,000 threshold)`},
+  {id:'FR-SOLE', name:'Single-source justification', phase:1, by:'Agent',
+    what:'Fewer quotes than the tier needs: a justification is attached saying why only one business can supply',
+    ent:'Attached justification', sb:'One line in the note field', based:lk('cprs', 'CPRs 2025 paras 10.3(d), 10.5')},
+  {id:'FR-SPLIT', name:'Split order', phase:1, by:'Agent',
+    what:'Same cost centre and the same supplier or material group within 30 days, where the combined value crosses a tier',
+    ent:'Flag, with the related PRs', sb:null, based:lk('cprs', 'CPRs 2025 para 9.5')},
+  {id:'FR-DOCS', name:'Paperwork', phase:1, by:'Agent',
+    what:'Services need a scope (a catalogue item\'s description counts). Contractors on site need an insurance certificate. High-risk construction work also needs a SWMS (e.g. work on or near energised electrical installations)',
+    ent:'Full category map', sb:'Scope and insurance only',
+    based:`${lk('cprs', 'CPRs 2025 para 7.2')}; Safe Work Australia, ${lk('swms', 'high-risk construction work requiring a SWMS')}`},
+  {id:'FR-COI', name:'Conflict of interest', phase:1, by:'Agent',
+    what:'The requester declared no relationship with the supplier',
+    ent:'Required', sb:'Owner\'s call', based:lk('cprs', 'CPRs 2025 para 6.8')},
+  {id:'FR-SUPPLIER', name:'Supplier valid', phase:1, by:'Agent',
+    what:'The supplier is not blocked; its ABN is active and registered for GST',
+    ent:'Flag. With no ABN, tax is withheld at the top rate on payments over A$75 ex GST',
+    sb:'Same; this matters most for small business',
+    based:`ATO, ${lk('noAbn', 'withholding if ABN not provided')}; ${lk('abnJson', 'ABN Lookup web services')}`},
+  {id:'FR-NEWSUP', name:'New supplier', phase:1, by:'Agent',
+    what:'The named supplier is not in the supplier master',
+    ent:'Send to onboarding; no free-text supplier', sb:'Add to the supplier list first', based:'SAP business partner (standard)'},
+  {id:'FR-LIMIT', name:'Limit sanity', phase:1, by:'Agent', byNote:'route R3',
+    what:'Expected value is not above the overall limit; the period sits inside the contract dates when there is a contract',
+    ent:'Flag', sb:null, offWhy:'No limit items', based:`SAP: overall limit at least the expected value (${lk('limit', 'enhanced limit walkthrough')})`},
+  {id:'FR-ASSET', name:'Asset or expense', phase:1, by:'People',
+    what:'Looks like an asset over the capitalisation threshold, so it needs an asset or WBS assignment',
+    ent:'Company capitalisation threshold',
+    sb:'ATO instant asset write-off: under A$20,000 per asset, permanent from 1 Jul 2026, aggregated turnover under A$10m',
+    based:`ATO, ${lk('iawo', '"$20,000 instant asset write-off here to stay"')}`},
+  {id:'FR-BUDGET', name:'Budget available', phase:1, by:'SAP',
+    what:'The cost centre or WBS has budget left',
+    ent:'Warning only; SAP availability control checks at PO', sb:null, based:'SAP availability control', ev:INF},
+  {id:'FR-NOTE', name:'Framework check note', phase:2, by:'Agent', byNote:'writes it',
+    what:'On Create, the framework check goes into the PR header note',
+    ent:'Approver reads it before approving', sb:'Owner reads it before approving',
+    based:`${lk('kba1', 'SAP KBA 2635952')} and ${lk('kba2', '3643255')}: PR header text is not copied to the PO`, ev:OK},
+  {id:'FR-LEVEL', name:'Approval level', phase:2, by:'Agent', byNote:'information only',
+    what:'Shows which approval level the value lands in. Never checked: flexible workflow enforces it',
+    ent:'Show', sb:'Show "owner"', based:`Flexible workflow (${lk('workflow', 'lean services walkthrough stage 2')})`, ev:OK},
+  {id:'FR-FREETEXT', name:'Dodged free text', phase:2, by:'SAP',
+    what:'A free-text item whose material group already has a catalogue item or contract',
+    ent:'A custom flexible workflow precondition adds a procurement review step before the approver',
+    sb:'Free text needs the owner\'s OK',
+    based:`SAP blog, ${lk('precond', 'custom workflow preconditions')} (BAdIs ${mono('SWF_WORKFLOW_CONDITION_DEF')}, ${mono('SWF_WORKFLOW_CONDITION_EVAL')})`,
+    ev:`${OK} for S/4HANA Cloud; on Private Edition, ${INF}`},
+  {id:'FR-REPORTS', name:'Spend reports', phase:3, by:'Reports',
+    what:'Off-Contract Spend, Contract Leakage, Purchase Requisition Item Types, Non-Managed Spend, plus the breach log',
+    ent:'Monthly review by procurement', sb:'Monthly look at spend with no PO',
+    based:`${lk('analytics', '"Using Analytical Apps"')} (SAP Learning; app names only, Fiori app IDs not checked)`, ev:OK}
+];
+
+const PROFILES = [['enterprise', 'Enterprise'], ['small-business', 'Small business']];
+const profileFromHash = () => location.hash === '#small-business' ? 'small-business' : 'enterprise';
+
+function topHTML(){
+  return `<section class="panel">
+    <p class="sc-lead">Tavrell's procurement framework is the set of rules every requisition is checked against, from before anyone asks for anything to the monthly reports after it is paid. Each card says what is checked, the rule for the company size you pick, and the public rule or SAP feature it is based on. The intake agent checks the rules marked <b>Agent</b> on every proposal card: its flags warn, and people decide.</p>
+  </section>
+  <section class="panel fw-honest">
+    <h2>Fictional company, public rules.</h2>
+    <p>Tavrell is fictional. Every rule here is built from public Australian sources and standard SAP features, linked on each card. It is not any real organisation's policy.</p>
+    <p class="fw-to-agent">How the agent checks these rules on a request: ${lk('intake', 'intake agent page, stage 6')}.</p>
+  </section>`;
+}
+
+function switchHTML(prof){
+  return `<div class="fw-bar"><span class="muted">Company size</span><div class="fw-prof" role="group" aria-label="Company size">${PROFILES.map(([p, t]) =>
+    `<button type="button" data-prof="${p}" aria-pressed="${p === prof}">${t}</button>`).join('')}</div></div>`;
+}
+
+function cardHTML(r, prof){
+  const sb = prof === 'small-business', off = sb && r.sb === null;
+  const text = off ? `<span class="chip">Off for small business</span>${r.offWhy ? ` <span class="muted">${esc(r.offWhy)}</span>` : ''}` : esc(sb ? r.sb : r.ent);
+  return `<article class="fw-card${off ? ' fw-off' : ''}" data-rule="${r.id}">
+    <h3><span class="fw-name">${esc(r.name)}</span>${r.stop ? ' <span class="chip bad">Hard stop</span>' : ''}</h3>
+    <dl>
+      <dt>Checked by</dt><dd><b>${r.by}</b>${r.byNote ? ` <span class="muted">(${esc(r.byNote)})</span>` : ''}</dd>
+      <dt>What is checked</dt><dd>${esc(r.what)}</dd>
+      <dt>${sb ? 'Small business' : 'Enterprise'}</dt><dd>${text}</dd>
+      <dt>Based on</dt><dd>${r.based}</dd>
+      ${r.ev ? `<dt>SAP evidence</dt><dd>${r.ev}</dd>` : ''}
+    </dl>
+    <span class="fw-id mono">${r.id}</span>
+  </article>`;
+}
+
+function rulebookHTML(prof){
+  return PHASES.map(([h, p], i) => `<section class="fw-phase" data-phase="${i}">
+    <h2>${esc(h)}</h2><p>${esc(p)}</p>
+    <div class="fw-grid">${RULES.filter(r => r.phase === i).map(r => cardHTML(r, prof)).join('')}</div>
+  </section>`).join('');
+}
+
+function sourcesHTML(){
+  const item = k => { const x = LINKS[k];
+    return `<li>${lk(k, x.t)}${x.label ? ` ${x.label}` : ''} <span class="fw-date">Checked ${CHECKED}.</span> <span class="muted">${esc(x.used)}</span></li>`; };
+  const keys = Object.keys(LINKS);
+  return `<section class="panel fw-sources">
+    <h2>Sources</h2>
+    <p class="muted">Every link on this page, with the date it was checked. A framework rule is Tavrell's design, so it carries no evidence label; a label marks only what an SAP source says about SAP.</p>
+    <h3>Public rules and SAP sources</h3><ul class="j-list">${keys.filter(k => !LINKS[k].own).map(item).join('')}</ul>
+    <h3>Tavrell pages (this site)</h3><ul class="j-list">${keys.filter(k => LINKS[k].own).map(item).join('')}</ul>
+  </section>`;
+}
+
+const CK = {value:'520', quotes:'0', sole:false, site:true, ins:false, hr:false, swms:false, abn:true, coi:true, retro:false};
+const REASONS = {};
+const CK_INPUTS = [
+  ['value', 'Whole-of-life value (A$, GST inclusive)', 'number'], ['quotes', 'Written quotes attached', 'select'],
+  ['sole', 'Single-source justification attached'], ['site', 'Contractor works on site'], ['ins', 'Insurance certificate attached'],
+  ['hr', 'High-risk construction work'], ['swms', 'SWMS attached'], ['abn', 'Supplier ABN active and GST registered'],
+  ['coi', 'Requester declared no conflict of interest'], ['retro', 'Work already done']
+];
+const CK_ROWS = ['FR-RETRO', 'FR-TIER', 'FR-SOLE', 'FR-DOCS', 'FR-COI', 'FR-SUPPLIER', 'FR-SPLIT'];
+const CK_FIXED = {'FR-CONTRACT':'Met', 'FR-DUP':'Met', 'FR-NEWSUP':'Met', 'FR-LIMIT':'Not applicable'};
+const FC_RULES = RULES.filter(r => r.by === 'Agent' && r.id !== 'FR-NOTE' && r.id !== 'FR-LEVEL');
+const FC_STATES = ['Missing', 'Couldn\'t check', 'Met', 'Not applicable'];
+const STATE_CLS = {'Met':'good', 'Missing':'watch', 'Not applicable':'', 'Couldn\'t check':'', 'Hard stop':'bad'};
+const OPEN = 'open approach to market by procurement: hand to the buyer';
+const REDIRECT_H = 'Work done before a PO can\'t go on a requisition';
+
+const TIERS = {
+  'enterprise':[
+    {max:10000, name:'Tier 1 (under A$10,000)', need:1, needTxt:'1 written quote', level:'under A$10,000'},
+    {max:125000, name:'Tier 2 (A$10,000 to under A$125,000)', need:3, needTxt:'3 written quotes or a single-source justification', level:'A$10,000 to under A$125,000'},
+    {max:Infinity, name:'Tier 3 (A$125,000 and over)', need:null, needTxt:'open approach to market by procurement', level:'A$125,000 and over'}],
+  'small-business':[
+    {max:2000, name:'Tier 1 (under A$2,000)', need:0, needTxt:'keep the receipt', level:'owner'},
+    {max:20000, name:'Tier 2 (A$2,000 to under A$20,000)', need:2, needTxt:'2 quotes', level:'owner'},
+    {max:Infinity, name:'Tier 3 (A$20,000 and over)', need:3, needTxt:'3 quotes and the owner\'s sign-off', level:'owner'}]
+};
+const tierOf = (prof, v) => TIERS[prof].find(t => v < t.max);
+const parseValue = s => { const n = Number(s); return String(s).trim() !== '' && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+const money = v => { const [d, c] = v.toFixed(2).split('.'); return `A$${d.replace(/\B(?=(\d{3})+$)/g, ',')}.${c}`; };
+
+function evaluate(prof){
+  const sb = prof === 'small-business', v = parseValue(CK.value), t = v === null ? null : tierOf(prof, v), q = Number(CK.quotes);
+  const rows = {};
+  rows['FR-RETRO'] = {state:'Met', say:'Work not started: nothing has been done or delivered yet.'};
+
+  if (!t) rows['FR-TIER'] = {state:'Couldn\'t check', say:'No whole-of-life value entered, so the quote tier can\'t be worked out.', detail:'no whole-of-life value entered'};
+  else if (t.need === null) rows['FR-TIER'] = {state:'Missing', say:`${t.name}: ${OPEN}.`, detail:OPEN};
+  else if (t.need === 0) rows['FR-TIER'] = {state:'Met', say:`${t.name}: keep the receipt; no quotes needed.`};
+  else if (q >= t.need) rows['FR-TIER'] = {state:'Met', say:`${t.name} needs ${t.needTxt}: ${t.need} needed, ${q} attached.`};
+  else if (CK.sole) rows['FR-TIER'] = {state:'Met', say:`${t.name}: a single-source justification is attached in place of quotes (${q} of ${t.need} attached).`};
+  else rows['FR-TIER'] = {state:'Missing', say:`${t.name} needs ${t.needTxt}: ${t.need} needed, ${q} attached.`, detail:`${t.need} needed, ${q} attached`};
+
+  rows['FR-SOLE'] = CK.sole
+    ? {state:'Met', say:sb ? 'The note field says why only one business can supply.' : 'A single-source justification is attached (present, not checked for content).'}
+    : {state:'Not applicable', say:rows['FR-TIER'].state === 'Met' ? 'Not needed: the quote tier is met.' : 'None attached, so the quote tier flag carries the gap.'};
+
+  const needs = [];
+  if (CK.site && !CK.ins) needs.push('insurance certificate');
+  if (CK.hr && !sb && !CK.swms) needs.push('SWMS');
+  const have = [CK.site && CK.ins ? 'insurance certificate' : '', CK.hr && !sb && CK.swms ? 'SWMS' : ''].filter(Boolean);
+  const docsSay = ['Scope: the catalogue item\'s description counts.',
+    CK.site ? '' : 'Not on site, so no insurance certificate is needed.',
+    CK.hr && sb ? 'Small business checks scope and insurance only, so no SWMS.' : '',
+    have.length ? `Attached: ${have.join(' and ')} (present, not checked for content).` : '',
+    needs.length ? `Missing: ${needs.join(' and ')}${CK.site && !CK.ins ? ' (the contractor works on site)' : ''}.` : ''].filter(Boolean).join(' ');
+  rows['FR-DOCS'] = needs.length ? {state:'Missing', say:docsSay, detail:needs.join(', ')} : {state:'Met', say:docsSay};
+
+  rows['FR-COI'] = CK.coi ? {state:'Met', say:'The requester declared no relationship with the supplier.'}
+    : sb ? {state:'Not applicable', say:'No declaration: for a small business it is the owner\'s call.'}
+    : {state:'Missing', say:'Enterprise requires the requester to declare no relationship with the supplier; there is no declaration yet.', detail:'no declaration'};
+
+  rows['FR-SUPPLIER'] = CK.abn ? {state:'Met', say:'Burrowgate\'s ABN is active and registered for GST (sample).'}
+    : {state:'Missing', say:'The ABN is not active or not registered for GST. With no ABN, tax is withheld at the top rate on payments over A$75 ex GST.', detail:'ABN not active or not registered for GST'};
+
+  rows['FR-SPLIT'] = sb ? {state:'Not applicable', say:'Off for small business.'} : {state:'Met', say:'Checked: no related PRs in 30 days (sample).'};
+  return {rows, v, t};
+}
+
+function frameworkCheck(prof, ev){
+  const sb = prof === 'small-business';
+  const all = FC_RULES.map(r => ({name:r.name, id:r.id, ...(ev.rows[r.id] || {state:CK_FIXED[r.id]})}));
+  const lines = [`Framework check · Tavrell intake agent · ${sb ? 'Small business' : 'Enterprise'}`,
+    ev.t ? `Whole-of-life value: ${money(ev.v)} · ${ev.t.name}: ${ev.t.needTxt}` : 'Whole-of-life value: not entered'];
+  for (const st of FC_STATES) {
+    const hit = all.filter(r => r.state === st);
+    if (!hit.length) continue;
+    const detailed = st === 'Missing' || st === 'Couldn\'t check';
+    lines.push(`${st}: ${detailed ? hit.map(r => {
+      const why = st === 'Missing' && REASONS[r.id] ? REASONS[r.id].trim() : '';
+      return `${r.name}${r.detail ? ` (${r.detail})` : ''}${why ? `. Requester: "${why}"` : ''}`;
+    }).join('; ') : hit.map(r => r.name).join(', ')}`);
+  }
+  lines.push(`Approval level (information only): ${sb ? 'owner' : ev.t ? ev.t.level : 'not known without a value'}`);
+  return lines.join('\n');
+}
+
+const ruleName = id => RULES.find(r => r.id === id).name;
+function rowHTML(id, row){
+  const miss = row.state === 'Missing';
+  return `<div class="fw-row" data-rule="${id}" data-state="${esc(row.state)}">
+    <div class="fw-row-top"><b class="fw-row-name">${esc(ruleName(id))}</b><span class="chip ${STATE_CLS[row.state]} fw-state">${esc(row.state)}</span></div>
+    <p class="fw-say">${esc(row.say)}</p>
+    ${miss ? `<label class="fw-reason-l" for="fw-r-${id}">Requester's reason (optional, one line)</label>
+    <input class="fw-reason" id="fw-r-${id}" type="text" data-rule="${id}" value="${esc(REASONS[id] || '')}" autocomplete="off">` : ''}
+  </div>`;
+}
+
+function outHTML(prof){
+  const sb = prof === 'small-business';
+  if (CK.retro) return rowHTML('FR-RETRO', {state:'Hard stop', say:'The work is already done, so the agent offers no proposal card.'})
+    + `<div class="fw-redirect"><h3>${esc(REDIRECT_H)}</h3>${sb
+      ? '<p>The owner approves the bill in the accounting package, with the retrospective note attached.</p>'
+      : `<p>Send the invoice to Accounts Payable with a retrospective note. It goes to an approver as a non-PO invoice before it is paid, and it is recorded as a framework breach. ${INF}</p>
+         <p>It then shows in ${lk('nms', 'Non-Managed Spend')}, spend paid without a purchase order. ${OK}</p>`}</div>`;
+  const ev = evaluate(prof);
+  return CK_ROWS.map(id => rowHTML(id, ev.rows[id])).join('')
+    + `<p class="fw-fixed muted">Fixed for this sample, as in case A on the intake page: Contract first, Duplicate request and New supplier are Met, and Limit sanity is Not applicable. The checker doesn't change them.</p>
+    <h3 class="fw-fc-h">Framework check the agent writes into the requisition's header note on Create</h3>
+    <pre class="fw-fc">${esc(frameworkCheck(prof, ev))}</pre>`;
+}
+
+function checkerHTML(prof){
+  const field = ([k, label, kind]) => kind === 'number'
+    ? `<div class="fw-field"><label for="fw-c-${k}">${esc(label)}</label><input id="fw-c-${k}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(CK[k])}"></div>`
+    : kind === 'select'
+    ? `<div class="fw-field"><label for="fw-c-${k}">${esc(label)}</label><select id="fw-c-${k}">${['0', '1', '2', '3'].map(n => `<option value="${n}"${CK[k] === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`
+    : `<label class="fw-tick"><input type="checkbox" id="fw-c-${k}"${CK[k] ? ' checked' : ''}> ${esc(label)}</label>`;
+  return `<section class="panel fw-checker" aria-labelledby="fw-check-h">
+    <h2 id="fw-check-h">Check a request</h2>
+    <p class="fw-check-lead">Change the sample request and watch each agent rule's flag, and the framework check the agent would write. Checked against the <b>${prof === 'small-business' ? 'Small business' : 'Enterprise'}</b> profile; the switch at the top changes it.</p>
+    <div class="fw-chk">
+      <form class="fw-form" id="fw-form" novalidate>
+        <h3>Sample request</h3>
+        <p class="fw-sample"><b>Pest inspection at Northgate, two visits</b> <span class="muted">Catalogue item SV-40031, preferred supplier Burrowgate Pest Services: route R2 on the intake page.</span></p>
+        ${CK_INPUTS.map(field).join('')}
+      </form>
+      <div class="fw-out" id="fw-out">${outHTML(prof)}</div>
+    </div>
+  </section>`;
+}
+
+function wireChecker(prof){
+  const form =   (document.getElementById('fw-form')), out = document.getElementById('fw-out');
+  form.onsubmit = e => e.preventDefault();
+  const read = () => {
+    for (const [k, , kind] of CK_INPUTS) {
+      const el =   (document.getElementById('fw-c-' + k));
+      CK[k] = kind ? el.value : el.checked;
+    }
+    out.innerHTML = outHTML(prof);
+  };
+  form.addEventListener('input', read);
+  form.addEventListener('change', read);
+  out.addEventListener('input', e => {
+    const el =   (e.target);
+    if (!el.classList.contains('fw-reason')) return;
+    REASONS[el.dataset.rule] = el.value;
+    const pre = out.querySelector('pre.fw-fc');
+    if (pre) pre.textContent = frameworkCheck(prof, evaluate(prof));
+  });
+}
+
+function render(){
+  const prof = profileFromHash();
+  const v = document.getElementById('view');
+  v.innerHTML = topHTML() + switchHTML(prof) + rulebookHTML(prof) + checkerHTML(prof) + sourcesHTML();
+  wireChecker(prof);
+    (v.querySelectorAll('.fw-prof button')).forEach(b => b.onclick = () => {
+    if (location.hash === '#' + b.dataset.prof) return;
+    history.replaceState(null, '', '#' + b.dataset.prof);
+    render();
+      (document.querySelector(`.fw-prof button[data-prof="${b.dataset.prof}"]`)).focus();
+  });
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
