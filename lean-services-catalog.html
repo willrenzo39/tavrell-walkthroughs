@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a sticky control bar (version switch + tabs) over a ledger-like workspace; tiles summarise, a side drawer explains the SAP source. */
 :root{
   --bg:#F3F5F7; --surface:#FFFFFF; --sunken:#EAEEF2; --ink:#16202A; --muted:#5A6573; --line:#D9DFE6;
   --accent:#0D6B66; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --mark:#B4530E;
@@ -46,7 +45,6 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 
-/* header */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 .top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px 10px}
 .brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
@@ -84,7 +82,6 @@ select,input[type=number],input[type=text]{background:var(--surface);border:1px 
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .section-head p{color:var(--muted);font-size:.85rem}
 
-/* KPI tiles */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tile.off{background:transparent;border-style:dashed}
@@ -109,7 +106,6 @@ select,input[type=number],input[type=text]{background:var(--surface);border:1px 
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 
-/* tables */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
 table{border-collapse:collapse;width:100%;font-size:.82rem}
 th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
@@ -126,7 +122,6 @@ td.wrap{white-space:normal;min-width:220px}
 .bar-row .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;min-width:9ch}
 .dr{color:var(--ink)} .cr{color:var(--mark)}
 
-/* drawer */
 .scrim{position:fixed;inset:0;background:rgba(10,16,20,.42);z-index:40}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
 .drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
@@ -138,7 +133,6 @@ dl.src dd{margin:0}
 @media (max-width:520px){dl.src{grid-template-columns:1fr}dl.src dt{margin-top:6px}}
 .note{font-size:.82rem;color:var(--muted);background:var(--sunken);border-radius:6px;padding:10px 12px}
 
-/* document flow */
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .doc{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
 .doc .kind{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -162,7 +156,6 @@ dl.src dd{margin:0}
 footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:.8rem}
 @media (prefers-reduced-motion:no-preference){.tile,.doc{transition:border-color .15s}}
 .tile:hover:not(.off){border-color:var(--accent)}
-/* role walkthroughs */
 .wk-step{display:flex;flex-direction:column;gap:12px}
 .wk-head{display:flex;gap:12px;align-items:flex-start}
 .wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
@@ -172,7 +165,6 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
 .wk-ch,.wk-stuck{font-size:.85rem;overflow-wrap:anywhere}
 .wk-stuck{color:var(--muted)}
 .wk-stuck b,.wk-ch b{color:var(--ink)}
-/* walkthrough player: simplified mock screens */
 .wk-player{display:flex;flex-direction:column;gap:12px}
 .wk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .wk-pills{display:inline-flex;gap:4px}
@@ -238,7 +230,6 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
 @keyframes msHit{0%{box-shadow:0 0 0 0 rgba(232,163,23,.7)}100%{box-shadow:0 0 0 10px rgba(232,163,23,0)}}
 @media (prefers-reduced-motion:reduce){.ms,.ms-hit{animation:none}.ms-cur{transition:none}}
 @media (max-width:520px){.ms-wrap{height:320px}.ms-row{grid-template-columns:1fr}.ms-l{font-size:10px}}
-/* triage scenarios */
 .wk-player,.tr-scn{scroll-margin-top:150px}
 a.chip{text-decoration:none}
 a.chip:hover{text-decoration:underline}
@@ -259,7 +250,6 @@ a.chip:hover{text-decoration:underline}
 .ms-tdesc{margin-top:8px;background:#fff;border:1px solid #e0dbd0;border-radius:4px;padding:6px 8px;font-style:italic}
 .ms-status.bad{color:#b42318}
 .ms-toast.err{background:#b42318;left:auto;right:10px}
-/* guided journey */
 .j-top{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
 .j-chs,.j-bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 .j-chs span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -302,9 +292,8 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 </style>
 
 <style>
-/* Lean services scenario: a stage rail over one stage at a time. Mock screens reuse the .ms classes from the main page. */
 .sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  /* phones: every stage tab shows at once, two to a row, instead of a strip that hides the rest off to the right */
+@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  
 .sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
 .sc-st small{color:var(--muted);font-size:.72rem}
 .sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
@@ -321,7 +310,6 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .sc-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
 .sc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;font-style:normal}
 .sc-count{font-size:.82rem;font-weight:600}
-/* field states on the mock screens */
 .ms-v.cat{background:#eef3f6;color:#3d4d59;border-style:dashed}
 .ms-v.typed{border-color:#2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
 .ms-v.guess{border-color:#c98a14;background:#fff7e6;box-shadow:inset 3px 0 0 #c98a14}
@@ -341,7 +329,6 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
 .ms-2col .ms-row{grid-template-columns:minmax(64px,34%) 1fr}
 .ms-note{margin-top:8px;font-size:11px;color:#4a545c}
-/* the material group to G/L chain */
 .sc-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:12px}
 .sc-node{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;min-width:0;font-size:.84rem}
 .sc-node small{color:var(--muted);font-size:.72rem}
@@ -372,7 +359,6 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .sc-ctl{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sc-ctl #scPlay{min-width:84px}
 .sc-step{font-size:.8rem;color:var(--muted);min-width:76px;text-align:center}
-/* Fiori-style screens (Horizon look): white shell bar, list report and object page */
 .ms-shell{background:#fff;color:#1d2d3e;border-bottom:1px solid #e1e4e8;font-weight:600}
 .ms-search{background:#eff1f2;color:#556b82}
 .ms-logo{background:linear-gradient(135deg,#1b90ff,#0a6ed1)}
@@ -439,14 +425,9 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-hb{display:flex;gap:6px;margin-top:4px}
 .ms-hb .ms-btn{flex:none;padding:2px 8px}
 .ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
-/* Catalog page only (C-T4, issue #74): a mock screen table that runs past its frame gets data-fit from fitTables() in
-   lean-services-catalog.js, step by step until it fits. 1: cells, headers and values wrap between words, with narrower
-   padding; 2: header words may break; 3: cell words too. No other page's script sets data-fit. */
 .ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
 .ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
 .ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
-/* The label over each side of the player wraps instead of running past the panel when text is made wider (sc-lbl is set
-   only by the catalog page's script). */
 .wk-side .chip.sc-lbl{white-space:normal}
 </style>
 
@@ -470,13 +451,9 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 
 <script>
 "use strict";
-/* Lean services from the Service Catalog: one purchase at Tavrell Water, stage by stage.
-   Stages were built one at a time after review: all seven are built.
-   Mock screens are simplified for teaching, not copies of SAP's design. */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
 
-// The purchase. Values follow the Tavrell company design (company code 1200, plant 1201, supplier 100004, GL 611000).
 const P = {
   cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS-001', kostlTxt:'Operations, Northgate Water Treatment Plant',
   who:'Site operations coordinator, Northgate', need:'Three grounds maintenance visits before the council\'s site inspection in December',
@@ -489,7 +466,6 @@ const P = {
 };
 P.value = P.qty * P.price;
 
-// Apps shown on this page, checked in SAP's Fiori apps reference library (S/4HANA 2025 FPS01 on-premise) on 29 Nov 2026.
 const APP = {
   F1643A:{n:'Create Purchase Requisition - New', note:'Standard tile for the requisition app My Purchase Requisitions - New (F1639A); available since 2022 FPS01.'},
   F2229:{n:'Manage Purchase Requisition Professional', note:'The professional requisition app. Catalog items can be added here too when entering the items.'},
@@ -520,15 +496,11 @@ const STAGES = [
   {t:'What it adds up to', who:'Everyone'}
 ];
 
-/* ---------- mock screens ---------- */
-// Frame: {v:'home'|'search'|'form'|'list'|'inbox', title, items, q, res, cols, rows, btns, two, note, chip, hit, cap}
-// A form field is {label, value, s} where s is 'cat' (filled by the catalog), 'typed' or 'guess'.
 const fld = (label, value, s) => ({label, value, s});
-// A cell or field value can be text, or {v, s} where s is a field state ('cat', 'typed', 'guess').
 const cellHTML = (c, k) => (c && typeof c === 'object') ? `<span class="ms-v ${c.s || ''}" data-k="${k}">${esc(c.v)}</span>` : `<span data-k="${k}">${c ?? ''}</span>`;
 const tableHTML = (t, pre) => `<table class="ms-tab ms-ftab"><tr>${t.sel !== undefined ? '<th class="ms-cb"></th>' : ''}${t.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map((r, j) => `<tr data-k="${pre}r${j}"${t.sel === j ? ' class="on"' : ''}>${t.sel !== undefined ? `<td class="ms-cb" data-k="${pre}c${j}"><i${t.sel === j ? ' class="on"' : ''}></i></td>` : ''}${r.map((c, m) => `<td>${cellHTML(c, `${pre}${j}_${m}`)}</td>`).join('')}</tr>`).join('')}</table>`;
 const ofields = (fs, pre) => `<div class="ms-og">${fs.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="${pre}${j}">${x.s === 'att' ? '&#128206; ' : ''}${esc(x.value)}</span></div>`).join('')}</div>`;
-function fioriHTML(f){  // Fiori list report ('lr') or object page ('op'), laid out like the S/4HANA screens
+function fioriHTML(f){
   if (f.v === 'lr') return `<div class="ms-fb"><b class="ms-var">Standard &#9662;</b><div class="ms-fbr">${f.filters.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}${x.req ? ' *' : ''}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="fl${j}">${esc(x.value)}</span></div>`).join('')}<span class="ms-btn ms-emph" data-k="go">Go</span></div></div>
     <div class="ms-card"><div class="ms-ct"><b>${esc(f.table.title)}</b><span class="ms-tbar">${(f.tbtns || []).map(b => `<span class="ms-lnk" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span></div>${f.table.rows.length ? tableHTML(f.table, 't') : `<div class="ms-empty">${esc(f.table.empty || 'To start, set the relevant filters and choose "Go".')}</div>`}</div>`;
   const head = `<div class="ms-oph"><b>${esc(f.head.t)}</b><small>${esc(f.head.sub || '')}</small>${f.head.btns ? `<span class="ms-hb">${f.head.btns.map((b, j) => `<span class="ms-btn${j === 0 ? ' ms-emph' : ''}" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span>` : ''}<div class="ms-anc">${f.tabs.map((t, j) => `<span${j === f.tab ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</div></div>`;
@@ -550,11 +522,10 @@ function screenHTML(f){
   else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
   else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
   const dlg = f.dlg ? `<div class="ms-dlg"><div class="ms-dbox"><b>${esc(f.dlg.t)}</b><span class="ms-l">Note to the requisitioner (optional)</span><span class="ms-v">${esc(f.dlg.note)}</span><div class="ms-btns right">${f.dlg.btns.map(b => `<span class="ms-btn" data-k="d-${esc(b)}">${esc(b)}</span>`).join('')}</div></div></div>` : '';
-  const chip = f.chip ? `<div class="ms-toast${f.bad ? ' err' : ''}"${f.hit ? ' style="opacity:0"' : ''}>${esc(f.chip)}</div>` : '';  // shown after the click
+  const chip = f.chip ? `<div class="ms-toast${f.bad ? ' err' : ''}"${f.hit ? ' style="opacity:0"' : ''}>${esc(f.chip)}</div>` : '';
   return `<div class="ms flp"><div class="ms-shell"><span class="ms-logo"></span><span>${esc(f.title)} &#9662;</span><span class="ms-search">Search in: Apps</span><span class="ms-av"></span></div><div class="ms-body${f.v === 'lr' || f.v === 'op' ? ' flush' : ''}">${body}</div>${footHTML(f)}${dlg}${vhHTML(f)}${pickHTML(f)}${chip}</div>`;
 }
 
-/* ---------- stage 1 frames: free text against the Service Catalog ---------- */
 const PR_TABS = ['General Information', 'Notes', 'Items', 'Limit Items', 'Attachment', 'Approval Details'];
 const ITEM_TABS = ['General Information', 'Quantity and Date', 'Valuation', 'Account Assignment', 'Source of Supply', 'Notes', 'Attachment'];
 const prHead = {t:'New Purchase Requisition', sub:`${P.prTxt} · Purchase Requisition (NB)`};
@@ -629,8 +600,6 @@ const S1 = {
   ]
 };
 
-/* ---------- stage 1, case B: a catalogue service with no contract ---------- */
-// Q is a second Tavrell purchase: the same plant and cost centre, a service with no contract behind it.
 const Q = {mat:'SV-40031', item:'Pest inspection, per visit', mg:'SRV-PEST', mgTxt:'Pest control services', qty:2, unit:'VIS', price:260,
   sup:'100019', supTxt:'Burrowgate Pest Services Pty Ltd', start:'7 Dec 2026', end:'11 Dec 2026', porg:'1200 Tavrell Water purchasing'};
 Q.value = Q.qty * Q.price;
@@ -713,8 +682,6 @@ const S1B = {
   ]
 };
 
-/* ---------- stage 1, case C: an enhanced limit item for work that cannot be priced up front ---------- */
-// R is a third Tavrell purchase: call-out electrical repairs at Northgate over a season, no contract, value not known in advance.
 const R = {desc:'Pump station electrical repairs, as needed', mg:'SRV-ELEC', mgTxt:'Electrical repair services', gl:'612000', glTxt:'Repairs and maintenance, electrical',
   limit:10000, exp:8000, sup:'100031', supTxt:'Kestrel Electrical Services Pty Ltd', start:'1 Dec 2026', end:'31 Mar 2027', pg:'E02', pgTxt:'Electrical and mechanical',
   pr:'10045140', prOld:'10045139', att:'Kestrel-call-out-rates-2026.pdf'};
@@ -781,7 +748,7 @@ const S1C = {
       cap:'Opening the line, the requisitioner types the cost centre. The profit centre follows from it.'},
     {v:'op', title:'Purchase Requisition Item', head:rHead, tabs:LIM_TABS, tab:4, type:1,
       secs:[{t:'Contact Information', fields:[fld('Requisitioner *', 'Site operations coordinator', 'typed'), fld('Purchasing organization *', Q.porg, 'typed'), fld('Purchasing group *', `${R.pg} ${R.pgTxt}`, 'typed')]},
-        {t:'Delivery Address', fields:[fld('Address type', 'Plant'), fld('Plant', P.plant, 'cat'), fld('Region', 'Queensland', 'cat')]}],
+        {t:'Delivery Address', fields:[fld('Address type', 'Plant'), fld('Plant', P.plant, 'cat'), fld('Region', 'New South Wales', 'cat')]}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
       cap:'Contact Information needs the requisitioner, purchasing organisation and purchasing group. The delivery address comes from the plant.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:4,
@@ -800,7 +767,6 @@ const S1C = {
   ]
 };
 
-/* ---------- stage 2 frames: the rule set up once, then every requisition ---------- */
 const WF = [
   {n:'1', t:'Up to 10,000 AUD', cond:'Total value is less than 10,000 AUD', who:'Team leader of the cost centre'},
   {n:'2', t:'10,000 to 50,000 AUD', cond:'Total value is less than 50,000 AUD', who:'Team leader, then cost centre manager'},
@@ -848,7 +814,6 @@ const S2 = {
   ]
 };
 
-/* ---------- stage 3 frames: the PO creates itself when the item has a source ---------- */
 const S3 = {
   b:[
     {v:'list', title:'Buyer\'s worklist · requisitions without a supplier', cols:['Requisition', 'Item', 'Purchasing group', 'Status'],
@@ -895,12 +860,10 @@ const S3 = {
   ]
 };
 
-/* ---------- player ---------- */
-// Both sides move one step at a time, so Pause, Back and Next can stop on any step for review.
 const S = {tok:0, idx:0, paused:false, running:0, frames:null, case:0};
 const reduceMotion = () => { try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function wait(ms){  // a pausable wait; it gives up when the run it belongs to is replaced
+async function wait(ms){
   const t = S.tok; let left = ms;
   while (left > 0){ if (t !== S.tok) return; await sleep(Math.min(left, 60)); if (!S.paused) left -= 60; }
 }
@@ -910,11 +873,6 @@ function pointAt(host, el){
   const cursor = host.querySelector('.ms-cur'), hr = host.querySelector('.ms-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
   cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr.left + Math.min(r.width / 2, 60)}px, ${r.top - hr.top + r.height / 2}px)`;
 }
-// A table that runs past its mock screen's right edge would be cut off unseen by .ms-wrap (at 390 wide the catalogue's
-// eight-column list lost its last columns, C-T4, issue #74). Step by step until it fits: its cells and values wrap between
-// words with narrower padding (data-fit 1), then its header words may break (2), then its cell words too (3), so every
-// column stays in view and no text is cut. At 1280 wide every table fits, so none is marked. The unplanned jobs page's
-// fitTables (10 Dec 2026) is the model; the data-fit rules are in lean-services-catalog.css.
 function fitTables(host){
   const edge = host.querySelector('.ms-wrap').getBoundingClientRect().right + 1;
   for (const t of host.querySelectorAll('.ms-stage table')){
@@ -922,21 +880,21 @@ function fitTables(host){
     for (let lv = 1; lv <= 3 && t.getBoundingClientRect().right > edge; lv++) t.dataset.fit = String(lv);
   }
 }
-const refitTables = () => document.querySelectorAll('#scPlayer .wk-side').forEach(fitTables);  // the frame on screen, after a resize or a late web font
+const refitTables = () => document.querySelectorAll('#scPlayer .wk-side').forEach(fitTables);
 addEventListener('resize', refitTables);
 if (document.fonts) document.fonts.addEventListener('loadingdone', refitTables);
-function drawFrame(host, fr, n){  // a side shorter than the others stays on its last frame
+function drawFrame(host, fr, n){
   const k = Math.min(n, fr.length - 1), f = fr[k];
   host.querySelector('.ms-stage').innerHTML = screenHTML(f);
   fitTables(host);
   host.querySelector('.ms-cap').textContent = `${k + 1}/${fr.length} · ${f.cap}`;
   return {f, fresh: n < fr.length};
 }
-function land(el){  // the click lands: highlight it, and a tick box ticks its line
+function land(el){
   el.classList.add('ms-hit');
   if (el.classList.contains('ms-cb')){ el.querySelector('i').classList.add('on'); el.parentElement.classList.add('on'); }
 }
-function showStill(host, fr, n){  // the end state of a step: values filled, the click made, the message shown
+function showStill(host, fr, n){
   const {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage');
   const el = f.hit && stage.querySelector(`[data-k="${f.hit}"]`);
   host.querySelector('.ms-cur').style.opacity = el ? '1' : '0';
@@ -946,7 +904,7 @@ function showStill(host, fr, n){  // the end state of a step: values filled, the
 async function animateStep(host, fr, n){
   if (n >= fr.length) return;
   const t0 = S.tok, quick = reduceMotion(), {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage'), cursor = host.querySelector('.ms-cur');
-  if (f.type && !quick){  // the user fills in the typed fields one by one
+  if (f.type && !quick){
     const hr0 = host.querySelector('.ms-wrap').getBoundingClientRect();
     const boxes = [...stage.querySelectorAll('.ms-v.typed, .ms-v.guess')], vals = boxes.map(b => b.textContent);
     boxes.forEach(b => { b.textContent = ''; });
@@ -990,11 +948,11 @@ async function run(){
 }
 function onPlay(){
   const v = document.getElementById('scPlayer');
-  if (S.running === S.tok){ S.paused = !S.paused; setCtl(); return; }  // pause or carry on
+  if (S.running === S.tok){ S.paused = !S.paused; setCtl(); return; }
   if (v.dataset.done === '1') S.idx = 0;
   run();
 }
-function goStep(d){  // stop the play-through and show the end state of the chosen step
+function goStep(d){
   const v = document.getElementById('scPlayer'), N = steps();
   S.tok++; S.running = 0; S.paused = false; delete v.dataset.done;
   S.idx = Math.max(0, Math.min(N - 1, S.idx + d));
@@ -1004,27 +962,18 @@ function goStep(d){  // stop the play-through and show the end state of the chos
 }
 const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip sc-lbl ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="polite"></p><span class="sc-count">${count}</span></div>`;
 
-// Stages 5 and 6: the invoices and payments for stage 4's two entry sheets (E and L, reused, not copied). Every value is from
-// the Data table of docs/prd/lean-services-catalog-stages-5-7.md. a: case A, the visit on PO 4500018230; m: case A's mistake
-// path (the visit billed at 800.00, blocked for price); c: case C, Kestrel's call-out on the limit PO.
-// GST is 10% of the net. PP tolerance (Tavrell's set-up, company design 6.6): the lower of 2% of the line or AUD 100.
 const AP = {
   gstPct:10, pp:{pct:2, cap:100},
   a:{inv:'MC-20931', date:'4 Dec 2026', posted:'8 Dec 2026', doc:'5105601874', terms:14, due:'18 Dec 2026', run:'18 Dec 2026', dueBy:'21 Dec 2026', pay:'1500004533'},
   m:{price:800, doc:'5105601862', cm:'MC-20931-C', cmPosted:'15 Dec 2026', cmDoc:'5105601895', released:'16 Dec 2026', pay:'1500004547'},
   c:{inv:'KE-1187', date:'4 Dec 2026', doc:'5105601911', terms:30, due:'3 Jan 2027', run:'31 Dec 2026', runFrom:'1 Jan 2027', dueBy:'4 Jan 2027', pay:'1500004561'}
 };
-/* ---------- page ---------- */
-/* ---------- stage 4 frames: the service entry sheet, entered and accepted by the requisitioner ---------- */
-// Case A: visit 1 of 3 on PO 4500018230. Marrowind's invoice for the visit reaches accounts payable first,
-// and the requisitioner, who saw the work, enters it with the invoice number and accepts it.
 const E = {ses:'1000004218', name:'Northgate grounds, visit 1 of 3', inv:'MC-20931', visit:'4 Dec 2026', invDate:'5 Dec 2026', entered:'8 Dec 2026',
   mdoc:'5000017342', approver:'Operations manager, Northgate', qty:1};
 E.value = E.qty * P.price;
 const SES_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
 const SES_ITEM_TABS = ['General Information', 'Account Assignment', 'Pricing', 'Notes', 'Attachments'];
 const sesHome = cap => ({v:'home', title:'Home', items:[{k:'ses', label:'Manage Service Entry Sheets - Lean Services'}, {k:'mpr', label:'Manage Purchase Requisition Professional'}, {k:'cat', label:'Service Catalogue'}], hit:'ses', cap});
-// The header of a new sheet: name, supplier invoice number and purchase order are the three mandatory fields.
 const sesHead = (d, typed, more) => [fld('Service entry sheet name *', d.name, typed ? 'typed' : ''), fld('Supplier invoice *', d.inv, typed ? 'typed' : ''), fld('Purchase order *', d.po, typed ? 'typed' : '')].concat(more || []);
 const sesNew = (d, secs, extra) => Object.assign({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:d.po ? `Purchase order ${d.po}` : ''}, tabs:SES_TABS, tab:0, secs}, extra);
 const EA = {name:E.name, inv:E.inv, po:P.po};
@@ -1077,7 +1026,6 @@ const S4 = {
   ]
 };
 
-// Case C: the enhanced limit PO from stage 1 case C. No products on the line, so the sheet is filled with value lines.
 const L = {po:'4500018241', ses:'1000004226', name:'Pump station call-out, 3 Dec', inv:'KE-1187', date:'3 Dec 2026', hrs:6, rate:145, callout:180, mdoc:'5000017358',
   used:8460, late:{name:'Pump station call-outs, March', inv:'KE-1342', hrs:10, n:2}};
 L.value = L.hrs * L.rate + L.callout;
@@ -1118,16 +1066,14 @@ const S4C = {
   ]
 };
 
-/* ---------- stage 5 frames: the supplier invoice, keyed by accounts payable against the PO ---------- */
-// Shaped like the plant maintenance page's stage 7 helpers (apHome, invHead, invPage, invItems); this page keeps its own copies.
 const gst = v => Math.round(v * AP.gstPct) / 100;
-const IA = {sup:P.supTxt, supNo:P.sup, date:AP.a.date, inv:AP.a.inv, po:P.po, net:E.value};  // case A, billed at the contract price
-const IM = {sup:P.supTxt, supNo:P.sup, date:AP.a.date, inv:AP.a.inv, po:P.po, net:E.qty * AP.m.price};  // case A's mistake path
-const IC = {sup:R.supTxt, supNo:R.sup, date:AP.c.date, inv:AP.c.inv, po:L.po, net:L.value};  // case C, Kestrel's call-out
+const IA = {sup:P.supTxt, supNo:P.sup, date:AP.a.date, inv:AP.a.inv, po:P.po, net:E.value};
+const IM = {sup:P.supTxt, supNo:P.sup, date:AP.a.date, inv:AP.a.inv, po:P.po, net:E.qty * AP.m.price};
+const IC = {sup:R.supTxt, supNo:R.sup, date:AP.c.date, inv:AP.c.inv, po:L.po, net:L.value};
 [IA, IM, IC].forEach(x => { x.tax = gst(x.net); x.gross = x.net + x.tax; });
-AP.m.diff = IM.net - IA.net;  // the overbill on the line
-AP.m.tol = Math.min(Math.round(IA.net * AP.pp.pct) / 100, AP.pp.cap);  // the PP limit on this line
-AP.m.cmTax = gst(AP.m.diff); AP.m.cmGross = AP.m.diff + AP.m.cmTax;  // the credit memo takes back the overbill and its GST
+AP.m.diff = IM.net - IA.net;
+AP.m.tol = Math.min(Math.round(IA.net * AP.pp.pct) / 100, AP.pp.cap);
+AP.m.cmTax = gst(AP.m.diff); AP.m.cmGross = AP.m.diff + AP.m.cmTax;
 const apHome = (cap, hit = 'csi') => ({v:'home', title:'Home · accounts payable', items:[{k:'csi', label:'Create Supplier Invoice'}, {k:'msi', label:'Manage Supplier Invoices'}, {k:'map', label:'Manage Automatic Payments'}], hit, cap});
 const invHead = (x, typed) => [fld('Invoicing party', `${x.supNo} ${x.sup}`, typed ? 'typed' : 'cat'), fld('Invoice date', x.date, typed ? 'typed' : 'cat'), fld('Reference', x.inv, typed ? 'typed' : 'cat'),
   fld('Gross amount', `${fn(x.gross)} AUD`, typed ? 'typed' : 'cat'), fld('Tax', `GST 10%: ${fn(x.tax)} AUD`, 'cat'), fld('Purchase order', x.po, typed ? 'typed' : 'cat')];
@@ -1172,7 +1118,6 @@ const S5 = {
       cap:`The PO history shows visit 1 received and invoiced at the same value (Inferred, not tested). Nobody had to release anything.`}
   ]
 };
-// Case C: Kestrel's KE-1187 against the limit PO, as each side of stage 4 case C entered its entry sheet.
 const lcLines = [['10 · line 1', L.ses, `${L.hrs} H`, {v:`${fn(L.hrs * L.rate)} AUD`, s:'cat'}], ['10 · line 2', L.ses, '1 AU', {v:`${fn(L.callout)} AUD`, s:'cat'}]];
 const S5C = {
   b:[
@@ -1200,9 +1145,7 @@ const S5C = {
   ]
 };
 
-/* ---------- stage 6 frames: the payment run, in Manage Automatic Payments ---------- */
-// Shaped like the plant maintenance page's payment run frame. The 18 Dec run pays Marrowind; Kestrel waits for the 31 Dec run.
-AP.m.payNet = IM.gross - AP.m.cmGross;  // the mistake path: the released invoice less its credit memo, paid as one payment
+AP.m.payNet = IM.gross - AP.m.cmGross;
 const payRun = (run, dueBy, items, rows, extra, head) => Object.assign({v:'op', title:'Manage Automatic Payments',
   head:Object.assign({t:`Payment run ${run} · Tavrell Water`, sub:'Company code 1200 · bank transfer · proposal', btns:['Release Proposal', 'Edit Proposal']}, head), tabs:['Proposal', 'Exceptions', 'Log'], tab:0,
   secs:[{fields:[fld('Run date', run, 'cat'), fld('Due by', dueBy, 'cat'), fld('Items in proposal', String(items), 'cat'), fld('Exceptions', '0', 'cat')]},
@@ -1240,7 +1183,7 @@ const S6 = {
   ]
 };
 
-const BUILT = 7;  // every stage is built (C-T3, issue #73)
+const BUILT = 7;
 const playerHTML = (key, left, right) => `<section class="panel wk-player" id="scPlayer">
     <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="polite"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${key}
       <span class="muted" style="font-size:.78rem">Simplified mock-ups of the screens, not SAP's own design.</span></div>
@@ -1438,7 +1381,7 @@ function stage3HTML(){
     <a class="btn primary" href="#stage4">Go to stage 4</a>
   </section>`;
 }
-function casesNav(st, CASES){  // case tabs of a stage; data-case is the case letter's place in 'abc'
+function casesNav(st, CASES){
   return `<nav class="sc-cases" aria-label="Cases">${CASES.map(c => { const j = 'abc'.indexOf(c[0].toLowerCase()); return `<button type="button" class="sc-case" data-st="${st}" data-case="${j}"${j === S.case ? ' aria-current="true"' : ''}><small>Case ${c[0]}</small><b>${esc(c[1])}</b></button>`; }).join('')}</nav>`;
 }
 function stage4HTML(){
@@ -1618,9 +1561,6 @@ function stage6HTML(){
     <a class="btn primary" href="#stage7">Go to stage 7</a>
   </section>`;
 }
-// The plan's Evidence table, row for row (docs/prd/lean-services-catalog-stages-5-7.md, "Evidence"). tools/scenario-check.js
-// reads that table and checks each claim, its label and its date on one row of stage 7, so a change there must be made here too.
-// [claim as the plan words it, 'ok' (SAP-confirmed) or 'inf' (Inferred, not tested), source and check date]
 const EVIDENCE = [
   ['App IDs F0859 and F0770', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise (this page\'s app table); checked 29 Nov 2026'],
   ['With a PO reference, the supplier invoice proposes what the entry sheet received, and an invoice whose amounts agree posts with a zero balance and no block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Working with Logistics Invoice Verification (items with a goods receipt not yet settled are proposed with quantity and amount) and Entering Invoices with Variances (within tolerance, not blocked); SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud: an approved entry sheet creates the goods receipt); checked 12 Dec 2026'],

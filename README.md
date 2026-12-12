@@ -4,6 +4,7 @@ End-to-end SAP S/4HANA 2025 procurement walkthroughs, from requisition to paymen
 
 - **Buying a service from the catalog**: lean services through the Service Catalog (7 stages)
 - **Services on the task list, in every work order**: lean services in plant maintenance (9 stages)
+- **Unplanned jobs that still arrive on the contract**: a standard task list for a repeat breakdown job, so unplanned work orders stay on the contract (7 stages)
 - **A civil works contract on enhanced limits**: infrastructure milestones on enhanced limit lines (8 stages)
 - **The rules every requisition is checked against**: a fictional procurement framework with a request checker
 - **A Joule agent for lean services requests**: a custom Joule agent design that flags requests against the framework (7 stages)
