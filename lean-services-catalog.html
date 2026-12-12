@@ -1,7 +1,7 @@
-<!doctype html><html lang="en-AU"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="A lean services purchase on SAP S/4HANA 2025, from the Service Catalog to the service entry sheet, for the fictional Tavrell Group.">
+<!doctype html><html lang="en-AU"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="A lean services purchase on SAP S/4HANA 2025, from the Service Catalog to payment, for the fictional Tavrell Group.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Buying a service from the catalog, end to end">
-<meta property="og:description" content="A lean services purchase on SAP S/4HANA 2025, from the Service Catalog to the service entry sheet, for the fictional Tavrell Group.">
+<meta property="og:description" content="A lean services purchase on SAP S/4HANA 2025, from the Service Catalog to payment, for the fictional Tavrell Group.">
 <meta property="og:url" content="https://willrenzo39.github.io/tavrell-walkthroughs/lean-services-catalog.html">
 <meta property="og:image" content="https://willrenzo39.github.io/tavrell-walkthroughs/img/lean-services-catalog.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -438,6 +438,15 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-hb{display:flex;gap:6px;margin-top:4px}
 .ms-hb .ms-btn{flex:none;padding:2px 8px}
 .ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+/* Catalog page only (C-T4, issue #74): a mock screen table that runs past its frame gets data-fit from fitTables() in
+   lean-services-catalog.js, step by step until it fits. 1: cells, headers and values wrap between words, with narrower
+   padding; 2: header words may break; 3: cell words too. No other page's script sets data-fit. */
+.ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
+.ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
+.ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
+/* The label over each side of the player wraps instead of running past the panel when text is made wider (sc-lbl is set
+   only by the catalog page's script). */
+.wk-side .chip.sc-lbl{white-space:normal}
 </style>
 
 <div class="top">
@@ -461,7 +470,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 <script>
 "use strict";
 /* Lean services from the Service Catalog: one purchase at Tavrell Water, stage by stage.
-   Stages are built one at a time after review: 1 to 3 are built, 4 to 7 are outlined.
+   Stages were built one at a time after review: all seven are built.
    Mock screens are simplified for teaching, not copies of SAP's design. */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
@@ -771,7 +780,7 @@ const S1C = {
       cap:'Opening the line, the requisitioner types the cost centre. The profit centre follows from it.'},
     {v:'op', title:'Purchase Requisition Item', head:rHead, tabs:LIM_TABS, tab:4, type:1,
       secs:[{t:'Contact Information', fields:[fld('Requisitioner *', 'Site operations coordinator', 'typed'), fld('Purchasing organization *', Q.porg, 'typed'), fld('Purchasing group *', `${R.pg} ${R.pgTxt}`, 'typed')]},
-        {t:'Delivery Address', fields:[fld('Address type', 'Plant'), fld('Plant', P.plant, 'cat'), fld('Region', 'New South Wales', 'cat')]}],
+        {t:'Delivery Address', fields:[fld('Address type', 'Plant'), fld('Plant', P.plant, 'cat'), fld('Region', 'Queensland', 'cat')]}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
       cap:'Contact Information needs the requisitioner, purchasing organisation and purchasing group. The delivery address comes from the plant.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:4,
@@ -900,9 +909,25 @@ function pointAt(host, el){
   const cursor = host.querySelector('.ms-cur'), hr = host.querySelector('.ms-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
   cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr.left + Math.min(r.width / 2, 60)}px, ${r.top - hr.top + r.height / 2}px)`;
 }
+// A table that runs past its mock screen's right edge would be cut off unseen by .ms-wrap (at 390 wide the catalogue's
+// eight-column list lost its last columns, C-T4, issue #74). Step by step until it fits: its cells and values wrap between
+// words with narrower padding (data-fit 1), then its header words may break (2), then its cell words too (3), so every
+// column stays in view and no text is cut. At 1280 wide every table fits, so none is marked. The unplanned jobs page's
+// fitTables (10 Dec 2026) is the model; the data-fit rules are in lean-services-catalog.css.
+function fitTables(host){
+  const edge = host.querySelector('.ms-wrap').getBoundingClientRect().right + 1;
+  for (const t of host.querySelectorAll('.ms-stage table')){
+    delete t.dataset.fit;
+    for (let lv = 1; lv <= 3 && t.getBoundingClientRect().right > edge; lv++) t.dataset.fit = String(lv);
+  }
+}
+const refitTables = () => document.querySelectorAll('#scPlayer .wk-side').forEach(fitTables);  // the frame on screen, after a resize or a late web font
+addEventListener('resize', refitTables);
+if (document.fonts) document.fonts.addEventListener('loadingdone', refitTables);
 function drawFrame(host, fr, n){  // a side shorter than the others stays on its last frame
   const k = Math.min(n, fr.length - 1), f = fr[k];
   host.querySelector('.ms-stage').innerHTML = screenHTML(f);
+  fitTables(host);
   host.querySelector('.ms-cap').textContent = `${k + 1}/${fr.length} · ${f.cap}`;
   return {f, fresh: n < fr.length};
 }
@@ -976,8 +1001,18 @@ function goStep(d){  // stop the play-through and show the end state of the chos
   if (S.idx === N - 1) v.dataset.done = '1';
   setCtl();
 }
-const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="polite"></p><span class="sc-count">${count}</span></div>`;
+const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip sc-lbl ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="polite"></p><span class="sc-count">${count}</span></div>`;
 
+// Stages 5 and 6: the invoices and payments for stage 4's two entry sheets (E and L, reused, not copied). Every value is from
+// the Data table of docs/prd/lean-services-catalog-stages-5-7.md. a: case A, the visit on PO 4500018230; m: case A's mistake
+// path (the visit billed at 800.00, blocked for price); c: case C, Kestrel's call-out on the limit PO.
+// GST is 10% of the net. PP tolerance (Tavrell's set-up, company design 6.6): the lower of 2% of the line or AUD 100.
+const AP = {
+  gstPct:10, pp:{pct:2, cap:100},
+  a:{inv:'MC-20931', date:'4 Dec 2026', posted:'8 Dec 2026', doc:'5105601874', terms:14, due:'18 Dec 2026', run:'18 Dec 2026', dueBy:'21 Dec 2026', pay:'1500004533'},
+  m:{price:800, doc:'5105601862', cm:'MC-20931-C', cmPosted:'15 Dec 2026', cmDoc:'5105601895', released:'16 Dec 2026', pay:'1500004547'},
+  c:{inv:'KE-1187', date:'4 Dec 2026', doc:'5105601911', terms:30, due:'3 Jan 2027', run:'31 Dec 2026', runFrom:'1 Jan 2027', dueBy:'4 Jan 2027', pay:'1500004561'}
+};
 /* ---------- page ---------- */
 /* ---------- stage 4 frames: the service entry sheet, entered and accepted by the requisitioner ---------- */
 // Case A: visit 1 of 3 on PO 4500018230. Marrowind's invoice for the visit reaches accounts payable first,
@@ -1082,7 +1117,129 @@ const S4C = {
   ]
 };
 
-const BUILT = 4;  // stages built so far
+/* ---------- stage 5 frames: the supplier invoice, keyed by accounts payable against the PO ---------- */
+// Shaped like the plant maintenance page's stage 7 helpers (apHome, invHead, invPage, invItems); this page keeps its own copies.
+const gst = v => Math.round(v * AP.gstPct) / 100;
+const IA = {sup:P.supTxt, supNo:P.sup, date:AP.a.date, inv:AP.a.inv, po:P.po, net:E.value};  // case A, billed at the contract price
+const IM = {sup:P.supTxt, supNo:P.sup, date:AP.a.date, inv:AP.a.inv, po:P.po, net:E.qty * AP.m.price};  // case A's mistake path
+const IC = {sup:R.supTxt, supNo:R.sup, date:AP.c.date, inv:AP.c.inv, po:L.po, net:L.value};  // case C, Kestrel's call-out
+[IA, IM, IC].forEach(x => { x.tax = gst(x.net); x.gross = x.net + x.tax; });
+AP.m.diff = IM.net - IA.net;  // the overbill on the line
+AP.m.tol = Math.min(Math.round(IA.net * AP.pp.pct) / 100, AP.pp.cap);  // the PP limit on this line
+AP.m.cmTax = gst(AP.m.diff); AP.m.cmGross = AP.m.diff + AP.m.cmTax;  // the credit memo takes back the overbill and its GST
+const apHome = (cap, hit = 'csi') => ({v:'home', title:'Home · accounts payable', items:[{k:'csi', label:'Create Supplier Invoice'}, {k:'msi', label:'Manage Supplier Invoices'}, {k:'map', label:'Manage Automatic Payments'}], hit, cap});
+const invHead = (x, typed) => [fld('Invoicing party', `${x.supNo} ${x.sup}`, typed ? 'typed' : 'cat'), fld('Invoice date', x.date, typed ? 'typed' : 'cat'), fld('Reference', x.inv, typed ? 'typed' : 'cat'),
+  fld('Gross amount', `${fn(x.gross)} AUD`, typed ? 'typed' : 'cat'), fld('Tax', `GST 10%: ${fn(x.tax)} AUD`, 'cat'), fld('Purchase order', x.po, typed ? 'typed' : 'cat')];
+const invPage = (head, secs, extra) => Object.assign({v:'op', title:'Create Supplier Invoice', head:Object.assign({t:'Supplier Invoice', btns:['Post', 'Simulate', 'Save as Draft']}, head), tabs:['Basic Data', 'Payment', 'Items', 'Notes', 'Attachments'], tab:0, secs}, extra);
+const invItems = (rows, bal, warn) => Object.assign({t:`Purchase Order References (${rows.length})`, table:{cols:['PO item', 'Entry sheet', 'Received', 'Amount'], rows}, info:`Balance ${bal}`}, warn ? {info:warn, warn:1} : {});
+const S5 = {
+  b:[
+    invPage({sub:'New'}, [{fields:invHead(IM, 1)}], {type:1, hit:'s0f5',
+      cap:`The same invoice ${AP.a.inv}, but this time Marrowind billed the visit at ${fn(AP.m.price)} AUD, not the contract's ${fn(P.price)}. Accounts payable types the header as the invoice reads: gross ${fn(IM.gross)} AUD.`}),
+    invPage({sub:`New · ${AP.a.inv}`}, [{fields:invHead(IM)}, invItems([['10', E.ses, `${E.qty} ${P.unit}`, {v:`${fn(IM.net)} AUD`, s:'guess'}]], '0.00 AUD',
+      `Item 10: price differs from the PO by ${fn(AP.m.diff)} AUD. The invoice will be blocked for payment.`)], {hit:'s1r0',
+      cap:`The system proposes ${fn(IA.net)} AUD from entry sheet ${E.ses} (SAP-confirmed). The invoice says ${fn(IM.net)}, so the line is entered as billed. The ${fn(AP.m.diff)} AUD difference is above the PP tolerance: the lower of 2% of the line, ${fn(AP.m.tol)}, or AUD ${AP.pp.cap} (Tavrell's set-up).`}),
+    invPage({sub:`New · ${AP.a.inv}`}, [{fields:invHead(IM)}, invItems([['10', E.ses, `${E.qty} ${P.unit}`, {v:`${fn(IM.net)} AUD`, s:'guess'}]], '0.00 AUD')], {hit:'Post', bad:1,
+      chip:`Supplier invoice ${AP.m.doc} posted: blocked for payment (price)`,
+      cap:`The invoice posts as ${AP.m.doc}, blocked for payment for price (SAP-confirmed). It is in the books, but no payment run picks it up until the block is released (SAP-confirmed).`}),
+    {v:'list', title:`Contract ${P.oa} · item ${P.oaItem}`, cols:['Field', 'Value'],
+      rows:[['Supplier', `${P.sup} ${esc(P.supTxt)}`], ['Item', esc(P.item)], ['Net price', `<b>${fn(P.price)} AUD per ${P.unitTxt}</b>`], ['Valid to', P.oaEnd]], hit:'r2',
+      note:`The contract is right, so the invoice is wrong. The PO is not changed to fit the invoice.`,
+      cap:`Accounts payable asks the buyer, purchasing group ${P.pg}. The buyer checks contract ${P.oa} item ${P.oaItem}: ${fn(P.price)} AUD a visit. Marrowind is asked for a credit memo.`},
+    invPage({t:'Supplier Invoice · Credit Memo', sub:'New'}, [{fields:[fld('Transaction', 'Credit Memo', 'typed'), fld('Invoicing party', `${P.sup} ${P.supTxt}`, 'typed'), fld('Posting date', AP.m.cmPosted, 'typed'),
+      fld('Reference', AP.m.cm, 'typed'), fld('Invoice reference', `${AP.m.doc} (${AP.a.inv})`, 'typed'), fld('Gross amount', `${fn(AP.m.cmGross)} AUD`, 'typed'), fld('Tax', `GST 10%: ${fn(AP.m.cmTax)} AUD`, 'cat'), fld('Purchase order', `${P.po} item 10`, 'typed')]}],
+      {type:2, hit:'Post', chip:`Credit memo ${AP.m.cmDoc} posted`,
+      cap:`Marrowind's credit memo ${AP.m.cm} takes back the ${fn(AP.m.diff)} overbill and its GST: ${fn(AP.m.cmGross)} AUD. Accounts payable posts it against the same PO item on ${AP.m.cmPosted} as ${AP.m.cmDoc}, with invoice reference ${AP.m.doc}, Marrowind's invoice ${AP.a.inv}. Because it refers to the invoice, it takes the invoice's payment terms and falls due on the same date, so the payment run pays the two together (SAP-confirmed). Because the invoice is still blocked, SAP blocks the credit memo too (SAP-confirmed).`}),
+    {v:'list', title:'Supplier invoices blocked for payment · AP team lead', cols:['Document', 'Reference', 'Gross', 'Block'],
+      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, '<span class="ms-pill">Released</span>'], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `<span class="ms-pill">Released</span><br><small>Credit memo, invoice reference ${AP.m.doc}</small>`]], hit:'r1',
+      chip:`Payment blocks released: ${AP.m.doc} and ${AP.m.cmDoc}`,
+      cap:`On ${AP.m.released} an AP team lead releases the invoice's block, without posting the invoice again (SAP-confirmed). Releasing the invoice does not free the credit memo that refers to it (SAP-confirmed), so the team lead releases the credit memo's block as well (Inferred, not tested). Miss it, and the run pays the full ${fn(IM.gross)} AUD while the credit memo waits. Not the officer who posted it: posting an invoice and releasing its block are kept apart (Tavrell's set-up).`}
+  ],
+  a:[
+    apHome(`Marrowind's invoice ${AP.a.inv} for visit 1 reached accounts payable on ${E.invDate}. It waited until the requisitioner accepted entry sheet ${E.ses} on ${E.entered} (stage 4). Now it can be posted.`),
+    invPage({sub:'New'}, [{fields:invHead(IA, 1)}], {type:1, hit:'s0f5',
+      cap:`Accounts payable types the header from the invoice: invoicing party, invoice date ${AP.a.date}, reference ${AP.a.inv}, gross ${fn(IA.gross)} AUD and PO ${P.po}. GST at 10% comes from the tax code entered (SAP-confirmed).`}),
+    invPage({sub:`New · ${AP.a.inv}`}, [{fields:invHead(IA)}, invItems([['10', E.ses, `${E.qty} ${P.unit}`, {v:`${fn(IA.net)} AUD`, s:'cat'}]], '0.00 AUD')], {hit:'s1r0',
+      cap:`With the PO as reference, the system proposes what entry sheet ${E.ses} received: ${E.qty} ${P.unit}, ${fn(IA.net)} AUD. Net ${fn(IA.net)} plus GST ${fn(IA.tax)} is the gross ${fn(IA.gross)}, so the balance is 0.00 (SAP-confirmed).`}),
+    invPage({sub:`New · ${AP.a.inv}`}, [{fields:invHead(IA)}, invItems([['10', E.ses, `${E.qty} ${P.unit}`, {v:`${fn(IA.net)} AUD`, s:'cat'}]], '0.00 AUD')], {hit:'Post',
+      chip:`Supplier invoice ${AP.a.doc} posted`,
+      cap:`Price, quantity and receipt agree, so on ${AP.a.posted} the invoice posts as ${AP.a.doc} with no block (SAP-confirmed). On Marrowind's ${AP.a.terms}-day terms it is due on ${AP.a.due} (Tavrell's set-up).`}),
+    {v:'list', title:`Purchase order ${P.po} · item 10 · purchase order history`, cols:['Document', 'Date', 'Quantity', 'Value'],
+      rows:[[`Service entry sheet ${E.ses}`, E.entered, `${E.qty} ${P.unit}`, `${fn(E.value)} AUD`], [`Goods receipt ${E.mdoc}`, E.entered, `${E.qty} ${P.unit}`, `${fn(E.value)} AUD`],
+        [`Supplier invoice ${AP.a.doc}`, AP.a.posted, `${E.qty} ${P.unit}`, `${fn(IA.net)} AUD`]], hit:'r2',
+      note:`Next: the ${AP.a.run} payment run (stage 6).`,
+      cap:`The PO history shows visit 1 received and invoiced at the same value (Inferred, not tested). Nobody had to release anything.`}
+  ]
+};
+// Case C: Kestrel's KE-1187 against the limit PO, as each side of stage 4 case C entered its entry sheet.
+const lcLines = [['10 · line 1', L.ses, `${L.hrs} H`, {v:`${fn(L.hrs * L.rate)} AUD`, s:'cat'}], ['10 · line 2', L.ses, '1 AU', {v:`${fn(L.callout)} AUD`, s:'cat'}]];
+const S5C = {
+  b:[
+    apHome(`Kestrel's invoice ${AP.c.inv}, dated ${AP.c.date}, quotes PO ${L.po}. On stage 4 this side entered entry sheet ${L.ses} as one line: 1 AU at the invoice's net, ${fn(L.value)} AUD.`),
+    invPage({sub:'New'}, [{fields:invHead(IC, 1)}], {type:1, hit:'s0f5',
+      cap:`Accounts payable types the header from the invoice: gross ${fn(IC.gross)} AUD, PO ${L.po}.`}),
+    invPage({sub:`New · ${AP.c.inv}`}, [{fields:invHead(IC)}, invItems([['10 · line 1', L.ses, '1 AU', {v:`${fn(L.value)} AUD`, s:'cat'}]], '0.00 AUD')], {hit:'Post', chip:`Supplier invoice ${AP.c.doc} posted`,
+      cap:`The system proposes the sheet's one line, 1 AU at ${fn(L.value)} AUD, and the invoice matches it to the cent. It posts as ${AP.c.doc} (Inferred, not tested).`}),
+    {v:'list', title:`Supplier invoice ${AP.c.doc} · what can be checked`, cols:['Question', 'Answer'],
+      rows:[['Does the invoice match what was received?', 'Yes: 1 AU, ' + fn(L.value) + ' AUD'], ['How many hours were worked?', 'Not recorded'], [`Was the rate ${fn(L.rate)} AUD an hour?`, 'Not recorded']], hit:'r1', bad:1,
+      chip:'Matched, but hours and rate unchecked',
+      cap:`It matched because the sheet was copied from the invoice. Nobody can check the hours or the ${fn(L.rate)} rate: the limit line has no contract and the sheet holds no hours (Inferred, not tested).`}
+  ],
+  a:[
+    apHome(`Kestrel's invoice ${AP.c.inv}, dated ${AP.c.date}, has two lines: ${L.hrs} hours at ${fn(L.rate)} AUD and the call-out fee. On stage 4 this side entered entry sheet ${L.ses} with the same two lines.`),
+    invPage({sub:'New'}, [{fields:invHead(IC, 1)}], {type:1, hit:'s0f5',
+      cap:`Accounts payable types the header from the invoice: invoicing party, date, reference ${AP.c.inv}, gross ${fn(IC.gross)} AUD and the limit PO ${L.po}.`}),
+    invPage({sub:`New · ${AP.c.inv}`}, [{fields:invHead(IC)}, invItems(lcLines, '0.00 AUD')], {hit:'s1r1',
+      cap:`With the PO as reference the system proposes the sheet's two lines: labour ${fn(L.hrs * L.rate)} AUD and the call-out ${fn(L.callout)} AUD. They match the invoice's lines, and ${fn(IC.net)} plus GST ${fn(IC.tax)} is the gross ${fn(IC.gross)} (Inferred, not tested).`}),
+    invPage({sub:`New · ${AP.c.inv}`}, [{fields:invHead(IC)}, invItems(lcLines, '0.00 AUD')], {hit:'Post', chip:`Supplier invoice ${AP.c.doc} posted`,
+      cap:`Post books ${AP.c.doc}. On Kestrel's ${AP.c.terms}-day terms it is due on ${AP.c.due} (Tavrell's set-up).`}),
+    {v:'list', title:`Purchase order ${L.po} · limit item 10`, cols:['Overall limit', 'Consumed', 'Invoiced'],
+      rows:[[`${fn(R.limit)} AUD`, `${fn(L.value)} AUD`, `${fn(L.value)} AUD`]], hit:'r0',
+      cap:`The limit shows ${fn(L.value)} AUD consumed and invoiced (Inferred, not tested). The hours and the rate are on the entry sheet, ready to check against the timesheet and Kestrel's rate sheet.`}
+  ]
+};
+
+/* ---------- stage 6 frames: the payment run, in Manage Automatic Payments ---------- */
+// Shaped like the plant maintenance page's payment run frame. The 18 Dec run pays Marrowind; Kestrel waits for the 31 Dec run.
+AP.m.payNet = IM.gross - AP.m.cmGross;  // the mistake path: the released invoice less its credit memo, paid as one payment
+const payRun = (run, dueBy, items, rows, extra, head) => Object.assign({v:'op', title:'Manage Automatic Payments',
+  head:Object.assign({t:`Payment run ${run} · Tavrell Water`, sub:'Company code 1200 · bank transfer · proposal', btns:['Release Proposal', 'Edit Proposal']}, head), tabs:['Proposal', 'Exceptions', 'Log'], tab:0,
+  secs:[{fields:[fld('Run date', run, 'cat'), fld('Due by', dueBy, 'cat'), fld('Items in proposal', String(items), 'cat'), fld('Exceptions', '0', 'cat')]},
+    {t:'Proposal items', table:{cols:['Supplier', 'Reference', 'Amount', 'Due'], rows}}]}, extra);
+const payA = [[esc(P.supTxt), AP.a.inv, {v:`${fn(IA.gross)} AUD`, s:'cat'}, AP.a.due]];
+const payM = [[esc(P.supTxt), AP.a.inv, {v:`${fn(IM.gross)} AUD`, s:'cat'}, AP.a.due], [esc(P.supTxt), AP.m.cm, {v:`-${fn(AP.m.cmGross)} AUD`, s:'cat'}, AP.a.due],
+  ['<b>Payment to Marrowind</b>', '', {v:`${fn(AP.m.payNet)} AUD`, s:'cat'}, '']];
+const S6 = {
+  b:[
+    {v:'list', title:`Manage Supplier Invoices · Marrowind · PO ${P.po}`, cols:['Document', 'Reference', 'Gross', 'Status'],
+      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, `Block released<br><small>${AP.m.released}</small>`], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `Credit memo, invoice reference ${AP.m.doc}<br><small>Posted ${AP.m.cmPosted}, block released ${AP.m.released}</small>`]], hit:'r0',
+      cap:`The mistake path from stage 5: ${AP.a.inv} posted at ${fn(IM.gross)} AUD as ${AP.m.doc}, blocked for price. Marrowind's credit memo, which refers to that invoice, was posted on ${AP.m.cmPosted}, and an AP team lead released both blocks on ${AP.m.released}, two days before the run.`},
+    payRun(AP.a.run, AP.a.dueBy, 2, payM, {hit:'s1r2',
+      cap:`Released in time, the invoice is due on ${AP.a.due} like any other, so the ${AP.a.run} proposal takes it with its credit memo, which is due on the same date because it refers to the invoice: ${fn(IM.gross)} less ${fn(AP.m.cmGross)} is one payment of ${fn(AP.m.payNet)} AUD (SAP-confirmed).`}),
+    payRun(AP.a.run, AP.a.dueBy, 2, payM, {hit:'Release Proposal', chip:`Payment ${AP.m.pay} posted: ${fn(AP.m.payNet)} AUD to Marrowind`,
+      cap:`Accounts payable releases the proposal. Payment ${AP.m.pay} is ${fn(AP.m.payNet)} AUD, the contract price plus GST, on the due date. Had the block still been on, the run would have left the invoice out (SAP-confirmed).`}),
+    {v:'list', title:`Marrowind · PO ${P.po} · cleared items`, cols:['Document', 'Reference', 'Amount', 'Cleared by'],
+      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, `${AP.m.pay}<br><small>${AP.a.run}</small>`], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `${AP.m.pay}<br><small>${AP.a.run}</small>`]], hit:'r1',
+      cap:`Payment ${AP.m.pay} clears the invoice and the credit memo together (SAP-confirmed). Marrowind is paid on time, net of the credit memo, and nothing on the PO was changed to fit the invoice.`}
+  ],
+  a:[
+    apHome(`Friday ${AP.a.run} is a payment run day: Tavrell runs payments on Tuesday and Friday (Tavrell's set-up). Marrowind's ${AP.a.inv}, posted on ${AP.a.posted} as ${AP.a.doc}, is due today on ${AP.a.terms}-day terms.`, 'map'),
+    payRun(AP.a.run, AP.a.dueBy, 1, payA, {hit:'Edit Proposal',
+      cap:`The proposal holds one item: ${AP.a.inv}, ${fn(IA.gross)} AUD, due today. Each run pays the invoices that fall due before the next run (Tavrell's set-up), leaving out blocked ones (SAP-confirmed). The proposal can be edited before it is released (SAP-confirmed).`}),
+    payRun(AP.a.run, AP.a.dueBy, 1, payA, {hit:'Release Proposal', chip:`Payment ${AP.a.pay} posted: ${fn(IA.gross)} AUD to Marrowind`,
+      cap:`The officer checks the item and releases the proposal: payment ${AP.a.pay}, ${fn(IA.gross)} AUD, on the due date. Kestrel's ${AP.c.inv} is not in it: on ${AP.c.terms}-day terms it is not due until ${AP.c.due} (Tavrell's set-up).`},
+      {t:`Edit proposal · payment run ${AP.a.run}`, btns:['Release Proposal', 'Cancel']}),
+    payRun(AP.c.run, AP.c.dueBy, 1, [[esc(R.supTxt), AP.c.inv, {v:`${fn(IC.gross)} AUD`, s:'cat'}, AP.c.due]], {hit:'Release Proposal', chip:`Payment ${AP.c.pay} posted: ${fn(IC.gross)} AUD to Kestrel`,
+      cap:`Kestrel's ${AP.c.inv} falls due on Sunday ${AP.c.due}. Friday's run would fall on ${AP.c.runFrom}, New Year's Day, so it moves to the previous working day, Thursday ${AP.c.run} (Tavrell's set-up). That run pays it as ${AP.c.pay}.`},
+      {sub:`Company code 1200 · bank transfer · proposal · moved from ${AP.c.runFrom}`}),
+    {v:'list', title:`Purchase order ${P.po} · from requisition to payment`, cols:['Step', 'Document', 'Date'],
+      rows:[['Purchase requisition', P.pr, '29 Nov 2026'], ['Purchase order', P.po, '29 Nov 2026'], ['Service entry sheet', E.ses, E.entered], ['Goods receipt', E.mdoc, E.entered],
+        ['Supplier invoice', AP.a.doc, AP.a.posted], ['Payment', `<b>${AP.a.pay}</b>`, AP.a.run]], hit:'r5',
+      cap:`Visit 1 on PO ${P.po}, from requisition to payment: one document at each step (Inferred, not tested), and ${fn(IA.gross)} AUD paid on its due date, ${AP.a.due}.`}
+  ]
+};
+
+const BUILT = 7;  // every stage is built (C-T3, issue #73)
 const playerHTML = (key, left, right) => `<section class="panel wk-player" id="scPlayer">
     <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="polite"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${key}
       <span class="muted" style="font-size:.78rem">Simplified mock-ups of the screens, not SAP's own design.</span></div>
@@ -1218,7 +1375,7 @@ function stage2HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Order</th><th>Workflow</th><th>Start condition</th><th>Approvers</th></tr>
       ${WF.map(w => `<tr${w.n === '1' ? ' style="background:var(--accent-soft)"' : ''}><td>${w.n}</td><td>${esc(w.t)}</td><td>${esc(w.cond)}</td><td>${esc(w.who)}</td></tr>`).join('')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">A small business runs the same set-up with two workflows: the cost centre owner up to 50,000 AUD, then the managing director.</p>
+    <p style="margin-top:10px;font-size:.88rem">A small business runs the same set-up with two workflows, one for each approval level. Up to 50,000 AUD the cost centre owner approves; above 50,000 AUD the cost centre owner approves first, then the managing director.</p>
   </section>
 
   <section class="panel">
@@ -1238,7 +1395,7 @@ function stage3HTML(){
   const row = (a, b, c) => `<tr><td>${esc(a)}</td><td>${b}</td><td>${esc(c)}</td></tr>`;
   return `
   <section class="panel">
-    <div class="sc-head"><h2>Stage 3 · The purchase order</h2></div>
+    <div class="sc-head"><h2>Stage 3 · The purchase order</h2><span class="chip good">Reviewed</span></div>
     <p class="sc-lead" style="margin-top:8px">Once the approver releases the requisition, the facilities purchasing officer turns it into a purchase order in Create Purchase Order (ME21N), the same transaction they used before lean services. Adopting the requisition brings across the supplier, contract and price, so nothing is re-keyed. The supplier gets the PO by email, and the contract shows how much has been spent against it.</p>
     <div class="sc-who">
       <div><small>Purchase order</small><span><span class="mono">${P.po}</span> · ${fn(P.value)} AUD</span></div>
@@ -1287,7 +1444,7 @@ function stage4HTML(){
   const row = (a, b, c) => `<tr><td>${esc(a)}</td><td>${b}</td><td>${esc(c)}</td></tr>`;
   const head = `
   <section class="panel">
-    <div class="sc-head"><h2>Stage 4 · The service entry sheet</h2></div>
+    <div class="sc-head"><h2>Stage 4 · The service entry sheet</h2><span class="chip good">Reviewed</span></div>
     <p class="sc-lead" style="margin-top:8px">The supplier's invoice reaches accounts payable first. The requisitioner, who saw the work done, then records it as a lean service entry sheet against the PO: the sheet's name, the supplier's invoice number and the PO, then a line with the performance period and quantity. Create saves it, and Accept confirms the work. Tavrell runs no approval workflow on entry sheets, so accepting sets the status to Automatically Approved and posts the goods receipt at once. Accounts payable can then match the waiting invoice.</p>
     <div class="sc-who">
       <div><small>Entered and accepted by</small>${esc(P.who)}</div>
@@ -1355,32 +1512,200 @@ function stage4HTML(){
   <section class="panel sc-next">
     <div class="sc-soon"><b>Next: stage 5, the supplier invoice</b>
       <span class="muted" style="font-size:.86rem">Marrowind's invoice ${E.inv} has been waiting in accounts payable since ${E.invDate}. With the entry sheet accepted, it matches the PO and the goods receipt and can be posted.</span></div>
+    <a class="btn primary" href="#stage5">Go to stage 5</a>
   </section>`;
 }
-function laterHTML(i){
-  const s = STAGES[i];
-  const plan = {
-    1:['Rules set up in Manage Workflow for Purchase Requisitions: who approves by value, cost centre and material group, with no release strategy configuration.', 'The approver gets the item in My Inbox, on a phone if needed, and can approve, reject or ask a question.', `At ${fn(P.value)} AUD the item sits within a team leader's limit, so one step is enough.`],
-    2:['The catalog item has a supplier and an agreed price, so the PO can be created without a buyer touching it.', 'The PO line is a lean service line, ready for a service entry sheet.'],
-    4:['The invoice arrives before the entry sheet and waits in accounts payable. Once the sheet is accepted, it is matched to the PO and the goods receipt and posted.'],
-    5:['The payment run pays the invoice on Marrowind\'s 14-day terms.'],
-    6:['What the catalogue, flexible workflow and lean services saved, stage by stage.', 'How the same flow runs in a small business: one company code, two approval levels.']
-  }[i] || [];
-  return `<section class="panel"><div class="sc-head"><h2>Stage ${i + 1} · ${esc(s.t)}</h2><span class="chip">Coming next</span></div>
-    <p class="muted" style="margin-top:8px">This stage is coming in a later update. The outline so far:</p>
-    <ul class="j-list">${plan.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+function stage5HTML(){
+  const INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>', OK = '<span class="chip good">SAP-confirmed</span>';
+  const row = (a, b, c) => `<tr><td>${esc(a)}</td><td>${b}</td><td>${c}</td></tr>`;
+  const head = `
+  <section class="panel">
+    <div class="sc-head"><h2>Stage 5 · The supplier invoice</h2><span class="chip good">Reviewed</span></div>
+    <p class="sc-lead" style="margin-top:8px">Accounts payable keys each invoice in Create Supplier Invoice with the PO as reference. Because the entry sheet has been accepted, the system proposes what it received, and an invoice that agrees with it posts with a zero balance and no block (SAP-confirmed). An invoice billed above the contract price by more than Tavrell's PP tolerance posts too, but blocked for payment, until the price is put right and someone releases it (SAP-confirmed).</p>
+    <div class="sc-who">
+      <div><small>Who</small>Accounts payable, Tavrell Water</div>
+      <div><small>Supplier invoice</small><span><span class="mono">${AP.a.inv}</span>, received ${E.invDate}</span></div>
+      <div><small>Posted as</small><span><span class="mono">${AP.a.doc}</span> · ${fn(IA.gross)} AUD</span></div>
+      <div><small>Payment terms</small>${AP.a.terms} days, due ${AP.a.due} (Tavrell's set-up)</div>
+    </div>
+    <div class="sc-apps">${appChip('F0859')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell keys its invoices. An invoice capture tool can read the invoice and match it to the PO and entry sheet instead (Inferred, not tested).</p>
+    <p style="margin-top:10px;font-size:.88rem">The same two cases as stage 4: the visit on the catalogue PO, and the call-out on the enhanced limit PO.</p>
+    ${casesNav(4, [['A', 'Catalogue PO · visit 1 of 3'], ['C', 'Enhanced limit PO · a call-out']])}
+  </section>`;
+  const caseA = `
+  ${playerHTML('<div class="sc-key"><span><i class="k-cat"></i>Proposed by the system</span><span><i class="k-typed"></i>Typed by accounts payable</span><span><i class="k-guess"></i>Billed above the contract</span></div>',
+    [`Billed at ${fn(AP.m.price)} · blocked for price`, '', 'Posted blocked, contract checked, credit memo, released'], ['Billed at the contract price', 'acc', 'Header typed, receipt proposed, posted with no block'])}
+
+  <section class="panel">
+    <h3>The price block, step by step</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What happens</th><th>Label</th></tr>
+      ${row('Marrowind bills above the contract', `${AP.a.inv}: ${fn(IM.net)} + GST ${fn(IM.tax)} = <b>${fn(IM.gross)} AUD</b>, against ${fn(P.price)} on the PO and contract <span class="mono">${P.oa}</span> item ${P.oaItem}. The difference is ${fn(AP.m.diff)}.`, '')}
+      ${row('PP tolerance', `The lower of 2% of the line, <b>${fn(AP.m.tol)}</b>, or AUD ${AP.pp.cap}. ${fn(AP.m.diff)} is above it.`, SET)}
+      ${row('Posted, blocked for payment', `Document <span class="mono">${AP.m.doc}</span>. The invoice is in the books, but no payment run picks it up while it is blocked.`, OK)}
+      ${row('The buyer checks the contract', `Purchasing group <span class="mono">${P.pg}</span> checks ${P.oa} item ${P.oaItem}: ${fn(P.price)} AUD a visit. The contract is right, so Marrowind is asked for a credit memo. The PO is never changed to fit the invoice.`, '')}
+      ${row('Credit memo', `${AP.m.cm}: ${fn(AP.m.diff)} + GST ${fn(AP.m.cmTax)} = ${fn(AP.m.cmGross)} AUD, posted ${AP.m.cmPosted} against the same PO item as <span class="mono">${AP.m.cmDoc}</span>, with invoice reference <span class="mono">${AP.m.doc}</span>. It falls due with the invoice and reduces what the payment run pays. Because the invoice is still blocked, the credit memo is blocked too.`, OK)}
+      ${row('Block released', `An AP team lead releases it on ${AP.m.released}, without posting the invoice again. Not the officer who posted it: posting an invoice and releasing its block are kept apart.`, `${OK} ${SET}`)}
+      ${row('Credit memo block released', `Releasing the invoice does not free the credit memo, so the AP team lead releases <span class="mono">${AP.m.cmDoc}</span> as well, on ${AP.m.released}. Without it, the run pays the full ${fn(IM.gross)} AUD and the credit memo waits.`, INF)}
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Billed at the contract price, the same invoice posts first time as <span class="mono">${AP.a.doc}</span>: ${fn(IA.net)} + GST ${fn(IA.tax)} = <b>${fn(IA.gross)} AUD</b>, balance 0.00, no block. ${OK}</p>
+  </section>`;
+  const caseC = `
+  ${playerHTML('<div class="sc-key"><span><i class="k-cat"></i>Proposed by the system</span><span><i class="k-typed"></i>Typed by accounts payable</span></div>',
+    ['One line for the invoice total', '', 'Matches, but hours and rate unchecked'], ['Lines by hours and rate', 'acc', 'Two lines proposed and matched'])}
+
+  <section class="panel">
+    <h3>Kestrel's invoice on the limit line</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One line for the invoice total</th><th>Lines by hours and rate</th></tr>
+      <tr><td><b>Invoice</b></td><td colspan="2"><span class="mono">${AP.c.inv}</span>, ${AP.c.date}: ${fn(IC.net)} + GST ${fn(IC.tax)} = <b>${fn(IC.gross)} AUD</b>, posted as <span class="mono">${AP.c.doc}</span></td></tr>
+      <tr><td><b>Proposed from entry sheet ${L.ses}</b></td><td>1 AU at ${fn(L.value)} AUD</td><td>${L.hrs} H × ${fn(L.rate)} = ${fn(L.hrs * L.rate)} AUD, call-out ${fn(L.callout)} AUD</td></tr>
+      <tr><td><b>Can the hours and rate be checked?</b></td><td>No: the sheet was copied from the invoice</td><td>Yes: against the timesheet and Kestrel's rate sheet</td></tr>
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">Either way the invoice matches, because on a limit line with no contract the invoice is checked against what the accepted entry sheet received, and nothing checks the hours or the rate against a contract. ${INF} The detail has to go in at stage 4. Due on ${AP.c.due}, on Kestrel's ${AP.c.terms}-day terms. ${SET}</p>
+  </section>`;
+  return head + (S.case === 2 ? caseC : caseA) + `
+
+  <section class="panel sc-next">
+    <div class="sc-soon"><b>Next: stage 6, payment</b>
+      <span class="muted" style="font-size:.86rem">The ${AP.a.run} payment run in ${appChip('F0770')} pays Marrowind, the blocked invoice too once its block is released, net of the credit memo that refers to it (SAP-confirmed). Kestrel is not due yet and waits for the ${AP.c.run} run (Tavrell's set-up).</span></div>
+    <a class="btn primary" href="#stage6">Go to stage 6</a>
+  </section>`;
+}
+function stage6HTML(){
+  const INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>', OK = '<span class="chip good">SAP-confirmed</span>';
+  const row = (a, b, c, d) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
+  return `
+  <section class="panel">
+    <div class="sc-head"><h2>Stage 6 · Payment</h2><span class="chip good">Reviewed</span></div>
+    <p class="sc-lead" style="margin-top:8px">Tavrell pays its suppliers in payment runs on Tuesday and Friday, and a run that falls on a public holiday moves to the previous working day (Tavrell's set-up). Payment terms are ${AP.a.terms} days from the invoice date for Marrowind and ${AP.c.terms} days for Kestrel (Tavrell's set-up). Each run pays the invoices that fall due before the next run (Tavrell's set-up), leaving out any that are blocked; accounts payable checks the proposal in Manage Automatic Payments and releases it, and the payment posts (SAP-confirmed).</p>
+    <div class="sc-who">
+      <div><small>Who</small>Accounts payable officer, Tavrell Water</div>
+      <div><small>Payment run</small><span>Friday ${AP.a.run}, company code 1200, bank transfer</span></div>
+      <div><small>Paid to Marrowind</small><span><span class="mono">${AP.a.pay}</span> · ${fn(IA.gross)} AUD</span></div>
+      <div><small>Not due yet</small><span><span class="mono">${AP.c.inv}</span>, Kestrel, due ${AP.c.due}</span></div>
+    </div>
+    <div class="sc-apps">${appChip('F0770')}</div>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">After release, treasury approves the proposal and two people release the bank file (Tavrell's set-up); the demo does not model this step.</p>
+  </section>
+
+  ${playerHTML('<div class="sc-key"><span><i class="k-cat"></i>Proposed by the system</span></div>',
+    [`Blocked invoice, released ${AP.m.released}`, '', 'Joins the run with its credit memo, paid on time'], ['Paid on its due date', 'acc', `Proposal checked and released; Kestrel waits for ${AP.c.run}`])}
+
+  <section class="panel">
+    <h3>Three payments, two runs</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Run</th><th>What it pays</th><th>Payment</th><th>Label</th></tr>
+      ${row(`Friday ${AP.a.run}`, `Marrowind's <span class="mono">${AP.a.inv}</span>, document <span class="mono">${AP.a.doc}</span>, due ${AP.a.due}`, `<b>${fn(IA.gross)} AUD</b> as <span class="mono">${AP.a.pay}</span>`, INF)}
+      ${row(`Friday ${AP.a.run}, the mistake path`, `<span class="mono">${AP.a.inv}</span> at ${fn(IM.gross)} AUD, released ${AP.m.released}, less credit memo ${AP.m.cm}, ${fn(AP.m.cmGross)} AUD`, `<b>${fn(AP.m.payNet)} AUD</b> as <span class="mono">${AP.m.pay}</span>`, INF)}
+      ${row(`Thursday ${AP.c.run}, moved from Friday ${AP.c.runFrom}, New Year's Day`, `Kestrel's <span class="mono">${AP.c.inv}</span>, document <span class="mono">${AP.c.doc}</span>, due ${AP.c.due}`, `<b>${fn(IC.gross)} AUD</b> as <span class="mono">${AP.c.pay}</span>`, `${SET} ${INF}`)}
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h3>The details worth knowing</h3>
+    <ul class="j-list" style="margin-top:8px">
+      <li><b>Due before the next run.</b> Each run pays what falls due before the next one. The proposal shows this as its Due by date: Monday ${AP.a.dueBy} for the ${AP.a.run} run and Monday ${AP.c.dueBy} for the ${AP.c.run} run, each the day before the next Tuesday run. ${AP.a.inv}, due Friday ${AP.a.due} on Marrowind's ${AP.a.terms} days, is in the ${AP.a.run} run. ${AP.c.inv}, due Sunday ${AP.c.due} on Kestrel's ${AP.c.terms} days, waits for the ${AP.c.run} run. ${SET}</li>
+      <li><b>Public holidays.</b> The Friday run on ${AP.c.runFrom}, New Year's Day, moves to the previous working day, Thursday ${AP.c.run}. ${SET}</li>
+      <li><b>Blocked invoices wait.</b> A blocked invoice is not paid by the payment run until its block is released. ${OK} Released on ${AP.m.released}, Marrowind's overbilled invoice made the ${AP.a.run} run and was paid on time.</li>
+      <li><b>The credit memo nets off.</b> The credit memo refers to the invoice, so the payment run clears the two together and pays the net in one payment: ${fn(IM.gross)} less ${fn(AP.m.cmGross)} is ${fn(AP.m.payNet)} AUD. ${OK}</li>
+      <li><b>Check before release.</b> The payment run proposal can be edited before it is released. ${OK}</li>
+    </ul>
+  </section>
+
+  <section class="panel sc-next">
+    <div class="sc-soon"><b>Next: stage 7, what it adds up to</b>
+      <span class="muted" style="font-size:.86rem">All seven stages side by side: who did what, in which app, what it saved, and the evidence for each claim.</span></div>
+    <a class="btn primary" href="#stage7">Go to stage 7</a>
+  </section>`;
+}
+// The plan's Evidence table, row for row (docs/prd/lean-services-catalog-stages-5-7.md, "Evidence"). tools/scenario-check.js
+// reads that table and checks each claim, its label and its date on one row of stage 7, so a change there must be made here too.
+// [claim as the plan words it, 'ok' (SAP-confirmed) or 'inf' (Inferred, not tested), source and check date]
+const EVIDENCE = [
+  ['App IDs F0859 and F0770', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise (this page\'s app table); checked 29 Nov 2026'],
+  ['With a PO reference, the supplier invoice proposes what the entry sheet received, and an invoice whose amounts agree posts with a zero balance and no block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Working with Logistics Invoice Verification (items with a goods receipt not yet settled are proposed with quantity and amount) and Entering Invoices with Variances (within tolerance, not blocked); SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud: an approved entry sheet creates the goods receipt); checked 12 Dec 2026'],
+  ['A price difference above the PP tolerance posts the invoice but blocks it for payment', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances; checked 12 Dec 2026'],
+  ['A blocked invoice is not paid by the payment run until its block is released', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances (a blocked invoice is released in a separate step before it can be cleared for payment); checked 12 Dec 2026'],
+  ['A credit memo with the invoice as its invoice reference takes the invoice\'s payment terms, falls due with it and reduces the amount the payment run pays', 'ok', 'SAP Learning, Customizing Core Settings in Financial Accounting in SAP S/4HANA (Configuring Payment Terms and Cash Discounts: an invoice-related credit memo gets the invoice\'s terms and both are due on the same date); SAP KBA 2873609 (S/4HANA Cloud: items due on the same date are paid together by automatic payment); checked 12 Dec 2026'],
+  ['The payment run proposal can be edited before it is released', 'ok', 'SAP Learning, Processing Automatic Payments (Manage Automatic Payments) and Running the Payment Program (S/4HANA); checked 12 Dec 2026'],
+  ['A price difference within the PP tolerance (for example 795.00 on the 780.00 line) posts without a block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances (the 795.00 example uses Tavrell\'s tolerance); checked 12 Dec 2026'],
+  ['A blocked invoice\'s payment block is removed after posting, without posting the invoice again', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Releasing Blocked Invoices (Release Blocked Invoices deletes the payment block from the posted invoice); checked 12 Dec 2026'],
+  ['On case C\'s limit line, the invoice proposes what the accepted entry sheet received, and nothing checks the hours or the rate against a contract', 'inf', 'No SAP source found in SAP Learning or SAP KBAs for invoices on a limit item; checked 12 Dec 2026'],
+  ['A credit memo that refers to a blocked invoice is blocked too, and releasing the invoice does not release the credit memo', 'ok', 'SAP KBA 1781064 (SAP ERP and S/4HANA, public summary); checked 12 Dec 2026'],
+  ['The AP team lead can release the credit memo\'s block as well as the invoice\'s before the run', 'inf', 'No SAP source read: KBA 1781064 gives the fix only in the full note, which needs an SAP login; checked 12 Dec 2026'],
+  ['The payment run clears the invoice and the credit memo that refers to it together and pays the net in one payment', 'ok', 'SAP KBA 2873609 (S/4HANA Cloud: a credit memo that refers to the invoice is paid with it by automatic payment); SAP KBA 2490594 (SAP ERP and S/4HANA, public summary: supplier items that belong together are offset in one payment document); checked 12 Dec 2026'],
+  ['GST is worked out at 10% from the tax code entered on the invoice', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Applying Taxes (Create Supplier Invoice works out tax from the amounts and tax codes; the 10% is the tax code\'s rate); checked 12 Dec 2026'],
+  ['The invoice capture tool can read the invoice and match it to the PO and entry sheet (one line on stage 5)', 'inf', 'Not checked: the page names no product; checked 12 Dec 2026'],
+  ['With goods receipt based invoice verification on the PO item, an invoice waits until its entry sheet is accepted', 'ok', 'SAP KBA 3740601 (S/4HANA Cloud): with goods receipt based invoice verification the invoice needs an accepted entry sheet; checked 12 Dec 2026'],
+  ['An entry sheet only takes dates inside the PO period', 'ok', 'SAP KBA 3655589 (S/4HANA Cloud, Manage Service Entry Sheets); checked 12 Dec 2026'],
+  ['A limit entry sheet stops with an error when it takes the limit past the overall limit', 'ok', 'SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud); checked 12 Dec 2026']
+];
+function stage7HTML(){
+  const INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>', OK = '<span class="chip good">SAP-confirmed</span>';
+  const r3 = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
+  const r5 = (a, b, c, d, e) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${c}</td><td>${d}</td><td>${e}</td></tr>`;
+  const m = x => `<span class="mono">${x}</span>`;
+  return `
+  <section class="panel">
+    <div class="sc-head"><h2>Stage 7 · What it adds up to</h2><span class="chip good">Reviewed</span></div>
+    <p class="sc-lead" style="margin-top:8px">One grounds maintenance visit at Northgate, from the catalogue to the bank. The requisitioner picked the service from the Service Catalogue, so the supplier, the contract price and the G/L account came with it. Flexible workflow found the approver, the purchasing officer turned the requisition into PO ${m(P.po)} without re-keying it, and the requisitioner accepted the visit on an entry sheet with Marrowind's invoice number. Accounts payable posted the invoice against that receipt (SAP-confirmed), and the ${AP.a.run} payment run paid ${fn(IA.gross)} AUD on its due date (Inferred, not tested). When Marrowind billed above the contract, the invoice was blocked for price until a credit memo put it right (Inferred, not tested). Kestrel's call-out on the enhanced limit PO was paid in the ${AP.c.run} run (Tavrell's set-up).</p>
+  </section>
+
+  <section class="panel">
+    <h3>Stage by stage</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Stages 1 to 4 are not relabelled here; the labels and the evidence table below cover stages 5 and 6.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who</th><th>App</th><th>Document</th><th>What it saved</th></tr>
+      ${r5(`1 · ${STAGES[0].t}`, STAGES[0].who, `${esc(APP.F2229.n)} ${m('F2229')}`, `Requisition ${m(P.pr)}`, '4 fields typed instead of 9 free-text fields, 3 of them guesses; the supplier, contract, price and G/L account came with the catalogue item')}
+      ${r5(`2 · ${STAGES[1].t}`, STAGES[1].who, `${esc(APP.F0401A.n)} ${m('F0401A')}`, `Requisition ${m(P.pr)}, released`, 'The rules found the approver from the value and the cost centre; released in 88 minutes')}
+      ${r5(`3 · ${STAGES[2].t}`, STAGES[2].who, `Create Purchase Order ${m('ME21N')}`, `PO ${m(P.po)}`, 'The PO 25 minutes after approval with nothing re-keyed, against 6 working days for free text')}
+      ${r5(`4 · ${STAGES[3].t}`, STAGES[3].who, `${esc(APP.F2027.n)} ${m('F2027')}`, `Entry sheet ${m(E.ses)}, goods receipt ${m(E.mdoc)}`, 'The person who saw the work accepted it with the invoice number on the sheet, so accounts payable could match the waiting invoice')}
+      ${r5(`5 · ${STAGES[4].t}`, STAGES[4].who, `Create Supplier Invoice ${m('F0859')}`, `Invoice ${m(AP.a.doc)}`, `The receipt was proposed and the invoice posted with balance 0.00 and no block ${OK}; an invoice billed above the contract was blocked for price ${OK}`)}
+      ${r5(`6 · ${STAGES[5].t}`, STAGES[5].who, `${esc(APP.F0770.n)} ${m('F0770')}`, `Payment ${m(AP.a.pay)}`, `${fn(IA.gross)} AUD paid in the ${AP.a.run} run, on its due date; the blocked invoice was paid on time, net of the credit memo ${INF}`)}
+      ${r5(`7 · ${STAGES[6].t}`, STAGES[6].who, '—', '—', 'This summary, the triage table, the habits and the evidence behind every SAP claim on stages 5 and 6')}
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h3>When the flow stops</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">What to do when an invoice, an entry sheet or a limit gets stuck.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Label</th></tr>
+      ${r3('The invoice is blocked for price.', 'The buyer checks the contract price. If the contract is right, ask the supplier for a credit memo. If the contract is out of date, change the contract first, never the PO to fit the invoice. An AP team lead releases the block, never the buyer, and releases the credit memo\'s block too, because releasing the invoice does not free it (stage 5).', `${OK} ${SET} ${INF}`)}
+      ${r3('The invoice arrived before the entry sheet.', 'With goods receipt based invoice verification on the PO item, it waits in accounts payable. The requisitioner enters and accepts the sheet with the invoice number (stage 4), then accounts payable posts the invoice.', OK)}
+      ${r3('The work ran past the PO period.', 'The purchasing officer extends the PO period first; the entry sheet only takes dates inside it (stage 4).', OK)}
+      ${r3('A limit entry sheet stops with "exceeds the overall limit".', 'Raise the limit on the PO first (stage 4, case C).', OK)}
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h3>Habits worth keeping</h3>
+    <ul class="j-list">
+      <li>Buy from the catalogue so the price is on the PO.</li>
+      <li>Put the invoice number on every entry sheet.</li>
+      <li>Enter limit work by hours and rate, not one lump sum.</li>
+      <li>Clear blocks with a credit memo or a contract change, never by changing the PO to match the invoice.</li>
+    </ul>
+    <h3 style="margin-top:14px">In a small business</h3>
+    <p style="margin-top:6px;font-size:.88rem">The same flow in a small business: one company code, two approval levels. Up to 50,000 AUD the cost centre owner approves; above 50,000 AUD the cost centre owner approves first, then the managing director.</p>
+  </section>
+
+  <section class="panel">
+    <h3>Evidence behind stages 5 to 7</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Every claim stages 5 to 7 make about SAP, with its label and where and when it was checked.</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Claim</th><th>Label</th><th>Source</th></tr>
+      ${EVIDENCE.map(([c, l, s]) => `<tr><td>${esc(c)}</td><td>${l === 'ok' ? OK : INF}</td><td>${esc(s)}</td></tr>`).join('')}
+    </table></div>
+  </section>`;
 }
 function render(i){
   const v = document.getElementById('view');
   S.tok++;
-  S.frames = (i === 0 ? [S1, S1B, S1C][S.case] : i === 3 ? [S4, S4, S4C][S.case] : [S1, S2, S3, S4][i]) || null;
-  v.innerHTML = railHTML(i) + ([stage1HTML, stage2HTML, stage3HTML, stage4HTML][i] || (() => laterHTML(i)))();
+  S.frames = (i === 0 ? [S1, S1B, S1C][S.case] : i === 3 ? [S4, S4, S4C][S.case] : i === 4 ? [S5, S5, S5C][S.case] : i === 5 ? S6 : [S1, S2, S3, S4][i]) || null;
+  v.innerHTML = railHTML(i) + [stage1HTML, stage2HTML, stage3HTML, stage4HTML, stage5HTML, stage6HTML, stage7HTML][i]();
   window.scrollTo(0, 0);
   v.querySelectorAll('.sc-st').forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1); });
   v.querySelectorAll('.sc-case:not([disabled])').forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1) + 'abc'[+b.dataset.case]; });
   const p = document.getElementById('scPlay'); if (p){ S.idx = 0; p.onclick = onPlay; document.getElementById('scPrev').onclick = () => goStep(-1); document.getElementById('scNext').onclick = () => goStep(1); run(); }
 }
-function route(){ const m = /^#stage([1-7])([abc])?$/.exec(location.hash); S.case = m && (m[1] === '1' || m[1] === '4') && m[2] ? 'abc'.indexOf(m[2]) : 0; render(m ? +m[1] - 1 : 0); }
+function route(){ const m = /^#stage([1-7])([abc])?$/.exec(location.hash); S.case = m && (m[1] === '1' || m[1] === '4' || m[1] === '5') && m[2] ? 'abc'.indexOf(m[2]) : 0; render(m ? +m[1] - 1 : 0); }
 window.addEventListener('hashchange', route);
 route();
 </script>

@@ -438,6 +438,15 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-hb{display:flex;gap:6px;margin-top:4px}
 .ms-hb .ms-btn{flex:none;padding:2px 8px}
 .ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+/* Catalog page only (C-T4, issue #74): a mock screen table that runs past its frame gets data-fit from fitTables() in
+   lean-services-catalog.js, step by step until it fits. 1: cells, headers and values wrap between words, with narrower
+   padding; 2: header words may break; 3: cell words too. No other page's script sets data-fit. */
+.ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
+.ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
+.ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
+/* The label over each side of the player wraps instead of running past the panel when text is made wider (sc-lbl is set
+   only by the catalog page's script). */
+.wk-side .chip.sc-lbl{white-space:normal}
 /* EAM work order services scenario: loaded after lean-services-catalog.css, which holds the shared stage rail and mock screen styles. */
 .ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
 .sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
@@ -914,8 +923,8 @@ const S6 = {
 // Tavrell's lean service PO lines use goods-receipt-based invoice verification, so an invoice matches what the entry sheets received.
 const gst = v => Math.round(v * 10) / 100;
 const INV = [
-  {sup:SV[0].supTxt, supNo:SV[0].sup, inv:E[0].inv, date:'23 Jan 2027', po:A.po[0], ses:E[0].ses, qty:E[0].qty, net:E[0].value, doc:'5105602231', due:'22 Feb 2027', pay:'1500004812', run:'18 Feb 2027'},
-  {sup:SV[1].supTxt, supNo:SV[1].sup, inv:E[1].inv, date:'4 Feb 2027', po:A.po[1], ses:E[1].ses, qty:E[1].qty, net:E[1].value, doc:'5105602318', due:'6 Mar 2027', pay:'1500004907', run:'4 Mar 2027'}
+  {sup:SV[0].supTxt, supNo:SV[0].sup, inv:E[0].inv, date:'23 Jan 2027', po:A.po[0], ses:E[0].ses, qty:E[0].qty, net:E[0].value, doc:'5105602231', due:'6 Feb 2027', pay:'1500004812', run:'5 Feb 2027'},
+  {sup:SV[1].supTxt, supNo:SV[1].sup, inv:E[1].inv, date:'4 Feb 2027', po:A.po[1], ses:E[1].ses, qty:E[1].qty, net:E[1].value, doc:'5105602318', due:'6 Mar 2027', pay:'1500004907', run:'5 Mar 2027'}
 ];
 INV.forEach(x => { x.tax = gst(x.net); x.gross = x.net + x.tax; });
 // The limit line from stage 6: Ironbark's subfloor repair, recorded on an entry sheet as unplanned lines, then invoiced.
@@ -956,10 +965,10 @@ const S7 = {
     invPage({sub:'New'}, [{fields:invHead(INV[1], 1)}, invItems([['10', INV[1].ses, INV[1].qty, {v:`${fn(INV[1].net)} AUD`, s:'cat'}]], '0.00 AUD')], {type:2, hit:'Post', chip:`Supplier invoice ${INV[1].doc} posted`,
       cap:`Kestrel's ${INV[1].inv} matches entry sheet ${INV[1].ses} the same way. Price, quantity and receipt agree, so nobody has to release it.`}),
     {v:'op', title:'Manage Automatic Payments', head:{t:`Payment run ${INV[0].run} · Tavrell Water`, sub:'Company code 1200 · payment method bank transfer · proposal', btns:['Release Proposal', 'Edit Proposal']}, tabs:['Proposal', 'Exceptions', 'Log'], tab:0,
-      secs:[{fields:[fld('Due by', '25 Feb 2027', 'cat'), fld('Items in proposal', '1', 'cat'), fld('Exceptions', '0', 'cat')]},
+      secs:[{fields:[fld('Due by', '8 Feb 2027', 'cat'), fld('Items in proposal', '1', 'cat'), fld('Exceptions', '0', 'cat')]},
         {t:'Proposal items', table:{cols:['Supplier', 'Invoice', 'Amount', 'Due'], rows:[[esc(INV[0].sup), INV[0].inv, `${fn(INV[0].gross)} AUD`, INV[0].due]]}}],
       hit:'Release Proposal', chip:`Payment ${INV[0].pay} posted: ${fn(INV[0].gross)} AUD to Marrowind`,
-      cap:`Tavrell pays on 30-day terms in a weekly run. The ${INV[0].run} run picks up Marrowind, due on ${INV[0].due}. Kestrel is not due yet and goes in the ${INV[1].run} run.`},
+      cap:`Tavrell pays Marrowind on 14-day terms and Kestrel on 30-day terms, in two payment runs a week, Tuesday and Friday. Each run pays what falls due before the next one, so the Friday ${INV[0].run} run picks up Marrowind, due on Saturday ${INV[0].due}. Kestrel is not due yet and goes in the Friday ${INV[1].run} run.`},
     {v:'list', title:`Order ${T.order} · document flow`, cols:['Line', 'Entry sheet', 'Invoice', 'Payment'],
       rows:INV.map((x, j) => [`${esc(SV[j].short)}<br><small>PO ${x.po}</small>`, x.ses, `${x.doc}<br><small>${fn(x.gross)} AUD</small>`, `${x.pay}<br><small>${x.run}</small>`]), hit:'r1',
       cap:'Each service line runs from requisition to payment with one document at each step, and the order shows all of them.'}
@@ -980,7 +989,7 @@ const S8 = {
   b:[
     wo(3, [{t:'Operations (2)', table:{cols:['Operation', 'Description', 'Control key', 'Work', 'Confirmed'], rows:[['0010', esc(T.op10), 'PM01 Internal', '8 H', {v:'0 H', s:'guess'}], ['0020', esc(T.op20), 'PM02 External', '0 H', 'Services received']]}}, tecoInfo],
       {type:1, hit:'Set System Status', chip:`Order ${T.order} technically completed (TECO)`,
-       cap:`Both contractors are paid, so the planner completes the order technically on ${K.teco}. Nobody confirmed the crew's 7.5 hours on operation 0010.`}, 'REL', WO_BTNS),
+       cap:`Both contractors' services are received and invoiced, so the planner completes the order technically on ${K.teco}. Nobody confirmed the crew's 7.5 hours on operation 0010.`}, 'REL', WO_BTNS),
     wo(5, [costs(0)], {hit:'s00_2',
       cap:`The order shows the contractors and nothing for Tavrell's own crew. PS-02's maintenance cost for the quarter is understated by ${fn(K.actLab)} AUD, and the work centre shows no actual hours for the day.`}, 'TECO', ['Save', 'Set System Status']),
     wo(5, [costs(0), {t:'Set System Status', fields:[fld('Status', 'Complete (Business)', 'typed')]}], {type:1, hit:'Set System Status', bad:1,
@@ -1014,12 +1023,12 @@ const S8 = {
 /* ---------- stages 7 and 8: pay the contractors, then close the order ---------- */
 function stage7HTML(){
   const row = (a, b) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td></tr>`;
-  return `${lead(7, 'Invoice and payment', '', `The contractors invoice. Accounts payable enters each invoice against its PO, and because Tavrell's lean service lines are invoiced against what was received, the system proposes exactly what the planner accepted on the entry sheets. Planned lines match straight away. A limit line has nothing to match until someone records the work, so its invoice waits for the entry sheet. The weekly payment run then pays whatever is due.`)}
+  return `${lead(7, 'Invoice and payment', '', `The contractors invoice. Accounts payable enters each invoice against its PO, and because Tavrell's lean service lines are invoiced against what was received, the system proposes exactly what the planner accepted on the entry sheets. Planned lines match straight away. A limit line has nothing to match until someone records the work, so its invoice waits for the entry sheet. One of Tavrell's two payment runs a week, Tuesday and Friday, then pays whatever is due.`)}
     <div class="sc-who">
       <div><small>Who</small>Accounts payable, Tavrell Water</div>
       <div><small>Planned lines</small><span>${INV[0].inv} Marrowind ${fn(INV[0].gross)} AUD, ${INV[1].inv} Kestrel ${fn(INV[1].gross)} AUD</span></div>
       <div><small>Limit line</small><span>${L.inv} Ironbark ${fn(L.gross)} AUD, on PO <span class="mono">${L.po}</span></span></div>
-      <div><small>Payment terms</small>30 days, weekly payment run</div>
+      <div><small>Payment terms</small>Marrowind 14 days, Kestrel 30 days. Two payment runs a week, Tuesday and Friday</div>
     </div>
     <div class="sc-apps">${appChip('F0859')}${appChip('F2027')}${appChip('F0770')}</div>
   </section>
@@ -1218,7 +1227,7 @@ function stage9HTML(){
       ${r4('4 · Approval and PO', 'Approver and buyers', 'Found the approver from the order, routed each line to its purchasing group', 'Two approvals, two POs checked')}
       ${r4('5 · Entry sheet', 'Planner', 'Order and G/L account from the PO, receipt posted to the order', 'Name, invoice, period and quantity for each job')}
       ${r4('6 · Corrective order', 'Planner', 'Contract price, requisitions for both lines', 'The services, the limit and its dates')}
-      ${r4('7 · Invoice and payment', 'Accounts payable', 'Proposed what the entry sheets received, matched price and quantity, picked due invoices for the run', 'Invoice headers typed, the limit line recorded before invoicing, one proposal released')}
+      ${r4('7 · Invoice and payment', 'Accounts payable', 'Proposed what the entry sheets received, matched price and quantity, picked due invoices for each of the two payment runs a week (Marrowind 14 days, Kestrel 30 days)', 'Invoice headers typed, the limit line recorded before invoicing, one proposal released')}
       ${r4('8 · Close', 'Technician and planner', 'Labour cost from the activity rate, call 2 completed in the plan, costs settled to the cost centre', 'Hours confirmed, technical completion, business completion')}
     </table></div>
     <div class="sc-tbl-wrap" style="margin-top:12px"><table class="sc-tbl"><tr><th>For PS-02 in a year (four calls)</th><th>Long text only</th><th>Services on the task list</th></tr>
