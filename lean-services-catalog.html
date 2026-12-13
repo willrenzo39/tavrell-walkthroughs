@@ -534,15 +534,15 @@ const S1 = {
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2, type:2,
       secs:[{t:'Item 10 · free-text service', fields:[
         fld('Item description', 'Mow and edge grounds, Northgate', 'typed'), fld('Product type group', 'Service (2)', 'typed'), fld('Material group', P.ft.mg, 'guess'),
-        fld('Quantity', `${P.qty} EA`, 'typed'), fld('Valuation price', `${fn(P.ft.price)} AUD (estimate)`, 'guess'), fld('Desired vendor', 'None: let purchasing find one', 'guess'),
+        fld('Quantity', `${P.qty} EA`, 'typed'), fld('Valuation price', `${fn(P.ft.price)} AUD (estimate)`, 'guess'), fld('Desired vendor', 'None: no quote, no supplier named', 'guess'),
         fld('Account assignment', 'Cost center (K)', 'typed'), fld('Start and end date', P.period, 'typed'), fld('Cost center', P.kostl, 'typed')]}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
-      cap:'Free text: nine fields typed by hand, and three of them are guesses: the material group, the price and the supplier.'},
+      cap:'Free text: nine fields typed by hand, and three of them are guesses: the material group, the price and the supplier. Finding the supplier and getting the quote is the requisitioner\'s job, and here it is left undone.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2,
       secs:[{t:'Items (1)', warn:1, info:'The table contains warnings: no source of supply.', table:{cols:['Item', 'Material group', 'Purchasing group', 'G/L account', 'Source of supply'],
         rows:[['10 Mow and edge grounds', {v:P.ft.mg, s:'guess'}, `${P.ft.pg} ${esc(P.ft.pgTxt)}`, `${P.ft.gl} ${esc(P.ft.glTxt)}`, 'None']]}}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'s00_3', bad:1, chip:'Wrong buyers, wrong G/L account',
-      cap:`The guessed material group sends the item to the general MRO buyers and to G/L ${P.ft.gl} ${P.ft.glTxt}. With no supplier, a buyer has to source it before any PO.`}
+      cap:`The guessed material group sends the item to the general MRO buyers and to G/L ${P.ft.gl} ${P.ft.glTxt}. With no supplier named, a buyer has to do the sourcing the requisitioner skipped before any PO.`}
   ],
   a:[
     {v:'home', title:'Home', items:[{k:'cat', label:'Service Catalogue'}, {k:'prof', label:'Manage Purchase Requisition Professional'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'ses', label:'Manage Service Entry Sheets - Lean Services'}], hit:'cat',
@@ -821,7 +821,7 @@ const S3 = {
       cap:'The free-text request is approved too, but it has no supplier and a guessed material group, so it lands with the general maintenance buyers before anyone can order it.'},
     {v:'list', title:'Before the buyer can raise a PO', cols:['Step', 'Typical time'],
       rows:[['Pass it to the facilities buyers', '1 day'], ['Ask suppliers for quotes', '3 to 5 days'], ['Correct the material group and G/L account', 'On the PO'], ['Key supplier, price and terms', '20 minutes']], hit:'r1', bad:1, chip:'PO 6 working days after approval',
-      cap:'The buyer has to find a supplier and a price that the catalog item already had, and fix the material group the requisitioner guessed.'},
+      cap:'The buyer has to do the requisitioner\'s sourcing, finding a supplier and a price that the catalog item already had, and fix the material group the requisitioner guessed.'},
     {v:'form', title:'Create Purchase Order (ME21N) · keyed by hand', items:[
       fld('Supplier', `${P.sup} ${P.supTxt}`, 'typed'), fld('Net price', `${fn(P.price)} AUD`, 'typed'), fld('Material group', `${P.mg} (corrected)`, 'typed'), fld('Outline agreement', 'None: not linked to the contract', 'guess')],
       btns:['Order'], hit:'Order', type:2,
