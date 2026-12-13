@@ -10,7 +10,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a sticky control bar (version switch + tabs) over a ledger-like workspace; tiles summarise, a side drawer explains the SAP source. */
 :root{
   --bg:#F3F5F7; --surface:#FFFFFF; --sunken:#EAEEF2; --ink:#16202A; --muted:#5A6573; --line:#D9DFE6;
   --accent:#0D6B66; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --mark:#B4530E;
@@ -46,7 +45,6 @@ button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 
-/* header */
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
 .top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px 10px}
 .brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
@@ -84,7 +82,6 @@ select,input[type=number],input[type=text]{background:var(--surface);border:1px 
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .section-head p{color:var(--muted);font-size:.85rem}
 
-/* KPI tiles */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tile.off{background:transparent;border-style:dashed}
@@ -109,7 +106,6 @@ select,input[type=number],input[type=text]{background:var(--surface);border:1px 
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 
-/* tables */
 .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
 table{border-collapse:collapse;width:100%;font-size:.82rem}
 th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
@@ -126,7 +122,6 @@ td.wrap{white-space:normal;min-width:220px}
 .bar-row .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;min-width:9ch}
 .dr{color:var(--ink)} .cr{color:var(--mark)}
 
-/* drawer */
 .scrim{position:fixed;inset:0;background:rgba(10,16,20,.42);z-index:40}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
 .drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
@@ -138,7 +133,6 @@ dl.src dd{margin:0}
 @media (max-width:520px){dl.src{grid-template-columns:1fr}dl.src dt{margin-top:6px}}
 .note{font-size:.82rem;color:var(--muted);background:var(--sunken);border-radius:6px;padding:10px 12px}
 
-/* document flow */
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .doc{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
 .doc .kind{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -162,7 +156,6 @@ dl.src dd{margin:0}
 footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:.8rem}
 @media (prefers-reduced-motion:no-preference){.tile,.doc{transition:border-color .15s}}
 .tile:hover:not(.off){border-color:var(--accent)}
-/* role walkthroughs */
 .wk-step{display:flex;flex-direction:column;gap:12px}
 .wk-head{display:flex;gap:12px;align-items:flex-start}
 .wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
@@ -172,7 +165,6 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
 .wk-ch,.wk-stuck{font-size:.85rem;overflow-wrap:anywhere}
 .wk-stuck{color:var(--muted)}
 .wk-stuck b,.wk-ch b{color:var(--ink)}
-/* walkthrough player: simplified mock screens */
 .wk-player{display:flex;flex-direction:column;gap:12px}
 .wk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .wk-pills{display:inline-flex;gap:4px}
@@ -238,7 +230,6 @@ footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--mute
 @keyframes msHit{0%{box-shadow:0 0 0 0 rgba(232,163,23,.7)}100%{box-shadow:0 0 0 10px rgba(232,163,23,0)}}
 @media (prefers-reduced-motion:reduce){.ms,.ms-hit{animation:none}.ms-cur{transition:none}}
 @media (max-width:520px){.ms-wrap{height:320px}.ms-row{grid-template-columns:1fr}.ms-l{font-size:10px}}
-/* triage scenarios */
 .wk-player,.tr-scn{scroll-margin-top:150px}
 a.chip{text-decoration:none}
 a.chip:hover{text-decoration:underline}
@@ -259,7 +250,6 @@ a.chip:hover{text-decoration:underline}
 .ms-tdesc{margin-top:8px;background:#fff;border:1px solid #e0dbd0;border-radius:4px;padding:6px 8px;font-style:italic}
 .ms-status.bad{color:#b42318}
 .ms-toast.err{background:#b42318;left:auto;right:10px}
-/* guided journey */
 .j-top{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
 .j-chs,.j-bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 .j-chs span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -302,9 +292,8 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 </style>
 
 <style>
-/* Lean services scenario: a stage rail over one stage at a time. Mock screens reuse the .ms classes from the main page. */
 .sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  /* phones: every stage tab shows at once, two to a row, instead of a strip that hides the rest off to the right */
+@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  
 .sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
 .sc-st small{color:var(--muted);font-size:.72rem}
 .sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
@@ -321,7 +310,6 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .sc-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
 .sc-key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px;font-style:normal}
 .sc-count{font-size:.82rem;font-weight:600}
-/* field states on the mock screens */
 .ms-v.cat{background:#eef3f6;color:#3d4d59;border-style:dashed}
 .ms-v.typed{border-color:#2a6f9e;box-shadow:inset 3px 0 0 #2a6f9e}
 .ms-v.guess{border-color:#c98a14;background:#fff7e6;box-shadow:inset 3px 0 0 #c98a14}
@@ -341,7 +329,6 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
 .ms-2col .ms-row{grid-template-columns:minmax(64px,34%) 1fr}
 .ms-note{margin-top:8px;font-size:11px;color:#4a545c}
-/* the material group to G/L chain */
 .sc-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:12px}
 .sc-node{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;min-width:0;font-size:.84rem}
 .sc-node small{color:var(--muted);font-size:.72rem}
@@ -372,7 +359,6 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .sc-ctl{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
 .sc-ctl #scPlay{min-width:84px}
 .sc-step{font-size:.8rem;color:var(--muted);min-width:76px;text-align:center}
-/* Fiori-style screens (Horizon look): white shell bar, list report and object page */
 .ms-shell{background:#fff;color:#1d2d3e;border-bottom:1px solid #e1e4e8;font-weight:600}
 .ms-search{background:#eff1f2;color:#556b82}
 .ms-logo{background:linear-gradient(135deg,#1b90ff,#0a6ed1)}
@@ -439,7 +425,10 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-hb{display:flex;gap:6px;margin-top:4px}
 .ms-hb .ms-btn{flex:none;padding:2px 8px}
 .ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
-/* EAM work order services scenario: loaded after lean-services-catalog.css, which holds the shared stage rail and mock screen styles. */
+.ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
+.ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
+.ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
+.wk-side .chip.sc-lbl{white-space:normal}
 .ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
 .sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
 .sc-tbl a{color:var(--accent)}
@@ -461,19 +450,12 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 
 <footer class="wrap">
   <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
+  <p>Tavrell is fictional. Built from public SAP information only. No employer data. Views are my own.</p>
 </footer>
 
 <script>
 "use strict";
-/* An infrastructure project bought on enhanced limits: a signed lump-sum contract broken into milestones, one
-   enhanced limit (item category E) line per milestone on the requisition and PO, no price on the PO, and the
-   spend tracked against each line as the contractor claims. All eight stages are built (stages 2 to 7 in two cases).
-   Mock screens are simplified for teaching, not copies of SAP's design.
-   The screen and player helpers below are the same as in lean-services-catalog.js. */
 
-/* ---------- the project, the contract and the milestones ---------- */
-// Company code 1200 and the Northgate UV project come from the main demo (WBS C-1200-NG-UV, capex to G/L 160000,
-// purchasing group C01). The supplier, contract and documents are new to this page and fictional.
 const P = {
   cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', who:'Contracts officer, capital projects',
   proj:'C-1200-NG-UV', projTxt:'Northgate UV disinfection upgrade', wbs:'C-1200-NG-UV.02', wbsTxt:'Civil and structural works',
@@ -490,7 +472,6 @@ const M = [
 ];
 const TOTAL = M.reduce((s, m) => s + m.v, 0);
 
-// Apps named on this page, checked on help.sap.com (S/4HANA 2025 FPS02 on-premise) or the Fiori apps reference library, 29 Nov to 2 Dec 2026.
 const APP = {
   F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the signed contract and its milestone items. Checked on help.sap.com (2025 FPS02) on 2 Dec 2026.'},
   F2229:{n:'Manage Purchase Requisition Professional', note:'Stage 2: limit items are created in the Limit Items section.'},
@@ -515,19 +496,14 @@ const STAGES = [
   {t:'What it adds up to', who:'Everyone'}
 ];
 
-/* ---------- mock screens and player (same as lean-services-catalog.js) ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
 
-/* ---------- mock screens ---------- */
-// Frame: {v:'home'|'search'|'form'|'list'|'inbox', title, items, q, res, cols, rows, btns, two, note, chip, hit, cap}
-// A form field is {label, value, s} where s is 'cat' (filled by the catalog), 'typed' or 'guess'.
 const fld = (label, value, s) => ({label, value, s});
-// A cell or field value can be text, or {v, s} where s is a field state ('cat', 'typed', 'guess').
 const cellHTML = (c, k) => (c && typeof c === 'object') ? `<span class="ms-v ${c.s || ''}" data-k="${k}">${esc(c.v)}</span>` : `<span data-k="${k}">${c ?? ''}</span>`;
 const tableHTML = (t, pre) => `<table class="ms-tab ms-ftab"><tr>${t.sel !== undefined ? '<th class="ms-cb"></th>' : ''}${t.cols.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${t.rows.map((r, j) => `<tr data-k="${pre}r${j}"${t.sel === j ? ' class="on"' : ''}>${t.sel !== undefined ? `<td class="ms-cb" data-k="${pre}c${j}"><i${t.sel === j ? ' class="on"' : ''}></i></td>` : ''}${r.map((c, m) => `<td>${cellHTML(c, `${pre}${j}_${m}`)}</td>`).join('')}</tr>`).join('')}</table>`;
 const ofields = (fs, pre) => `<div class="ms-og">${fs.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="${pre}${j}">${x.s === 'att' ? '&#128206; ' : ''}${esc(x.value)}</span></div>`).join('')}</div>`;
-function fioriHTML(f){  // Fiori list report ('lr') or object page ('op'), laid out like the S/4HANA screens
+function fioriHTML(f){
   if (f.v === 'lr') return `<div class="ms-fb"><b class="ms-var">Standard &#9662;</b><div class="ms-fbr">${f.filters.map((x, j) => `<div class="ms-of"><span class="ms-l">${esc(x.label)}${x.req ? ' *' : ''}</span><span class="ms-v${x.s ? ' ' + x.s : ''}" data-k="fl${j}">${esc(x.value)}</span></div>`).join('')}<span class="ms-btn ms-emph" data-k="go">Go</span></div></div>
     <div class="ms-card"><div class="ms-ct"><b>${esc(f.table.title)}</b><span class="ms-tbar">${(f.tbtns || []).map(b => `<span class="ms-lnk" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span></div>${f.table.rows.length ? tableHTML(f.table, 't') : `<div class="ms-empty">${esc(f.table.empty || 'To start, set the relevant filters and choose "Go".')}</div>`}</div>`;
   const head = `<div class="ms-oph"><b>${esc(f.head.t)}</b><small>${esc(f.head.sub || '')}</small>${f.head.btns ? `<span class="ms-hb">${f.head.btns.map((b, j) => `<span class="ms-btn${j === 0 ? ' ms-emph' : ''}" data-k="${esc(b)}">${esc(b)}</span>`).join('')}</span>` : ''}<div class="ms-anc">${f.tabs.map((t, j) => `<span${j === f.tab ? ' class="on"' : ''}>${esc(t)}</span>`).join('')}</div></div>`;
@@ -549,17 +525,15 @@ function screenHTML(f){
   else if (f.v === 'lr' || f.v === 'op') body = fioriHTML(f);
   else body = `<div class="${f.two ? 'ms-2col' : 'ms-form'}">${fields}</div>${f.note ? `<div class="ms-note">${esc(f.note)}</div>` : ''}${btns ? `<div class="ms-btns right">${btns}</div>` : ''}`;
   const dlg = f.dlg ? `<div class="ms-dlg"><div class="ms-dbox"><b>${esc(f.dlg.t)}</b><span class="ms-l">Note to the requisitioner (optional)</span><span class="ms-v">${esc(f.dlg.note)}</span><div class="ms-btns right">${f.dlg.btns.map(b => `<span class="ms-btn" data-k="d-${esc(b)}">${esc(b)}</span>`).join('')}</div></div></div>` : '';
-  const chip = f.chip ? `<div class="ms-toast${f.bad ? ' err' : ''}"${f.hit ? ' style="opacity:0"' : ''}>${esc(f.chip)}</div>` : '';  // shown after the click
+  const chip = f.chip ? `<div class="ms-toast${f.bad ? ' err' : ''}"${f.hit ? ' style="opacity:0"' : ''}>${esc(f.chip)}</div>` : '';
   return `<div class="ms flp"><div class="ms-shell"><span class="ms-logo"></span><span>${esc(f.title)} &#9662;</span><span class="ms-search">Search in: Apps</span><span class="ms-av"></span></div><div class="ms-body${f.v === 'lr' || f.v === 'op' ? ' flush' : ''}">${body}</div>${footHTML(f)}${dlg}${vhHTML(f)}${pickHTML(f)}${chip}</div>`;
 }
 
 
-/* ---------- player ---------- */
-// Both sides move one step at a time, so Pause, Back and Next can stop on any step for review.
 const S = {tok:0, idx:0, paused:false, running:0, frames:null, case:0};
 const reduceMotion = () => { try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function wait(ms){  // a pausable wait; it gives up when the run it belongs to is replaced
+async function wait(ms){
   const t = S.tok; let left = ms;
   while (left > 0){ if (t !== S.tok) return; await sleep(Math.min(left, 60)); if (!S.paused) left -= 60; }
 }
@@ -569,17 +543,17 @@ function pointAt(host, el){
   const cursor = host.querySelector('.ms-cur'), hr = host.querySelector('.ms-wrap').getBoundingClientRect(), r = el.getBoundingClientRect();
   cursor.style.opacity = '1'; cursor.style.transform = `translate(${r.left - hr.left + Math.min(r.width / 2, 60)}px, ${r.top - hr.top + r.height / 2}px)`;
 }
-function drawFrame(host, fr, n){  // a side shorter than the others stays on its last frame
+function drawFrame(host, fr, n){
   const k = Math.min(n, fr.length - 1), f = fr[k];
   host.querySelector('.ms-stage').innerHTML = screenHTML(f);
   host.querySelector('.ms-cap').textContent = `${k + 1}/${fr.length} · ${f.cap}`;
   return {f, fresh: n < fr.length};
 }
-function land(el){  // the click lands: highlight it, and a tick box ticks its line
+function land(el){
   el.classList.add('ms-hit');
   if (el.classList.contains('ms-cb')){ el.querySelector('i').classList.add('on'); el.parentElement.classList.add('on'); }
 }
-function showStill(host, fr, n){  // the end state of a step: values filled, the click made, the message shown
+function showStill(host, fr, n){
   const {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage');
   const el = f.hit && stage.querySelector(`[data-k="${f.hit}"]`);
   host.querySelector('.ms-cur').style.opacity = el ? '1' : '0';
@@ -589,7 +563,7 @@ function showStill(host, fr, n){  // the end state of a step: values filled, the
 async function animateStep(host, fr, n){
   if (n >= fr.length) return;
   const t0 = S.tok, quick = reduceMotion(), {f} = drawFrame(host, fr, n), stage = host.querySelector('.ms-stage'), cursor = host.querySelector('.ms-cur');
-  if (f.type && !quick){  // the user fills in the typed fields one by one
+  if (f.type && !quick){
     const hr0 = host.querySelector('.ms-wrap').getBoundingClientRect();
     const boxes = [...stage.querySelectorAll('.ms-v.typed, .ms-v.guess')], vals = boxes.map(b => b.textContent);
     boxes.forEach(b => { b.textContent = ''; });
@@ -633,11 +607,11 @@ async function run(){
 }
 function onPlay(){
   const v = document.getElementById('scPlayer');
-  if (S.running === S.tok){ S.paused = !S.paused; setCtl(); return; }  // pause or carry on
+  if (S.running === S.tok){ S.paused = !S.paused; setCtl(); return; }
   if (v.dataset.done === '1') S.idx = 0;
   run();
 }
-function goStep(d){  // stop the play-through and show the end state of the chosen step
+function goStep(d){
   const v = document.getElementById('scPlayer'), N = steps();
   S.tok++; S.running = 0; S.paused = false; delete v.dataset.done;
   S.idx = Math.max(0, Math.min(N - 1, S.idx + d));
@@ -656,7 +630,6 @@ function railHTML(cur){
   return `<nav class="sc-rail" aria-label="Stages">${STAGES.map((s, i) => `<button type="button" class="sc-st${i >= BUILT ? ' todo' : ''}" data-st="${i}"${i === cur ? ' aria-current="step"' : ''}><small>Stage ${i + 1} · ${esc(s.who)}</small><b>${esc(s.t)}</b></button>`).join('')}</nav>`;
 }
 
-/* ---------- stage 1: the signed contract, broken into milestones, and the project it is charged to ---------- */
 const CT_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
 const ctHead = {t:`Purchase Contract ${P.oa}`, sub:`${P.oaTxt} · Status Released`, btns:['Edit', 'Copy']};
 const ct = (tab, secs, extra) => Object.assign({v:'op', title:'Manage Purchase Contracts', head:ctHead, tabs:CT_TABS, tab, secs}, extra);
@@ -694,9 +667,7 @@ const S1 = {
 };
 
 
-/* ---------- stage 2: the requisition, one limit line per milestone (case A) or one for the contract (case B) ---------- */
-// Left side, both cases: the habit of one requisition per job that keeps getting new lines. Right side: raised once at award.
-function casesNav(st, CASES){  // case tabs of a stage; data-case is the case letter's place in 'abc'
+function casesNav(st, CASES){
   return `<nav class="sc-cases" aria-label="Cases">${CASES.map(c => { const j = 'abc'.indexOf(c[0].toLowerCase()); return `<button type="button" class="sc-case" data-st="${st}" data-case="${j}"${j === S.case ? ' aria-current="true"' : ''}><small>Case ${c[0]}</small><b>${esc(c[1])}</b></button>`; }).join('')}</nav>`;
 }
 const CASES = [['A', 'One limit line per milestone'], ['B', 'One limit line for the contract']];
@@ -708,7 +679,6 @@ const prTile = cap => ({v:'home', title:'Home · project engineer', items:[{k:'p
 const prHdr = (lim, extra) => Object.assign({v:'op', title:'Manage Purchase Requisition Professional', head:prNew, tabs:PR_TABS, tab:0,
   secs:[{fields:[fld('Purchase requisition description', PR_DESC, 'typed'), fld('Document type', 'Purchase Requisition (NB)', 'cat'), fld('Automatic source determination', 'No', 'cat')]},
     {t:'Limit Items (0)', btns:['Create'], empty:'No items available.'}], foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', type:1}, extra);
-// A limit item's General Information, as in Manage Purchase Requisition Professional.
 const limGen = (desc, v, st) => [fld('Product type group', 'Service (2)', 'cat'), fld('Item category', 'Enhanced Limits', 'cat'), fld('Plant *', '1201', st),
   fld('Account assignment category', 'Project (P)', st), fld('Item description', desc, st), fld('Overall limit', `${fn(v)} AUD`, st), fld('Expected value', `${fn(v)} AUD`, st),
   fld('Material group', `${P.mg} ${P.mgTxt}`, st), fld('Desired vendor', `${P.sup} ${P.supTxt}`, st), fld('Purchase contract', P.oa, st)];
@@ -726,7 +696,6 @@ const prDone = (rows, extra) => Object.assign({v:'op', title:'Manage Purchase Re
 const mRow = m => [m.i, esc(m.t), P.mg, `${fn(m.v)} AUD`, `${fn(m.v)} AUD`, P.wbs];
 const B_DESC = `${P.oaTxt}, M1 to M${M.length}`;
 
-// The growing requisition: lines from earlier milestones, variations and odd jobs, all under one number.
 const OLD = {pr:'10043802', po:'4500016915', lines:146};
 const oldRows = [['10', 'Civil works stage 1', '250,000 AU', '1.00 AUD'], ['20', 'Survey and set-out', '18,400 AU', '1.00 AUD'], ['30', 'Variation 1, rock excavation', '36,000 AU', '1.00 AUD'],
   ['…', '…', '…', '…'], ['1450', 'Traffic control, March', '7,250 AU', '1.00 AUD'], ['1460', 'Civil works stage 3', '410,000 AU', '1.00 AUD']];
@@ -780,10 +749,8 @@ const S2B = {
   ]
 };
 
-/* ---------- stage 3: the purchase order, no price to type, and an output without values ---------- */
-// Left, both cases: the next requisition line added to the same PO. Right: PO adopted once from the stage 2 requisition.
 const PO_DATE = '16 Dec 2026';
-const tv = (v, st) => `<span class="ms-v ${st}">${esc(v)}</span>`;  // a coloured value inside a plain list cell
+const tv = (v, st) => `<span class="ms-v ${st}">${esc(v)}</span>`;
 const meOverview = (rows, cap) => ({v:'list', title:`Create Purchase Order - Advanced (ME21N) · document overview · requisitions for ${P.pg}`, cols:['Requisition', 'Item', 'Description', 'Value'],
   rows, hit:'r0', cap});
 const poItemCols = ['Item', 'I', 'Short text', 'Qty', 'Expected value', 'Overall limit', 'Contract item'];
@@ -854,8 +821,6 @@ const S3B = {
   ]
 };
 
-/* ---------- stage 4: a milestone is claimed and recorded on a lean service entry sheet ---------- */
-// Left, both cases: the claim against the growing PO, quantity typed as dollars. Right: the claim against PO 4500018290.
 const SES_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
 const SES_T = 'Manage Service Entry Sheets - Lean Services';
 const C1 = {name:'M1 site establishment, Feb 2027', inv:'BWC-INV-1043', ses:'1000004402', mdoc:'5000017420', period:'1 Feb 2027 to 26 Feb 2027', m:M[0]};
@@ -924,10 +889,8 @@ const S4B = {
   ]
 };
 
-/* ---------- stage 5: the project manager tracks spend, and the milestone 2 over-claim becomes a variation ---------- */
-// Left, both cases: another requisition line on the growing documents. Right: a contract variation, then the PO follows it.
 const V = {i:'60', t:'V1 Extra rock excavation, M2', v:C2.claim - C2.m.v, ref:'TWC-0251-V1', date:'6 May 2027'};
-const SPENT = C1.m.v + C2.claim;  // M1 and M2 with the variation
+const SPENT = C1.m.v + C2.claim;
 const S5_SES = {name:'M2 excavation and foundations, Apr 2027', inv:C2.inv, ses:'1000004431', mdoc:'5000017466'};
 const pbSpend = (bud, cap, extra) => Object.assign({v:'list', title:`Project Builder (CJ20N) · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
   rows:[[P.proj, esc(P.projTxt), `${fn(1480000)} AUD`, `${fn(118000 - 96500 + bud - SPENT)} AUD`, `${fn(96500 + SPENT)} AUD`], [`${P.proj}.01`, 'Design and approvals', `${fn(140000)} AUD`, `${fn(118000 - 96500)} AUD`, `${fn(96500)} AUD`],
@@ -1001,16 +964,12 @@ const S5B = {
   ]
 };
 
-/* ---------- stage 6: invoices come in through the capture tool, match the accepted entry sheets, and the payment run pays them ---------- */
-// Tavrell captures supplier invoices with an invoice capture tool, a third-party add-on to SAP. Screens are simplified and
-// generic: the tool's exact screens, exception names and roles depend on the version and set-up.
-// Left, both cases: an invoice against the growing PO, which the capture tool cannot match. Right: invoices matched to accepted entry sheets.
 const GST = .10;
 const I1 = {inv:C1.inv, date:'26 Feb 2027', recv:'27 Feb 2027', post:'1 Mar 2027', net:C1.m.v, dp:'481203', doc:'5105600231', due:'28 Mar 2027', run:'26 Mar 2027', pay:'2000006115'};
 const I2 = {inv:C2.inv, date:'28 Apr 2027', net:C2.claim, dp:'481380', docA:'5105600297', postA:'10 May 2027', docB:'5105600266', postB:'30 Apr 2027', due:'28 May 2027'};
 const IL = {inv:CL.inv, date:'24 Sep 2027', net:CL.v + V.v, dp:'481457'};
 const gross = n => n * (1 + GST);
-const RET = .05;  // retention held on each progress claim (Tavrell's contract terms, held through the capture tool)
+const RET = .05;
 const payable = i => gross(i.net) - i.net * RET;
 const CAP_T = 'Invoice capture workplace';
 const CAP_TABS = ['Header', 'Line items', 'Exceptions', 'Invoice image', 'History'];
@@ -1065,8 +1024,6 @@ const S6B = {
   ]
 };
 
-/* ---------- stage 7: close-out. The last claim, the PO items closed, retention released and the WBS settled to the asset ---------- */
-// Left, both cases: the growing PO leaves units open on many items. Right: every limit used exactly, nothing left committed.
 const RET_TOTAL = (TOTAL + V.v) * RET;
 const C5 = {name:'M5 practical completion, Nov 2027', inv:'BWC-INV-1098', ses:'1000004587', mdoc:'5000017803', m:M[4]};
 const DLP = '30 Nov 2028';
@@ -1122,8 +1079,7 @@ const S7B = {
   ]
 };
 
-/* ---------- page ---------- */
-const BUILT = 8;  // stages built so far
+const BUILT = 8;
 const KEY = '<div class="sc-key"><span><i class="k-cat"></i>Filled by the system</span><span><i class="k-typed"></i>Typed by a person</span><span><i class="k-guess"></i>The workaround</span></div>';
 const lead = (n, t, chip, p) => `<section class="panel"><div class="sc-head"><h2>Stage ${n} · ${esc(t)}</h2>${chip ? `<span class="chip watch">${chip}</span>` : ''}</div><p class="sc-lead" style="margin-top:8px">${p}</p>`;
 const who = () => `<div class="sc-who">
