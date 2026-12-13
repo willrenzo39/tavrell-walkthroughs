@@ -12,3 +12,5 @@ End-to-end SAP S/4HANA 2025 procurement walkthroughs, from requisition to paymen
 Each page is a single static HTML file with no tracking, no forms and no data collection. Open `index.html` to start.
 
 All names and data are fictional. SAP, S/4HANA and Fiori are trademarks of SAP SE. These walkthroughs are independent and not affiliated with or endorsed by SAP.
+
+Tavrell is fictional. Built from public SAP information only. No employer data. Views are my own.

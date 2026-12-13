@@ -293,7 +293,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 
 <style>
 .sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  /* phones: every stage tab shows at once, two to a row, instead of a strip that hides the rest off to the right */
+@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  
 .sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
 .sc-st small{color:var(--muted);font-size:.72rem}
 .sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
@@ -425,6 +425,10 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-hb{display:flex;gap:6px;margin-top:4px}
 .ms-hb .ms-btn{flex:none;padding:2px 8px}
 .ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
+.ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
+.ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
+.wk-side .chip.sc-lbl{white-space:normal}
 .ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
 .sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
 .sc-tbl a{color:var(--accent)}
@@ -502,6 +506,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 
 <footer class="wrap">
   <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
+  <p>Tavrell is fictional. Built from public SAP information only. No employer data. Views are my own.</p>
 </footer>
 
 <script>
