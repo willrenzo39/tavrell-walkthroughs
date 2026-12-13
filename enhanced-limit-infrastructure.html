@@ -339,7 +339,16 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .sc-tbl th,.sc-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .sc-tbl th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
 .sc-tbl-wrap{overflow-x:auto}
-.sc-tbl td{white-space:normal;overflow-wrap:anywhere}
+.sc-tbl td{white-space:normal;overflow-wrap:break-word}
+@media (max-width:700px){
+  .sc-tbl[data-labelled] tr.sc-head{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .sc-tbl[data-labelled],.sc-tbl[data-labelled] tbody,.sc-tbl[data-labelled] tr,.sc-tbl[data-labelled] td{display:block;width:auto;min-width:0}
+  .sc-tbl[data-labelled] tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .sc-tbl[data-labelled] td{border:0;padding:3px 2px}
+  .sc-tbl[data-labelled] td:first-child{font-weight:600}
+  .sc-tbl[data-labelled] td:not(:first-child)[data-label]::before{content:attr(data-label);display:block;margin-bottom:1px;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+}
+@supports (content:"x" / ""){@media (max-width:700px){.sc-tbl[data-labelled] td:not(:first-child)[data-label]::before{content:attr(data-label) / ""}}}
 .sc-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .sc-soon{display:flex;flex-direction:column;gap:6px}
 .sc-soon ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
@@ -1455,4 +1464,26 @@ function render(i){
 function route(){ const m = /^#stage([1-8])([ab])?$/.exec(location.hash); S.case = m && m[1] !== '1' && m[2] ? 'ab'.indexOf(m[2]) : 0; render(m ? +m[1] - 1 : 0); }
 window.addEventListener('hashchange', route);
 route();
+
+function labelTables(root){
+  root.querySelectorAll('table.sc-tbl:not([data-labelled])').forEach(t => {
+    t.dataset.labelled = '1';
+    const head = t.rows[0];
+    if (!head || head.querySelector('td')) return;
+    head.classList.add('sc-head');
+    t.setAttribute('role', 'table');
+    [...t.rows].forEach(r => { r.setAttribute('role', 'row'); [...r.cells].forEach(c => c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell')); });
+    const names = [...head.cells].flatMap(th => Array(th.colSpan || 1).fill(th.textContent.trim()));
+    [...t.rows].slice(1).forEach(r => {
+      let col = 0;
+      [...r.cells].forEach(c => { if (names[col] && !c.dataset.label) c.dataset.label = names[col]; col += c.colSpan || 1; });
+    });
+  });
+}
+(() => {
+  const view = document.getElementById('view');
+  if (!view) return;
+  labelTables(view);
+  new MutationObserver(() => labelTables(view)).observe(view, { childList: true, subtree: true });
+})();
 </script>
