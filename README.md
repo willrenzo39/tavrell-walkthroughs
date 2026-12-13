@@ -13,4 +13,4 @@ Each page is a single static HTML file with no tracking, no forms and no data co
 
 All names and data are fictional. SAP, S/4HANA and Fiori are trademarks of SAP SE. These walkthroughs are independent and not affiliated with or endorsed by SAP.
 
-Tavrell is fictional. Built from public SAP information only. No employer data. Views are my own.
+Tavrell is fictional. Built from public information only: SAP's documentation, plus Australian government sources where cited. No employer data. Views are my own.
