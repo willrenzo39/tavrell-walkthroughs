@@ -293,7 +293,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 
 <style>
 .sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  /* phones: every stage tab shows at once, two to a row, instead of a strip that hides the rest off to the right */
+@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  
 .sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
 .sc-st small{color:var(--muted);font-size:.72rem}
 .sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
@@ -425,6 +425,10 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-hb{display:flex;gap:6px;margin-top:4px}
 .ms-hb .ms-btn{flex:none;padding:2px 8px}
 .ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
+.ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
+.ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
+.wk-side .chip.sc-lbl{white-space:normal}
 .ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
 .sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
 .sc-tbl a{color:var(--accent)}
@@ -545,7 +549,7 @@ const APP = {
     chk:'Checked on help.sap.com or in the Fiori apps reference library, S/4HANA 2025 FPS02 on-premise, 29 Nov to 1 Dec 2026'},
   F1639A:{n:'My Purchase Requisitions - New', note:'Tile title "My Purchase Requisitions". One cart for material, service and limit items. Checked in the Fiori apps reference library on 29 Nov 2026.',
     chk:'Checked in the SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 29 Nov 2026'},
-  F2229:{n:'Manage Purchase Requisition Professional', note:'The professional requisition app, where buyers work on requisitions without a source of supply. Checked in the Fiori apps reference library on 29 Nov 2026.',
+  F2229:{n:'Manage Purchase Requisition Professional', note:'The professional requisition app, where a requisition without a source of supply gets one assigned. Checked in the Fiori apps reference library on 29 Nov 2026.',
     chk:'Checked in the SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 29 Nov 2026'}
 };
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk)}">ID checked</span></span>`;
@@ -558,7 +562,7 @@ const ROUTES = [
   {id:'R1', name:'Catalogue item with a contract', when:'The request matches a catalogue item that has a valid contract',
     proposes:'Catalogue item, contract as source, quantity, dates; material group comes with the item', next:`Requester presses Create; flexible workflow approval ${OK_APPROVAL}`},
   {id:'R2', name:'Catalogue item without a contract', when:'Matches a catalogue item, no contract',
-    proposes:'Catalogue item; asks for a quote or a preferred supplier', next:`Requester presses Create; buyer assigns the source of supply ${OK_SOURCE}`},
+    proposes:'Catalogue item; asks for a quote or a preferred supplier', next:`Requester presses Create, then assigns the supplier from their quote as source of supply ${OK_SOURCE}`},
   {id:'R3', name:'Enhanced limit', when:'Work over a period whose value is unknown, or a contract already signed',
     proposes:'Limit item: overall limit, expected value, period, supplier hint, material group', next:'Requester presses Create; approval'},
   {id:'R4', name:'Redirect', when:'The redirect test, or goods, or capital project work',
@@ -660,14 +664,14 @@ const F_R2 = {
     {msgs:[{j:GREET}, {u:R2.ask}], typing:'Joule is working on it…',
       cap:'A second request, again in the requester\'s own words.'},
     {msgs:[{u:R2.ask}, {tool:`${TOOL.item}: ${R2.item}, catalogue price ${aud(R2.price)} per visit`}, {tool:`${TOOL.oa}: none for SV-40031`},
-      {tool:`${TOOL.mg}: ${R2.mg} ${R2.mgTxt}`}, {j:'There is no contract for this item, so a buyer will choose the supplier. Do you have a quote, or a supplier you would prefer?'}],
+      {tool:`${TOOL.mg}: ${R2.mg} ${R2.mgTxt}`}, {j:'There is no contract for this item, so after Create you assign the supplier from your quote. Do you have a quote, or a supplier you would prefer?'}],
       cap:'The catalogue item exists but has no contract. The agent cannot choose a supplier, so it asks for a quote or a preferred supplier.'},
-    {msgs:[{j:'Do you have a quote, or a supplier you would prefer?'}, {u:'Burrowgate Pest Services.'}, {tool:CC_OK},
-      {j:'Route R2, catalogue item without a contract. Burrowgate is on the card as a preferred supplier, a hint for the buyer only. Check the card and press Create.'}],
-      cap:'The requester names a supplier. The agent puts it on the card as a hint, not as the source of supply.'},
+    {msgs:[{j:'Do you have a quote, or a supplier you would prefer?'}, {u:'Burrowgate Pest Services. I have their quote.'}, {tool:CC_OK},
+      {j:'Route R2, catalogue item without a contract. Burrowgate is on the card as your preferred supplier. After Create you assign it as the source of supply: I can\'t. Check the card and press Create.'}],
+      cap:'The requester names a supplier and has its quote. The agent puts it on the card as their choice, not as the source of supply: assigning it is the requester\'s step.'},
     {msgs:[{j:'Route R2, catalogue item without a contract. Check the card and press Create.'}, {tool:CREATED},
-      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, catalogue item without a contract. It is in the buyer's worklist, waiting for a buyer to assign the source of supply.`}],
-      cap:'After Create the agent creates the requisition and says who acts next: a buyer, not the agent.'}
+      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, catalogue item without a contract. Next, assign Burrowgate as its source of supply from your quote.`}],
+      cap:'After Create the agent creates the requisition and says who acts next: the requester, not the agent.'}
   ],
   out:[
     WAIT,
@@ -677,12 +681,12 @@ const F_R2 = {
       {cap:'"Two visits" is the requester\'s quantity. "Next week" is worked out by the agent as 7 to 11 December, so the dates are the agent\'s proposal.'}),
     Object.assign(card(`${R2.qty} × ${R2.item}`, [['Route', 'R2 Catalogue item without a contract', 'cat'], ['Item', R2.item, 'cat'], ['Contract', 'None found', 'cat'],
       ['Price', `${aud(R2.price)} per visit (catalogue, estimate)`, 'cat'], ['Quantity', `${R2.qty} VIS`, 'typed'], ['Estimated value', aud(R2.qty * R2.price), 'cat'], ['Material group', `${R2.mg} ${R2.mgTxt}`, 'cat'],
-      ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', `${R2.sup} (hint only)`, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']], true),
+      ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', `${R2.sup} (you assign it after Create)`, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']], true),
       {hit:'Create', chip:'Create pressed by the requester', cap:'The requester checks the card and presses Create.'}),
-    {v:'list', title:'Manage Purchase Requisition Professional · buyer\'s worklist', cols:['Purchase Requisition', 'Item', 'Material Group', 'Source of Supply', 'Status'],
-      rows:[[R2.pr, R2.item, R2.mg, 'None yet (hint: 100019 Burrowgate)', 'Waiting for a source of supply']], hit:'r0',
-      note:'The buyer assigns the source of supply. The agent never does.',
-      cap:'The requisition waits in the buyer\'s worklist with the right material group already on it. The buyer sees the hint and assigns the source of supply.'}
+    {v:'list', title:`Manage Purchase Requisition Professional · requisition ${R2.pr} · Source of Supply`, cols:['Source document', 'Source type', 'Fixed supplier', 'Purch. org.'],
+      rows:[['', 'Supplier', R2.sup, '1200']], hit:'r0',
+      note:'The requester assigns the source of supply from their quote. The agent never does.',
+      cap:'With no contract, the requester opens the requisition, presses Assign Source of Supply and picks the supplier from their quote as the fixed supplier, as in the lean services walkthrough, stage 1 case B. The right material group is already on it.'}
   ]
 };
 
@@ -765,7 +769,7 @@ const F_R5 = {
       {hit:'Create', chip:'Create pressed by the requester', cap:'The material group is left empty on purpose and the agent\'s notes say why. The requester checks the card and presses Create.'}),
     {v:'list', title:'Manage Purchase Requisition Professional · buyer\'s worklist', cols:['Purchase Requisition', 'Item', 'Material Group', 'Source of Supply', 'Status'],
       rows:[[R5.pr, R5.desc, 'None', 'None yet', 'Buyer to classify']], hit:'r0',
-      note:'The buyer reads the agent\'s notes, classifies the item and finds a source. The agent never guesses a material group.',
+      note:'The buyer reads the agent\'s notes and classifies the item. The agent never guesses a material group.',
       cap:'The requisition waits in the buyer\'s worklist with the agent\'s notes on it. The material group is still empty: classifying it is the buyer\'s call, not the agent\'s.'}
   ]
 };
@@ -773,14 +777,14 @@ const F_R5 = {
 const INF_LOGIN = `The create call runs under the requester's own login, so the requisition shows them as its creator. ${INF}`;
 const CASES3 = [
   {r:ROUTES[0], frames:F_R1, apps:['F1639A'], facts:[`A requisition item with a contract as source of supply goes to the approver by flexible workflow approval. ${OK_APPROVAL}`, INF_LOGIN]},
-  {r:ROUTES[1], frames:F_R2, apps:['F2229'], facts:[`With no contract, the requisition waits until the buyer assigns the source of supply. ${OK_SOURCE}`, INF_LOGIN]},
+  {r:ROUTES[1], frames:F_R2, apps:['F2229'], facts:[`With no contract, the requester assigns the supplier from their quote as the source of supply, as in the lean services walkthrough, stage 1 case B. ${OK_SOURCE}`, INF_LOGIN]},
   {r:ROUTES[2], frames:F_R3, apps:['F1639A'], facts:[`The same limit item as the <a href="${LEAN}#stage1c">lean services walkthrough, stage 1 case C</a>. Whether the create API accepts a limit item is on the list to verify first (stage 7). ${INF}`, INF_LOGIN]},
   {r:ROUTES[3], frames:F_R4, apps:['F1511A'], outLbl:'The redirect card: nothing is created', facts:[
     'The redirect test is a design rule (stage 2), so the agent applies it before calling any tool.',
     `Maintenance Notification (<span class="mono">OP_API_MAINTNOTIFICATION</span>) is ACTIVE in the api.sap.com catalogue ${OK}, but the agent does not call it: a design choice, the requester reports the fault themselves (stage 4).`,
     `In the <a href="${EAM}#stage6">EAM work order services walkthrough, stage 6</a>, a fault reported with Create Maintenance Request becomes a corrective order the planner builds. ${INF}`]},
   {r:ROUTES[4], frames:F_R5, apps:['F2229'], facts:[
-    `With no source of supply, the requisition waits in the buyer's worklist, as in the lean services walkthrough, stage 1 case B. ${OK_SOURCE}`,
+    `With no material group, the requisition waits in the buyer's worklist for the buyer to classify it. ${INF}`,
     `Whether the create API accepts a free-text item with no material group is on the list to verify first (stage 7). ${INF}`, INF_LOGIN]}
 ];
 
@@ -994,7 +998,7 @@ function stage4HTML(){
 
 const PEOPLE = [
   `The <b>requester presses Create</b> on the proposal card, on every route but R4. Until then nothing exists in S/4HANA.`,
-  `The <b>buyer assigns the source of supply</b> (R2) ${OK_SOURCE} and classifies the request (R5), in the buyer's worklist.`,
+  `The <b>requester assigns the source of supply</b> from their quote (R2) ${OK_SOURCE}, and the buyer classifies the request (R5) in the buyer's worklist.`,
   `The <b>approver approves</b> in flexible workflow, as in the lean services walkthrough, stage 2. ${OK_APPROVAL}`,
   `<b>Accounts Payable and the approver</b> handle a retrospective invoice as a non-PO invoice (<a href="#stage6c">stage 6, case C</a>). ${INF}`
 ];
@@ -1075,13 +1079,13 @@ FA.flags = flagsOf({
 const ASK_A = 'Before the card, Tavrell\'s procurement framework. The whole-of-life value is A$520, so it is tier 1: it needs 1 written quote. Burrowgate works on site, so it also needs their insurance certificate. Can you attach the quote and the certificate, and confirm you have no relationship with Burrowgate?';
 const ROWS_A = [['Route', 'R2 Catalogue item without a contract', 'cat'], ['Item', R2.item, 'cat'], ['Contract', 'None found', 'cat'],
   ['Price', `${aud(R2.price)} per visit (catalogue, estimate)`, 'cat'], ['Quantity', `${R2.qty} VIS`, 'typed'], ['Estimated value', aud(R2.qty * R2.price), 'cat'], ['Material group', `${R2.mg} ${R2.mgTxt}`, 'cat'],
-  ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', `${R2.sup} (hint only)`, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']];
+  ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', `${R2.sup} (you assign it after Create)`, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']];
 const F_FA = {
   chat:[
     {msgs:[{j:GREET}, {u:R2.ask}], typing:'Joule is working on it…',
       cap:'Case A is stage 3\'s route R2 request, now with the framework checks switched on.'},
     {msgs:[{u:R2.ask}, {tool:`${TOOL.item}: ${R2.item}, catalogue price ${aud(R2.price)} per visit`}, {tool:`${TOOL.oa}: none for SV-40031`},
-      {tool:`${TOOL.mg}: ${R2.mg} ${R2.mgTxt}`}, {j:'There is no contract for this item, so a buyer will choose the supplier. Do you have a quote, or a supplier you would prefer?'}],
+      {tool:`${TOOL.mg}: ${R2.mg} ${R2.mgTxt}`}, {j:'There is no contract for this item, so after Create you assign the supplier from your quote. Do you have a quote, or a supplier you would prefer?'}],
       cap:'The visits are next week, so the work has not started and the retrospective check passes without a question. Then the route, as in R2: a catalogue item with no contract.'},
     {msgs:[{j:'Do you have a quote, or a supplier you would prefer?'}, {u:'Burrowgate Pest Services.'}, {tool:CC_OK},
       {tool:`${FTOOL.rel}: none for ${R2.mg} at cost centre ${P.kostl} in the last 30 days`}, {tool:`${FTOOL.sup}: ${R2.sup}, not blocked`},
@@ -1093,7 +1097,7 @@ const F_FA = {
       cap:'The requester\'s reason goes next to the flag, in their words. The agent never clears or hides a flag, and a Missing flag never blocks Create.'},
     {msgs:[{j:'Route R2, catalogue item without a contract. Check the card and the framework check, then press Create.'}, {tool:CREATED},
       {tool:`${FTOOL.att}: quote attached, framework check written to the header note`},
-      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, with the framework check in its header note. A buyer assigns the source of supply, and the approver sees Paperwork still Missing, with your reason, before approving.`}],
+      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, with the framework check in its header note. Next, assign Burrowgate as its source of supply from your quote. The approver sees Paperwork still Missing, with your reason, before approving.`}],
       cap:'After Create the agent attaches the quote and writes the framework check into the PR header note, never into an item text.'}
   ],
   out:[

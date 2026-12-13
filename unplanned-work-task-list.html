@@ -786,7 +786,7 @@ const S3A = {b:S3L, a:[
   {v:'lr', title:'Purchase requisitions to process', filters:[fld('Purchasing Group', K.pg, 'cat'), fld('Source of Supply', 'Not assigned', 'cat')], tbtns:['Assign Supplier'],
     table:{title:'Requisition items without a source (1)', cols:['Requisition', 'Short text', 'Quantity', 'Valuation price'],
       rows:[[PN.pr, {v:FT.txt, s:'cat'}, `${FT.qty} ${FT.unit}`, {v:`${fn(FT.price)} AUD`, s:'guess'}]], sel:0}, hit:'tc0',
-    cap:`With no source it goes to the buyer's worklist. The buyer has to find out what the panels are and who quoted, then assign a supplier and order at the typed price. The job waits for that step (Inferred, not tested).`},
+    cap:`With no source it goes to the buyer's worklist. Who supplies the panels, and at what price, is on the planner's quote, but the requisition doesn't carry it: naming the supplier is the planner's job, and the free-text line leaves it undone. So the buyer has to chase the planner for it, then assign a supplier and order at the typed price. The job waits for that step (Inferred, not tested).`},
   {v:'list', title:`Panels on order ${T.order}: the typed price against contract ${K.oa}`, cols:['Panels', 'Each', 'Quantity', 'Line value'],
     rows:[[esc('Free-text component, from the quote'), `${fn(FT.price)} AUD`, `${FT.qty} ${FT.unit}`, `${fn(FT_TOTAL)} AUD`],
       [esc(`Contract ${K.oa} item ${PN.item}, ${PN.mat}`), `${fn(PN.price)} AUD`, `${PN.qty} ${PN.unit}`, `${fn(PN_TOTAL)} AUD`],
@@ -842,7 +842,7 @@ const S4 = {
       cap:`The buyer adopts all three requisitions into one PO, checks each price against the contract and saves. The PO is the same as the job's; what differs is the wait for the buyer and the buyer's time.`},
     {v:'list', title:`Order ${T.order}: two routes to the same PO`, cols:['', 'A buyer in ME21N', 'The automatic job'],
       rows:[['Who creates the PO', 'A buyer, one worklist at a time', 'The job, at its next run'], ['What the buyer checks', esc('Prices the contract already set'), 'Nothing on these lines'],
-        ['Lines without a source', 'The buyer finds one', 'Left in the worklist for a buyer']], hit:'r0',
+        ['Lines without a source', 'The buyer assigns one', 'Left in the worklist for a buyer']], hit:'r0',
       cap:'Both routes end with one PO from one contract. The job only takes a requisition that has a valid, unique source (SAP-confirmed), which is why stage 3 and this stage enter the contract on each line. What happens to a line without one is Inferred, not tested.'}
   ],
   a:[
