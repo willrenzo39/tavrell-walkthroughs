@@ -438,7 +438,12 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
 .ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
 .wk-side .chip.sc-lbl{white-space:normal}
-.ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
+:root{--good:#277044;--warn:#835908}
+.ms-wrap{--bg:#F3F5F7;--surface:#FFFFFF;--sunken:#EAEEF2;--ink:#16202A;--muted:#5A6573;--line:#D9DFE6;--accent:#0D6B66;--accent-ink:#FFFFFF;--accent-soft:#DCEFEC;
+  --good:#277044;--good-soft:#DDF0E4;--warn:#835908;--warn-soft:#F7EBCF;--bad:#B23A3A;--bad-soft:#F7DEDE}
+.ms-tab th{color:#3d4d59}
+@media (max-width:400px){#view .chip{white-space:normal}#view a.mono{overflow-wrap:anywhere}}
+.ms-v.off{background:#f3f4f5;color:#5f6b76;border-style:dotted}
 .sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
 .sc-tbl a{color:var(--accent)}
 .ms-ftab .ms-v{white-space:normal;overflow-wrap:break-word}
@@ -464,7 +469,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
   </div>
 </div>
 
-<main class="wrap"><div id="view" class="view"></div></main>
+<main class="wrap"><noscript><p>This page needs JavaScript to show its content. Turn JavaScript on in your browser, then reload the page.</p></noscript><div id="view" class="view"></div></main>
 
 <footer class="wrap">
   <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
@@ -618,25 +623,28 @@ async function animateStep(host, fr, n){
     land(el); const t = stage.querySelector('.ms-toast'); if (t) t.style.opacity = '1';
   }
 }
+const announce = on => document.querySelectorAll('#scStep, #scPlayer .ms-cap').forEach(e => e.setAttribute('aria-live', on ? 'polite' : 'off'));
 function setCtl(){
   const v = document.getElementById('scPlayer'); if (!v || !S.frames) return;
   const N = steps(), done = v.dataset.done === '1', live = S.running === S.tok && !S.paused;
+  if (live) announce(false);
   const btn = v.querySelector('#scPlay');
   btn.textContent = live ? 'Pause' : done ? 'Replay' : 'Play';
   btn.setAttribute('aria-pressed', live ? 'true' : 'false');
     (v.querySelector('#scPrev')).disabled = S.idx <= 0;
     (v.querySelector('#scNext')).disabled = S.idx >= N - 1;
   v.querySelector('#scStep').textContent = `Step ${Math.min(S.idx, N - 1) + 1} of ${N}`;
+  if (!live) announce(true);
 }
 async function run(){
   const tok = ++S.tok, v = document.getElementById('scPlayer'); if (!v || !S.frames) return;
   S.running = tok; S.paused = false; delete v.dataset.done;
-  const N = steps(), quick = reduceMotion();
+  const N = steps();
   for (; S.idx < N; S.idx++){
     setCtl();
     await Promise.all(sides().map(([host, fr]) => animateStep(host, fr, S.idx)));
     if (tok !== S.tok) return;
-    await wait(quick ? 400 : 2600); if (tok !== S.tok) return;
+    await wait(2600); if (tok !== S.tok) return;
   }
   S.idx = N - 1; S.running = 0; v.dataset.done = '1'; setCtl();
 }
@@ -649,15 +657,16 @@ function onPlay(){
 function goStep(d){
   const v = document.getElementById('scPlayer'), N = steps();
   S.tok++; S.running = 0; S.paused = false; delete v.dataset.done;
+  if (d) announce(true);
   S.idx = Math.max(0, Math.min(N - 1, S.idx + d));
   sides().forEach(([host, fr]) => showStill(host, fr, S.idx));
   if (S.idx === N - 1) v.dataset.done = '1';
   setCtl();
 }
-const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="polite"></p><span class="sc-count">${count}</span></div>`;
+const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="off"></p><span class="sc-count">${count}</span></div>`;
 
 const playerHTML = (key, left, right) => `<section class="panel wk-player" id="scPlayer">
-    <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="polite"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${key}
+    <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="off"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${key}
       <span class="muted" style="font-size:.78rem">Simplified mock-ups of the screens, not SAP's own design.</span></div>
     <div class="cols even">${msSide('scB', ...left)}${msSide('scA', ...right)}</div>
   </section>`;
@@ -1267,7 +1276,7 @@ function render(i){
   window.scrollTo(0, 0);
     (v.querySelectorAll('.sc-st')).forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1); });
     (v.querySelectorAll('.sc-case')).forEach(b => b.onclick = () => { location.hash = 'stage' + (+b.dataset.st + 1) + 'abc'[+b.dataset.case]; });
-  const p = document.getElementById('scPlay'); if (p){ S.idx = 0; p.onclick = onPlay; document.getElementById('scPrev').onclick = () => goStep(-1); document.getElementById('scNext').onclick = () => goStep(1); run(); }
+  const p = document.getElementById('scPlay'); if (p){ S.idx = 0; p.onclick = onPlay; document.getElementById('scPrev').onclick = () => goStep(-1); document.getElementById('scNext').onclick = () => goStep(1); if (reduceMotion()) goStep(0); else run(); }
 }
 function route(){ const m = /^#stage([1-7])([ab])?$/.exec(location.hash); S.case = m && m[1] === '3' && m[2] ? 'ab'.indexOf(m[2]) : 0; render(m ? +m[1] - 1 : 0); }
 window.addEventListener('hashchange', route);
@@ -1293,5 +1302,47 @@ function labelTables(root){
   if (!view) return;
   labelTables(view);
   new MutationObserver(() => labelTables(view)).observe(view, { childList: true, subtree: true });
+})();
+(() => {
+  const view = document.getElementById('view'), base = document.title, root = document.documentElement;
+  const find = sel =>   (view.querySelector(sel));
+  const stageNow = () => { const b = find('.sc-st[aria-current="step"]'); return b ? b.dataset.st : ''; };
+  const caseTab = () =>   (find('.sc-case[aria-current="true"]'));
+
+  const caseNow = () => { const b = caseTab(); return b ? b.dataset.case : ''; };
+  let stage = stageNow(), kase = caseNow();
+  const nameStage = () => {
+    const h = find('h2'), tab = caseTab(), name = tab && tab.querySelector('b');
+    document.title = location.hash && stageNow() && h ? `${h.textContent.trim()}${name ? `, ${name.textContent.trim()}` : ''} | ${base}` : base;
+  };
+  nameStage();
+  window.addEventListener('hashchange', () => {
+    if (!stageNow()) return;
+    const caseOnly = stageNow() === stage && caseNow() !== kase, target = (caseOnly && caseTab()) || find('h2');
+    stage = stageNow(); kase = caseNow();
+    nameStage();
+    if (!target) return;
+    if (target.tagName === 'H2') target.tabIndex = -1;
+    target.focus();
+  });
+
+  const top =   (document.querySelector('.top'));
+  const stuckBar = () => [top, find('.fw-bar')].find(b => b && getComputedStyle(b).position === 'sticky');
+  const pad = () => {
+    const bar = stuckBar();
+    root.style.scrollPaddingTop = bar ? `${Math.ceil(bar.getBoundingClientRect().height) + 8}px` : '';
+  };
+  pad();
+  window.addEventListener('resize', pad);
+  if (top && window.ResizeObserver) new ResizeObserver(pad).observe(top);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.activeElement, bar = stuckBar();
+      if (!bar || !el || el === document.body || bar.contains(el)) return;
+      const b = bar.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (b.top <= 1 && r.top < b.bottom && r.bottom > 0) window.scrollBy(0, r.top - b.bottom - 8);
+    }));
+  });
 })();
 </script>
