@@ -1524,21 +1524,27 @@ function labelTables(root){
   });
 
   const top =   (document.querySelector('.top'));
-  const stuckBar = () => [top, find('.fw-bar')].find(b => b && getComputedStyle(b).position === 'sticky');
+  const sticky = (  b) => !!b && getComputedStyle(b).position === 'sticky';
+  const stuckBars = () => [top, find('.fw-bar')].filter(sticky);
   const pad = () => {
-    const bar = stuckBar();
-    root.style.scrollPaddingTop = bar ? `${Math.ceil(bar.getBoundingClientRect().height) + 8}px` : '';
+    const h = top && sticky(top) ? (parseFloat(getComputedStyle(top).top) || 0) + top.getBoundingClientRect().height : 0;
+    root.style.setProperty('--top-h', `${Math.ceil(h)}px`);
+    const bar = find('.fw-bar'), covered = h + (bar && sticky(bar) ? bar.getBoundingClientRect().height : 0);
+    root.style.scrollPaddingTop = covered ? `${Math.ceil(covered) + 8}px` : '';
   };
   pad();
   window.addEventListener('resize', pad);
+  window.addEventListener('hashchange', pad);
   if (top && window.ResizeObserver) new ResizeObserver(pad).observe(top);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Tab') return;
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const el = document.activeElement, bar = stuckBar();
-      if (!bar || !el || el === document.body || bar.contains(el)) return;
-      const b = bar.getBoundingClientRect(), r = el.getBoundingClientRect();
-      if (b.top <= 1 && r.top < b.bottom && r.bottom > 0) window.scrollBy(0, r.top - b.bottom - 8);
+      const el = document.activeElement, bars = stuckBars();
+      if (!bars.length || !el || el === document.body || bars.some(b => b.contains(el))) return;
+      const line = (parseFloat(root.style.getPropertyValue('--top-h')) || 0) + 1;
+      const under = Math.max(0, ...bars.map(b => b.getBoundingClientRect()).filter(b => b.top <= line).map(b => b.bottom));
+      const r = el.getBoundingClientRect();
+      if (under && r.top < under && r.bottom > 0) window.scrollBy(0, r.top - under - 8);
     }));
   });
 })();
