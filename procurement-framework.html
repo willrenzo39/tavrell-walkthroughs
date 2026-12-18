@@ -438,7 +438,12 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
 .ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
 .wk-side .chip.sc-lbl{white-space:normal}
-.ms-v.off{background:#f3f4f5;color:#9aa5ae;border-style:dotted}
+:root{--good:#277044;--warn:#835908}
+.ms-wrap{--bg:#F3F5F7;--surface:#FFFFFF;--sunken:#EAEEF2;--ink:#16202A;--muted:#5A6573;--line:#D9DFE6;--accent:#0D6B66;--accent-ink:#FFFFFF;--accent-soft:#DCEFEC;
+  --good:#277044;--good-soft:#DDF0E4;--warn:#835908;--warn-soft:#F7EBCF;--bad:#B23A3A;--bad-soft:#F7DEDE}
+.ms-tab th{color:#3d4d59}
+@media (max-width:400px){#view .chip{white-space:normal}#view a.mono{overflow-wrap:anywhere}}
+.ms-v.off{background:#f3f4f5;color:#5f6b76;border-style:dotted}
 .sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
 .sc-tbl a{color:var(--accent)}
 #view{display:flex;flex-direction:column;gap:14px}
@@ -459,7 +464,8 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .fw-card dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;margin:2px 0 0;font-size:.88rem}
 .fw-card dt{color:var(--muted);font-weight:600}
 .fw-card dd{margin:0;overflow-wrap:anywhere}
-.fw-card.fw-off{opacity:.55}
+.fw-card.fw-off{background:var(--bg);border-style:dashed}
+.fw-card.fw-off h3,.fw-card.fw-off dd{color:var(--muted)}
 .fw-id{align-self:flex-end;font-size:.72rem;color:var(--muted);margin-top:auto}
 .fw-sources h2{font-size:1.15rem}
 .fw-sources>p{margin:4px 0 0;font-size:.86rem}
@@ -484,7 +490,8 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .fw-row[data-state="Met"]{border-left-color:var(--good)}
 .fw-row[data-state="Missing"]{border-left-color:var(--warn)}
 .fw-row[data-state="Hard stop"]{border-left-color:var(--bad)}
-.fw-row[data-state="Not applicable"]{opacity:.7}
+.fw-row[data-state="Not applicable"]{background:var(--bg);border-style:dashed;border-left-style:solid}
+.fw-row[data-state="Not applicable"] .fw-row-name,.fw-row[data-state="Not applicable"] .fw-say{color:var(--muted)}
 .fw-row-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center}
 .fw-say{margin:4px 0 0;font-size:.9rem}
 .fw-reason-l{display:block;margin:8px 0 4px;font-size:.84rem;font-weight:600;color:var(--muted)}
@@ -511,7 +518,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
   </div>
 </div>
 
-<main class="wrap"><div id="view" class="view"></div></main>
+<main class="wrap"><noscript><p>This page needs JavaScript to show its content. Turn JavaScript on in your browser, then reload the page.</p></noscript><div id="view" class="view"></div></main>
 
 <footer class="wrap">
   <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
@@ -855,4 +862,46 @@ function render(){
 }
 window.addEventListener('hashchange', render);
 render();
+(() => {
+  const view = document.getElementById('view'), base = document.title, root = document.documentElement;
+  const find = sel =>   (view.querySelector(sel));
+  const stageNow = () => { const b = find('.sc-st[aria-current="step"]'); return b ? b.dataset.st : ''; };
+  const caseTab = () =>   (find('.sc-case[aria-current="true"]'));
+
+  const caseNow = () => { const b = caseTab(); return b ? b.dataset.case : ''; };
+  let stage = stageNow(), kase = caseNow();
+  const nameStage = () => {
+    const h = find('h2'), tab = caseTab(), name = tab && tab.querySelector('b');
+    document.title = location.hash && stageNow() && h ? `${h.textContent.trim()}${name ? `, ${name.textContent.trim()}` : ''} | ${base}` : base;
+  };
+  nameStage();
+  window.addEventListener('hashchange', () => {
+    if (!stageNow()) return;
+    const caseOnly = stageNow() === stage && caseNow() !== kase, target = (caseOnly && caseTab()) || find('h2');
+    stage = stageNow(); kase = caseNow();
+    nameStage();
+    if (!target) return;
+    if (target.tagName === 'H2') target.tabIndex = -1;
+    target.focus();
+  });
+
+  const top =   (document.querySelector('.top'));
+  const stuckBar = () => [top, find('.fw-bar')].find(b => b && getComputedStyle(b).position === 'sticky');
+  const pad = () => {
+    const bar = stuckBar();
+    root.style.scrollPaddingTop = bar ? `${Math.ceil(bar.getBoundingClientRect().height) + 8}px` : '';
+  };
+  pad();
+  window.addEventListener('resize', pad);
+  if (top && window.ResizeObserver) new ResizeObserver(pad).observe(top);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.activeElement, bar = stuckBar();
+      if (!bar || !el || el === document.body || bar.contains(el)) return;
+      const b = bar.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (b.top <= 1 && r.top < b.bottom && r.bottom > 0) window.scrollBy(0, r.top - b.bottom - 8);
+    }));
+  });
+})();
 </script>
