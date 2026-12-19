@@ -3,6 +3,7 @@
 End-to-end SAP S/4HANA 2025 procurement walkthroughs, from requisition to payment, for a fictional company called Tavrell Group.
 
 - **Buying a service from the catalog**: lean services through the Service Catalog (7 stages)
+- **Stock to purchase order**: reorder point planning for a laboratory store, from the material set-up to the purchase order, with a Joule agent design for stock levels (4 stages)
 - **Services on the task list, in every work order**: lean services in plant maintenance (9 stages)
 - **Unplanned jobs that still arrive on the contract**: a standard task list for a repeat breakdown job, so unplanned work orders stay on the contract (7 stages)
 - **A civil works contract on enhanced limits**: infrastructure milestones on enhanced limit lines (8 stages)
