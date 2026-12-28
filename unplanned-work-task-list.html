@@ -347,7 +347,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 .sc-tbl-wrap{overflow-x:auto}
 .sc-tbl td{white-space:normal;overflow-wrap:break-word}
 @media (max-width:700px){
-  .sc-tbl[data-labelled] tr.sc-head{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .sc-tbl[data-labelled] tr.sc-hrow{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
   .sc-tbl[data-labelled],.sc-tbl[data-labelled] tbody,.sc-tbl[data-labelled] tr,.sc-tbl[data-labelled] td{display:block;width:auto;min-width:0}
   .sc-tbl[data-labelled] tr{border-bottom:1px solid var(--line);padding:6px 0}
   .sc-tbl[data-labelled] td{border:0;padding:3px 2px}
@@ -1138,7 +1138,8 @@ function stage4HTML(){
       ${row('Approve in My Inbox', 'My Inbox - Approve Purchase Requisitions is app F0401A (checked 29 Nov 2026 for the EAM page).', OK)}
       ${row('Automatic PO creation', `The job needs a valid, unique source of supply for each requisition item and the automatic PO indicator on both the material and the supplier. It runs from the template Automatic Creation of Purchase Orders from Requisitions in Schedule Purchasing Jobs - Advanced (F4686), and groups items by purchasing organisation, supplier and purchasing group into as few POs as possible. ${src('Creating Purchase Orders from Purchase Requisitions Automatically', AUTO_PO)} (learning.sap.com, checked 9 Dec 2026)`, OK)}
       ${row('The same for these three lines', 'That the job takes lean service and limit lines from a maintenance order, and puts the call-out, the limit and the panels on one PO. The SAP page above does not cover service or limit items.', INF)}
-      ${row('What the supplier sees', `SAP's standard PO output prints a limit item's expected value; the overall limit stays internal. Limit items have no Print Price switch (KBA 3531788). ${src('Manage Purchase Orders', MANAGE_PO)} (checked 2 Dec 2026 for the enhanced limit page)`, OK)}
+      ${row('What the supplier sees', `SAP's standard PO output prints a limit item's expected value; the overall limit stays internal. ${src('Manage Purchase Orders', MANAGE_PO)} (checked 2 Dec 2026 for the enhanced limit page)`, OK)}
+      ${row('Hiding that value', 'Limit items have no Print Price switch. SAP KBA 3531788, public preview only, full article not read (2 Dec 2026).', INF)}
       ${row('A buyer converting requisitions in ME21N', 'Converting approved requisitions by hand, even when a contract fixes the source, is a common practice, from practitioner experience.', INF)}
     </table></div>
   </section>
@@ -1161,7 +1162,8 @@ function stage5HTML(){
     <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for this stage on 10 Dec 2026, unless a row says otherwise.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
       ${row('Record lean services', `Manage Service Entry Sheets - Lean Services is app F2027. Once the entry sheet is approved, the goods receipt posts and the received quantity is updated in the maintenance order. ${src('Adding Lean Services', ADD_LEAN)} (checked 1 Dec 2026 for the EAM page)`, OK)}
-      ${row('Recording against a limit', 'Going over the expected value gives a warning; going over the overall limit gives an error and the entry sheet cannot be saved (message MM_PUR_SES 190). SAP KBA 3579514 (checked for the enhanced limit page).', OK)}
+      ${row('Going past the overall limit', 'An entry sheet that takes a limit item past its overall limit stops with an error. SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud), checked 12 Dec 2026.', OK)}
+      ${row('Going past the expected value only', 'Gives a warning, and the entry sheet can still be saved. SAP KBA 3579514, public preview only, full article not read (2 Dec 2026).', INF)}
       ${row('The call-out and the limit on one entry sheet', 'One entry sheet with two items of the same PO, one of them a limit item.', INF)}
       ${row('Receive the panels', 'Post Goods Receipt for Purchasing Document is app F0843 (SAP KBA 2381460, title).', OK)}
       ${row('Panels by goods receipt, services by entry sheet', 'The panels are a non-stock material line on the PO, so they are received with a goods receipt, while the service lines are recorded on the entry sheet.', INF)}
@@ -1226,8 +1228,9 @@ const EVIDENCE = [
   ['The same Contract for Limit entry on an order\'s limit line, carried into the requisition', 'inf', '', 'No SAP source read for this page'],
   ['Automatic PO creation works for lean service and limit lines from a maintenance order, and puts the three requisitions on one PO', 'inf',
     'The job groups items by purchasing organisation, supplier and purchasing group into as few POs as possible (SAP-confirmed, same learning.sap.com page as above, which does not cover service or limit items).', 'No SAP source read for this page covers it'],
-  ['SAP\'s standard PO output prints a limit item\'s expected value; there is no Print Price switch for limit items', 'ok', '',
-    `${src('Manage Purchase Orders help', MANAGE_PO)}; KBA 3531788; checked 2 Dec 2026 (enhanced limit page)`],
+  ['SAP\'s standard PO output prints a limit item\'s expected value', 'ok', '',
+    `${src('Manage Purchase Orders help', MANAGE_PO)}; checked 2 Dec 2026 (enhanced limit page)`],
+  ['There is no Print Price switch for limit items', 'inf', '', 'SAP KBA 3531788, public preview only, full article not read; checked 2 Dec 2026 (enhanced limit page)'],
   ['Post Goods Receipt for Purchasing Document is F0843', 'ok', '', `SAP KBA 2381460 title; ${D9}`],
   ['The free-text component habit, and suppliers wanting parts itemised on the PO', 'inf', '', 'Practitioner experience; no SAP source'],
   ['Invoice capture, matching and exceptions in the invoice capture tool', 'inf', '', 'Third-party add-on; not checked in a system'],
@@ -1256,7 +1259,7 @@ function stage7HTML(){
     <h3>When something looks wrong</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">The questions a planner, buyer or approver brings to the system team, with what to do.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Status</th></tr>
-      ${r3('The entry sheet asks for more than the limit\'s expected value (a warning) or its overall limit (an error)', `Raise the expected value or the overall limit on the PO. Next time, set the limit from the last three storms. (SAP KBA 3579514, stage 5.)`, OK)}
+      ${r3('The entry sheet asks for more than the limit\'s expected value (a warning) or its overall limit (an error)', `Raise the expected value or the overall limit on the PO. Next time, set the limit from the last three storms. (Stage 5: the error is SAP-confirmed, the warning is not.)`, INF)}
       ${r3('A line was left without a contract on the order', `The task list never has one. Release stops with Enter Valuation Price, or someone types a token price to get past it. Enter the outline agreement on the line instead. When the contract is replaced, planners enter the new one and the task list stays as it is. (${src('Adding Lean Services', ADD_LEAN)}.)`, OK)}
       ${r3('A genuine emergency: the contractor was rung before the order existed', `That is retrospective. Follow the retrospective path in Tavrell's <a href="${FW}">procurement framework</a> (rule FR-RETRO, Retrospective). Do not back-date the order.`, FWK)}
       ${r3('A free-text component slipped in (stage 3, case A)', `The buyer's worklist and the monthly spend reports catch it (the framework's Dodged free text and Spend reports controls). Fix the task list so the next order carries the panel material, and enter the contract item on the order.`, INF)}
@@ -1299,7 +1302,7 @@ function labelTables(root){
     t.dataset.labelled = '1';
     const head = t.rows[0];
     if (!head || head.querySelector('td')) return;
-    head.classList.add('sc-head');
+    head.classList.add('sc-hrow');
     t.setAttribute('role', 'table');
     [...t.rows].forEach(r => { r.setAttribute('role', 'row'); [...r.cells].forEach(c => c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell')); });
     const names = [...head.cells].flatMap(th => Array(th.colSpan || 1).fill(th.textContent.trim()));
