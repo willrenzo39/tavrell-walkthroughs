@@ -1162,8 +1162,9 @@ function stage5HTML(){
     <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for this stage on 10 Dec 2026, unless a row says otherwise.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
       ${row('Record lean services', `Manage Service Entry Sheets - Lean Services is app F2027. Once the entry sheet is approved, the goods receipt posts and the received quantity is updated in the maintenance order. ${src('Adding Lean Services', ADD_LEAN)} (checked 1 Dec 2026 for the EAM page)`, OK)}
-      ${row('Going past the overall limit', 'An entry sheet that takes a limit item past its overall limit stops with an error. SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud), checked 12 Dec 2026.', OK)}
-      ${row('Going past the expected value only', 'Gives a warning, and the entry sheet can still be saved. SAP KBA 3579514, public preview only, full article not read (2 Dec 2026).', INF)}
+      ${row('Going past the overall limit', `An error, if the aggregated amount exceeds the limit item's overall limit. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, read 29 Dec 2026.`, OK)}
+      ${row('Going past the expected value only', `A warning. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, read 29 Dec 2026.`, OK)}
+      ${row('Saving with that warning', 'The entry sheet can still be saved. SAP KBA 3579514, public preview only, full article not read (2 Dec 2026).', INF)}
       ${row('The call-out and the limit on one entry sheet', 'One entry sheet with two items of the same PO, one of them a limit item.', INF)}
       ${row('Receive the panels', 'Post Goods Receipt for Purchasing Document is app F0843 (SAP KBA 2381460, title).', OK)}
       ${row('Panels by goods receipt, services by entry sheet', 'The panels are a non-stock material line on the PO, so they are received with a goods receipt, while the service lines are recorded on the entry sheet.', INF)}
@@ -1172,6 +1173,7 @@ function stage5HTML(){
   ${nextBox(6, STAGES[5].t.toLowerCase(), 'Coalstone invoices. Accounts payable matches the invoice to the PO, the entry sheet and the goods receipt, the payment run pays it, and the order is closed.')}`;
 }
 const SES_HELP = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/4ac8acf820ad41a8a5841420085ba68d.html';
+const SES_LIMIT = H + 'af9ef57f504840d2b81be8667206d485/10a32cd0f95544e18937b254668a7b74.html?version=2025.002';
 const SYS_STATUS = H + 'e72f747389b340229f7fa343975bfa57/8816295411158c24e10000000a4450e5.html';
 const SETTLE = H + 'e72f747389b340229f7fa343975bfa57/b1cc9b3e5fbe43a7b01d212586f805c9.html';
 const PHASE_LEAN = H + 'e72f747389b340229f7fa343975bfa57/0547e360c48c4e7d8b119f183cdc497a.html';
@@ -1259,7 +1261,7 @@ function stage7HTML(){
     <h3>When something looks wrong</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">The questions a planner, buyer or approver brings to the system team, with what to do.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Status</th></tr>
-      ${r3('The entry sheet asks for more than the limit\'s expected value (a warning) or its overall limit (an error)', `Raise the expected value or the overall limit on the PO. Next time, set the limit from the last three storms. (Stage 5: the error is SAP-confirmed, the warning is not.)`, INF)}
+      ${r3('The entry sheet asks for more than the limit\'s expected value (a warning) or its overall limit (an error)', `Raise the expected value or the overall limit on the PO. Next time, set the limit from the last three storms. (Stage 5: the warning and the error are SAP-confirmed; what to do about them is not.)`, INF)}
       ${r3('A line was left without a contract on the order', `The task list never has one. Release stops with Enter Valuation Price, or someone types a token price to get past it. Enter the outline agreement on the line instead. When the contract is replaced, planners enter the new one and the task list stays as it is. (${src('Adding Lean Services', ADD_LEAN)}.)`, OK)}
       ${r3('A genuine emergency: the contractor was rung before the order existed', `That is retrospective. Follow the retrospective path in Tavrell's <a href="${FW}">procurement framework</a> (rule FR-RETRO, Retrospective). Do not back-date the order.`, FWK)}
       ${r3('A free-text component slipped in (stage 3, case A)', `The buyer's worklist and the monthly spend reports catch it (the framework's Dodged free text and Spend reports controls). Fix the task list so the next order carries the panel material, and enter the contract item on the order.`, INF)}
