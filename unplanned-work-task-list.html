@@ -901,7 +901,7 @@ const S4 = {
       `10 · ${CO.txt} · ${CO.qty} ${CO.unit} · ${fn(CO.qty * CO.price)} AUD`, `20 · ${LIM.txt} · expected value ${fn(LIM.exp)} AUD`,
       `30 · ${PN.mat} ${PN.txt} · ${PN.qty} ${PN.unit} × ${fn(PN.price)} = ${fn(PN.qty * PN.price)} AUD`, `Total ${fn(PO_TOTAL)} AUD · contract ${K.oa}`]},
       checks:['The panels itemised and priced on their own line', 'The limit\'s expected value, never its overall limit', `Contract ${K.oa} on every line`], hit:'c0',
-      cap:`SAP's standard PO output prints the limit's expected value and has no Print Price switch for limit items (SAP-confirmed), so Coalstone sees three priced lines and a total of ${fn(PO_TOTAL)} AUD. The parts are itemised without any free text.`}
+      cap:`SAP's standard PO output prints the limit's expected value (SAP-confirmed). There is no Print Price switch to hide it on a limit item (Inferred, not tested), so Coalstone sees three priced lines and a total of ${fn(PO_TOTAL)} AUD. The parts are itemised without any free text.`}
   ]
 };
 
