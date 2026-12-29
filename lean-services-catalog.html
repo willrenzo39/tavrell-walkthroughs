@@ -1607,7 +1607,7 @@ const EVIDENCE = [
   ['The payment run clears the invoice and the credit memo that refers to it together and pays the net in one payment', 'ok', 'SAP KBA 2873609 (S/4HANA Cloud: a credit memo that refers to the invoice is paid with it by automatic payment); SAP KBA 2490594 (SAP ERP and S/4HANA, public summary: supplier items that belong together are offset in one payment document); checked 12 Dec 2026'],
   ['GST is worked out at 10% from the tax code entered on the invoice', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Applying Taxes (Create Supplier Invoice works out tax from the amounts and tax codes; the 10% is the tax code\'s rate); checked 12 Dec 2026'],
   ['The invoice capture tool can read the invoice and match it to the PO and entry sheet (one line on stage 5)', 'inf', 'Not checked: the page names no product; checked 12 Dec 2026'],
-  ['With goods receipt based invoice verification on the PO item, an invoice waits until its entry sheet is accepted', 'ok', 'SAP KBA 3740601 (S/4HANA Cloud): with goods receipt based invoice verification the invoice needs an accepted entry sheet; checked 12 Dec 2026'],
+  ['With goods receipt based invoice verification on the PO item, an invoice waits until its entry sheet is accepted', 'inf', 'SAP KBA 3740601 (S/4HANA Cloud, public preview only): with goods receipt based invoice verification the invoice needs an accepted entry sheet. SAP Help, Manage Supplier Invoices (on-premise 2025, read 29 Dec 2026), does not say what happens while there is no goods receipt; checked 12 Dec 2026'],
   ['An entry sheet only takes dates inside the PO period', 'ok', 'SAP KBA 3655589 (S/4HANA Cloud, Manage Service Entry Sheets); checked 12 Dec 2026'],
   ['A limit entry sheet stops with an error when it takes the limit past the overall limit', 'ok', 'SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud); checked 12 Dec 2026']
 ];
@@ -1641,7 +1641,7 @@ function stage7HTML(){
     <p class="muted" style="margin-top:6px;font-size:.86rem">What to do when an invoice, an entry sheet or a limit gets stuck.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Label</th></tr>
       ${r3('The invoice is blocked for price.', 'The buyer checks the contract price. If the contract is right, ask the supplier for a credit memo. If the contract is out of date, change the contract first, never the PO to fit the invoice. An AP team lead releases the block, never the buyer, and releases the credit memo\'s block too, because releasing the invoice does not free it (stage 5).', `${OK} ${SET} ${INF}`)}
-      ${r3('The invoice arrived before the entry sheet.', 'With goods receipt based invoice verification on the PO item, it waits in accounts payable. The requisitioner enters and accepts the sheet with the invoice number (stage 4), then accounts payable posts the invoice.', OK)}
+      ${r3('The invoice arrived before the entry sheet.', 'With goods receipt based invoice verification on the PO item, it waits in accounts payable. The requisitioner enters and accepts the sheet with the invoice number (stage 4), then accounts payable posts the invoice.', INF)}
       ${r3('The work ran past the PO period.', 'The purchasing officer extends the PO period first; the entry sheet only takes dates inside it (stage 4).', OK)}
       ${r3('A limit entry sheet stops with "exceeds the overall limit".', 'Raise the limit on the PO first (stage 4, case C).', OK)}
     </table></div>
