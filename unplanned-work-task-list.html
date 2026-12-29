@@ -1126,13 +1126,13 @@ function stage4HTML(){
   ${playerHTML(KEY, ['A buyer converts them in ME21N', '', 'The common practice'], ['Release, approve, automatic PO', 'acc', `1 contract entry, 1 release, 3 approvals, ${fn(PO_TOTAL)} AUD on one PO`])}
   <section class="panel">
     <h3>Why the limit line needs the contract before release</h3>
-    <p style="margin-top:6px;font-size:.88rem">The job creates a PO only for a requisition with a valid, unique source of supply ${OK}. The call-out and the panels got theirs in stages 2 and 3. The limit line came from the task list description-only, so without a contract its requisition would have no source and wait in a buyer's worklist while the other two were ordered ${INF}. Entering ${K.oa} item ${LIM.item} as its Contract for Limit on the order is the same habit as on every other line: the task list names no contract, the order does. SAP has a Contract for Limit field on limit requisitions; no SAP page read for this page shows it on an order's limit line, so that step is ${INF}.</p>
+    <p style="margin-top:6px;font-size:.88rem">The job creates a PO only for a requisition with a valid, unique source of supply ${OK}. The call-out and the panels got theirs in stages 2 and 3. The limit line came from the task list description-only, so without a contract its requisition would have no source and wait in a buyer's worklist while the other two were ordered ${INF}. Entering ${K.oa} item ${LIM.item} as its Contract for Limit on the order is the same habit as on every other line: the task list names no contract, the order does. An SAP knowledge base article points to a Contract for Limit field on limit requisitions, but only its title and symptom were read ${INF}. No SAP page read for this page shows the field on an order's limit line, so that step is ${INF} too.</p>
   </section>
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for this stage on 10 Dec 2026, unless a row says otherwise.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
-      ${row('Contract for Limit on a limit requisition', 'Requisitions with item category E (enhanced limit) have a Contract for Limit field on their enhanced limit tab. Source: SAP KBA 3503063, "Contract for Limit field in Enhanced PR" (title and symptom; the full note needs an S-user).', OK)}
+      ${row('Contract for Limit on a limit requisition', 'Requisitions with item category E (enhanced limit) have a Contract for Limit field on their enhanced limit tab. Source: SAP KBA 3503063, "Contract for Limit field in Enhanced PR" (title and symptom only; the full note needs an S-user).', INF)}
       ${row('The same entry on an order\'s limit line', `This page enters ${K.oa} item ${LIM.item} on the limit line in Change Maintenance Order and expects it to reach the requisition. No SAP page read for this page describes that.`, INF)}
       ${row('One requisition per line on release', 'Tavrell\'s order type creates a requisition for each priced line on release, as on the EAM page. The default and whether lines share a requisition are order type settings.', INF)}
       ${row('Approve in My Inbox', 'My Inbox - Approve Purchase Requisitions is app F0401A (checked 29 Nov 2026 for the EAM page).', OK)}
@@ -1226,7 +1226,7 @@ const EVIDENCE = [
   ['A task list limit line can reference a contract item (here TWC-0262 item 20)', 'inf',
     'No SAP source was found, so the page assumes it cannot and keeps the limit line description-only. In stage 4, before release, the planner enters Contract for Limit TWC-0262 item 20 on the order\'s limit line instead, so its requisition has a source for automatic PO creation.',
     'learning.sap.com, "Select Materials and Services from Purchase Contract" (order operations, Materials and Services tabs; no mention of limit items or task lists). help.sap.com refused automated fetches on 9 Dec 2026'],
-  ['Requisitions with item category E have a Contract for Limit field', 'ok', '', 'SAP KBA 3503063 title and symptom, "Contract for Limit field in Enhanced PR"; checked 10 Dec 2026'],
+  ['Requisitions with item category E have a Contract for Limit field', 'inf', '', 'SAP KBA 3503063, title and symptom only, full article not read, "Contract for Limit field in Enhanced PR"; checked 10 Dec 2026'],
   ['The same Contract for Limit entry on an order\'s limit line, carried into the requisition', 'inf', '', 'No SAP source read for this page'],
   ['Automatic PO creation works for lean service and limit lines from a maintenance order, and puts the three requisitions on one PO', 'inf',
     'The job groups items by purchasing organisation, supplier and purchasing group into as few POs as possible (SAP-confirmed, same learning.sap.com page as above, which does not cover service or limit items).', 'No SAP source read for this page covers it'],
