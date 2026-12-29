@@ -510,7 +510,7 @@ const APP = {
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="The app ID and name were checked on help.sap.com or in the Fiori apps reference library, 29 Nov to 2 Dec 2026">ID checked</span></span>`;
 const rel = v => `<span class="chip" title="First available in S/4HANA ${v}">From ${v}</span>`;
 const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>';
-const READ = 'read 2 Dec 2026', READ_SES = 'read 29 Dec 2026', PREVIEW = 'public preview only, full article not read';
+const READ = 'read 2 Dec 2026', READ_29DEC = 'read 29 Dec 2026', PREVIEW = 'public preview only, full article not read';
 const tcode = (code, name) => `<span class="sc-app"><b>${esc(name)}</b> <span class="mono">${code}</span></span>`;
 
 const STAGES = [
@@ -821,7 +821,7 @@ const S3A = {
     meOverview(M.map(m => [P.pr, m.i, esc(m.t), `${fn(m.v)} AUD`]),
       `The purchasing officer opens Create Purchase Order - Advanced. The document overview lists requisition ${P.pr} with its ${M.length} lines, and the whole requisition is adopted at once.`),
     poItems(M, null, {cap:`${M.length} items with item category E: quantity 0, expected value and overall limit copied from the requisition. There is no price to type, because the contract has settled it.`}),
-    Object.assign(limTab(M[0], '10', 'typed'), {hit:'f4', cap:`On item 10's Enhanced Limits tab, Contract for Limit already reads ${P.oa}, from the requisition. The purchasing officer adds Contract Item for Limit 10, milestone 1. The material group must fit the contract item.`}),
+    Object.assign(limTab(M[0], '10', 'typed'), {hit:'f4', cap:`On item 10's Enhanced Limits tab, Contract for Limit already reads ${P.oa}, from the requisition. The purchasing officer adds Contract Item for Limit 10, milestone 1. The material group is the same as on the contract item.`}),
     poItems(M, l => tv(l.i, 'typed'), {hit:'r4', chip:`Purchase order ${P.po} created, sent for approval`,
       cap:`Items 20 to 50 get contract items 20 to 50 in the same way. Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
@@ -863,7 +863,7 @@ const sesHome = cap => ({v:'home', title:'Home · project engineer', items:[{k:'
 const sesNew = (name, inv, po, extra) => Object.assign({v:'op', title:SES_T, head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:0,
   secs:[{fields:[fld('Service entry sheet name *', name, 'typed'), fld('Supplier invoice *', inv, 'typed'), fld('Purchase order *', po, 'typed')]}], type:1, hit:'s0f2'}, extra);
 const sesAdd = (t, items, sel, extra) => Object.assign({v:'op', title:SES_T, head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:1,
-  secs:[{t:'Items (0)', btns:['Add Item from Purchase Order', 'Add Item from Purchase Contract'], empty:'No items yet'}], vh:{t, items, sel:[sel]}, hit:'vh-OK'}, extra);
+  secs:[{t:'Items (0)', btns:['Add > Item from Purchase Order', 'Add > Item from Purchase Contract'], empty:'No items yet'}], vh:{t, items, sel:[sel]}, hit:'vh-OK'}, extra);
 const sesItemE = (o, extra) => Object.assign({v:'op', title:SES_T, head:{t:`Item 10 · ${o.txt}`, sub:`Purchase order ${o.po} / item ${o.poi}`}, tabs:['General Information', 'Account Assignment', 'Pricing'], tab:0,
   secs:[{info:o.info, warn:o.warn, fields:[fld('Performance period *', o.period, 'typed'), fld('Quantity *', o.qty, o.qs || 'typed'), fld('Net price', o.price, o.ps || 'cat'), fld('Value', o.value, o.vs || 'cat'), ...(o.ci ? [fld('Purchase contract / item', o.ci, 'cat')] : [])]},
     {t:'Account Assignment', fields:[fld('WBS element', `${P.wbs} (from the PO)`, 'cat'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat')]}],
@@ -875,7 +875,7 @@ const C1A = {txt:C1.m.t, po:P.po, poi:'10', period:C1.period, qty:'1 EA', price:
 const S4L = [
   sesHome(`Brindlewood sends claim ${CL.inv} for "civil works stage 4", ${fn(CL.v + CL.rock, 0)} AUD: ${fn(CL.v, 0)} for the milestone and ${fn(CL.rock, 0)} for extra rock. The project engineer records it against the project's one PO.`),
   sesNew(CL.name, CL.inv, OLD.po, {cap:`Name, invoice number and PO ${OLD.po}, the same PO every contractor on the project is on.`}),
-  sesAdd(`Add Item from Purchase Order · ${OLD.po} · ${OLD.lines + 1} items`, [['1440', 'Electrical tie-in, Voltreach · 0 AU open'], ['1450', 'Traffic control, March · 22,250 AU open'], ['1460', 'Civil works stage 3 · 0 AU open'], ['1470', 'Civil works stage 4, see contract · 190,000 AU open']], 3,
+  sesAdd(`Add > Item from Purchase Order · ${OLD.po} · ${OLD.lines + 1} items`, [['1440', 'Electrical tie-in, Voltreach · 0 AU open'], ['1450', 'Traffic control, March · 22,250 AU open'], ['1460', 'Civil works stage 3 · 0 AU open'], ['1470', 'Civil works stage 4, see contract · 190,000 AU open']], 3,
     {cap:`The engineer scrolls through ${OLD.lines + 1} items, several contractors', and finds 1470 by its description.`}),
   sesItemE({txt:'Civil works stage 4, see contract', po:OLD.po, poi:'1470', period:CL.period, qty:'190,000 AU', qs:'guess', price:'1.00 AUD', ps:'guess', value:`${fn(CL.v)} AUD`},
     {cap:'Quantity is the dollar amount: 190,000 units at 1.00 AUD. A part claim would be another number of units, and nothing on the line says which milestone or contract item it is.'}),
@@ -894,8 +894,8 @@ const S4A = {
   a:[
     sesHome(`Brindlewood finished site establishment on 26 Feb 2027 and sent claim ${C1.inv} for milestone 1, ${fn(C1.m.v, 0)} AUD. The project engineer, who signed off the site, records it.`),
     sesNew(C1.name, C1.inv, P.po, {cap:`Name, Brindlewood's invoice number and PO ${P.po}. The PO brings the supplier and contract ${P.oa}.`}),
-    sesAdd(`Add Item from Purchase Order · ${P.po} · ${M.length} items`, M.map(m => [m.i, `${m.t} · contract item ${m.i} · ${fn(m.v, 0)} AUD left`]), 0,
-      {cap:`Add Item from Purchase Order lists the ${M.length} milestone items. The engineer picks item 10, milestone 1.`}),
+    sesAdd(`Add > Item from Purchase Order · ${P.po} · ${M.length} items`, M.map(m => [m.i, `${m.t} · contract item ${m.i} · ${fn(m.v, 0)} AUD left`]), 0,
+      {cap:`Add > Item from Purchase Order lists the ${M.length} milestone items. The engineer picks item 10, milestone 1.`}),
     sesItemE(Object.assign({info:`Contract item 10 sets the price. Overall limit of PO item 10: ${fn(C1.m.v)} AUD.`}, C1A),
       {cap:`The contract item comes from PO item 10, and with it the price: one milestone, ${fn(C1.m.v, 0)} AUD. The engineer types the dates and a quantity of 1. The WBS element comes from the PO.`}),
     sesSaved(C1, P.po, ['10', '10', `${P.oa} / 10`, '1 EA', `${fn(C1.m.v)} AUD`], 'Create, then Accept. Tavrell has no approval workflow on entry sheets, so the goods receipt posts to the WBS element straight away.'),
@@ -910,8 +910,8 @@ const S4B = {
   a:[
     sesHome(`Brindlewood finished site establishment on 26 Feb 2027 and sent claim ${C1.inv} for milestone 1, ${fn(C1.m.v, 0)} AUD. The project engineer, who signed off the site, records it.`),
     sesNew(C1.name, C1.inv, P.po, {cap:`Name, Brindlewood's invoice number and PO ${P.po}. The PO brings the supplier and contract ${P.oa}.`}),
-    sesAdd(`Add Item from Purchase Contract · ${P.oa} · via PO ${P.po} item 10`, M.map(m => [m.i, `${m.t} · ${fn(m.v, 0)} AUD`]), 0,
-      {cap:'The single PO item names the contract but no contract item, so the engineer uses Add Item from Purchase Contract and picks contract item 10, milestone 1.'}),
+    sesAdd(`Add > Item from Purchase Contract · ${P.oa} · via PO ${P.po} item 10`, M.map(m => [m.i, `${m.t} · ${fn(m.v, 0)} AUD`]), 0,
+      {cap:'The single PO item names the contract but no contract item, so the engineer uses Add > Item from Purchase Contract and picks contract item 10, milestone 1.'}),
     sesItemE(Object.assign({}, C1A, {info:`Contract item 10 sets the price. Overall limit of PO item 10: ${fn(TOTAL)} AUD, ${fn(TOTAL)} left.`}),
       {cap:`PO item 10 and contract item 10 together: the price comes from the contract item, ${fn(C1.m.v, 0)} AUD. The engineer types the dates and a quantity of 1.`}),
     sesSaved(C1, P.po, ['10', '10', `${P.oa} / 10`, '1 EA', `${fn(C1.m.v)} AUD`], 'Create, then Accept. The goods receipt posts to the WBS element.'),
@@ -1160,9 +1160,9 @@ function stage1HTML(){
   <section class="panel">
     <h3>What SAP confirms, and what is Tavrell's choice</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
-      <tr><td>An enhanced limit line can reference a purchase contract as its source of supply in the Contract for Limit field. The service entry sheet derives the contract from the PO.</td><td>${SRC.sesLimit}, ${READ}</td><td>${OK}</td></tr>
-      <tr><td>The Contract Item for Limit field is available in Manage Purchase Orders and Create Purchase Order - Advanced, and is printed on PO outputs for the SOAP and EDI channels.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}, ${READ}</td><td>${OK}</td></tr>
-      <tr><td>For enhanced limit lines with a contract, the PO generally holds only an expected value and an overall limit. As of 2025 FPS01 a Price Change in SES box on the PO lets the entry sheet override the price.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}, ${READ_SES}</td><td>${OK}</td></tr>
+      <tr><td>An enhanced limit line can reference a purchase contract as its source of supply in the Contract for Limit field. The service entry sheet derives the contract from the PO.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>The Contract Item for Limit field is available in Manage Purchase Orders and Create Purchase Order - Advanced, and is printed on PO outputs for the SOAP and EDI channels. It can be left empty, as in case B.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>For enhanced limit lines with a contract, the PO generally holds only an expected value and an overall limit. As of 2025 FPS01 a Price Change in SES box on the PO lets the entry sheet override the price.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>One contract item, and later one PO line, per milestone.</td><td>How Tavrell splits its contracts</td><td>${SET}</td></tr>
       <tr><td>A contract commits no budget; a PO does. A requisition does too if Controlling is set up that way.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
     </table></div>
@@ -1190,7 +1190,7 @@ function stage2HTML(){
       ${r('Approval', 'Each new line, and the PO can restart', `${M.length} lines, once`, '1 line, once')}
       ${r('Variations', 'Another line on the same documents', 'A new contract item, then a new PO item (stage 5)', 'Raise the contract item, then the expected value and the overall limit on the PO (stage 5)')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">SAP's lean services help allows a limit line with no contract; if there is a contract, the contract item can be entered on the service entry sheet (${SRC.sesReq}, ${READ_SES}). SAP's value limits help describes one limit per procurement project, checked as the work is recorded (${SRC.valueLimits}, ${READ}). Both are ${OK}. Case A keeps the milestone split on the documents; case B keeps it on the contract.</p>
+    <p style="margin-top:10px;font-size:.88rem">SAP's lean services help allows a limit line with no contract; if there is a contract, the contract item can be entered on the service entry sheet (${SRC.sesReq}, ${READ_29DEC}). SAP's value limits help describes one limit per procurement project, checked as the work is recorded (${SRC.valueLimits}, ${READ}). Both are ${OK}. Case A keeps the milestone split on the documents; case B keeps it on the contract.</p>
     <p style="margin-top:10px;font-size:.88rem">${INF} Whether the requisition itself commits budget on the WBS element depends on how commitments are set up in Controlling. The PO in stage 3 does. The G/L account comes from the material group only where that default is configured.</p>
   </section>
   ${nextBox(3, 'the purchase order, without a price', `The purchasing officer turns the requisition into PO ${P.po}. In case A each item gets its contract item; in case B the item names the contract only. Tavrell's PO form prints no values.`)}`;
@@ -1210,7 +1210,9 @@ function stage3HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
       <tr><td>An enhanced limit item has an expected value and an overall limit, and the overall limit is always at least the expected value. When the PO is sent, only the expected value is visible to the supplier; the overall limit is checked when entry sheets are posted.</td><td>${SRC.managePO}, ${READ}</td><td>${OK}</td></tr>
       <tr><td>Enhanced limit items have no Print Price indicator and no Condition Control tab, so the standard switch for hiding a price is not available.</td><td>KBA 3531788; ${PREVIEW}</td><td>${INF}</td></tr>
-      <tr><td>Contract Item for Limit is printed on PO outputs for the SOAP and EDI channels.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}, ${READ}</td><td>${OK}</td></tr>
+      <tr><td>Contract Item for Limit is printed on PO outputs for the SOAP and EDI channels.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>If Contract Item for Limit points to an item set, the PO item's material group must match one of the service limit items in that set.</td><td>${SRC.ctItem}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>A single contract item needs a matching material group too, and Create Purchase Order - Advanced shows the field on the Enhanced Limits tab.</td><td>The release note covers neither; not tried in a system</td><td>${INF}</td></tr>
       <tr><td>Output Preview in Manage Purchase Orders shows the output before it is sent, if the latest BRF+ rules for PO output are in use.</td><td>${SRC.managePO}, ${READ}</td><td>${OK}</td></tr>
       <tr><td>Tavrell's PO form leaves the values out and prints the contract item, because the contract already holds the prices.</td><td>A change Tavrell made to its form</td><td>${SET}</td></tr>
       <tr><td>Leaving the values out needs a changed form; there is no standard setting for it.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
@@ -1231,14 +1233,14 @@ function stage3HTML(){
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Approval of a PO covers the whole document; requisitions can also be approved line by line. Raising an item's overall limit after approval may not start the PO approval again, which stage 5 comes back to.</p>
   </section>
-  ${nextBox(4, 'claiming a milestone', caseA ? `Brindlewood claims milestone 1. The project engineer records it on a lean service entry sheet against item 10.` : `Brindlewood claims milestone 1. The entry sheet goes against the single item, and Add Item from Purchase Contract picks contract item 10.`)}`;
+  ${nextBox(4, 'claiming a milestone', caseA ? `Brindlewood claims milestone 1. The project engineer records it on a lean service entry sheet against item 10.` : `Brindlewood claims milestone 1. The entry sheet goes against the single item, and Add > Item from Purchase Contract picks contract item 10.`)}`;
 }
 function stage4HTML(){
   const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
   const caseA = S.case === 0;
   return `${lead(4, 'Claiming a milestone', '', caseA
       ? `Brindlewood finishes site establishment and claims milestone 1. The project engineer records the claim on a lean service entry sheet against PO item 10, which already points to contract item 10, so the price comes from the contract and nobody types a dollar figure as a quantity. Accepting it posts the goods receipt to WBS element ${P.wbs}, and the PO shows what is left of each milestone.`
-      : `Brindlewood finishes site establishment and claims milestone 1. The project engineer records the claim against the single PO item and picks contract item 10 with Add Item from Purchase Contract, so the price comes from the contract. Accepting it posts the goods receipt to WBS element ${P.wbs}. The PO shows one running total; the split by milestone is on the entry sheets.`)}
+      : `Brindlewood finishes site establishment and claims milestone 1. The project engineer records the claim against the single PO item and picks contract item 10 with Add > Item from Purchase Contract, so the price comes from the contract. Accepting it posts the goods receipt to WBS element ${P.wbs}. The PO shows one running total; the split by milestone is on the entry sheets.`)}
     ${casesNav(3, CASES)}
     <div class="sc-apps">${appChip('F2027')}</div>
     <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell's entry sheet conventions apply in every case: the claim (the supplier's invoice) arrives first and its number is mandatory, Accept posts the goods receipt, and there is no approval workflow on entry sheets, so the status reads Automatically Approved.</p>
@@ -1247,14 +1249,15 @@ function stage4HTML(){
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
-      <tr><td>Every lean service entry sheet references one purchase order. A limit item can be created in a PO with no contract; if there is a contract, its contract item can be entered in the item details of the entry sheet.</td><td>${SRC.sesReq}, ${READ_SES}</td><td>${OK}</td></tr>
-      <tr><td>The Add Item from Purchase Contract button lists the contract's items to pick from (case B).</td><td>The requirements page does not mention the button; not tried in a system</td><td>${INF}</td></tr>
-      <tr><td>For an entry sheet, SAP asks for these on the limit item: product type group Service (2), an account assignment, a performance period that the recorded work falls in, goods receipt expected and valuated, goods receipt based invoice verification, and invoice receipt expected.</td><td>${SRC.sesReq}, ${READ_SES}</td><td>${OK}</td></tr>
-      <tr><td>Entry sheets against limit items record planned and unplanned services, and the contract is derived from the PO.</td><td>${SRC.sesLimit}, ${READ}</td><td>${OK}</td></tr>
-      <tr><td>From 2025 FPS01 the price of an enhanced limit item with a contract can be changed on the entry sheet. It needs the Price Change in SES box ticked on the PO, that field switched on in Customizing, and a price tolerance (key PE) for the PO's company code.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}, ${READ_SES}</td><td>${OK}</td></tr>
-      <tr><td>Without that set-up, the price on the entry sheet comes from the contract item and cannot be changed.</td><td>The release note does not say this in so many words</td><td>${INF}</td></tr>
-      <tr><td>An entry sheet that takes a limit item past its overall limit stops with an error.</td><td>SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud), checked 12 Dec 2026</td><td>${OK}</td></tr>
-      <tr><td>Going over the expected value, but not the overall limit, gives only a warning. The error is message MM_PUR_SES 190.</td><td>KBA 3579514; ${PREVIEW}</td><td>${INF}</td></tr>
+      <tr><td>Every lean service entry sheet references one purchase order. A limit item can be created in a PO with no contract; if there is a contract, its contract item can be entered in the item details of the entry sheet.</td><td>${SRC.sesReq}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>SAP describes case B's route: the contract defines the possible items, the limit item names the contract, and the entry sheet derives the contract from the PO. Add > Item from Purchase Contract lists the contract items of the PO's limit items to pick from.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>For an entry sheet, SAP asks for these on the limit item: product type group Service (2), an account assignment, a performance period that the recorded work falls in, goods receipt expected and valuated, goods receipt based invoice verification, and invoice receipt expected.</td><td>${SRC.sesReq}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>In SAP's wording, standard PO items are for planned services and limit items for unplanned ones.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>For a contract item picked on the entry sheet, the contract determines the price per unit.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>From 2025 FPS01 the price of an enhanced limit item with a contract can be changed on the entry sheet. It needs the Price Change in SES box ticked on the PO, that field switched on in Customizing, and a price tolerance (key PE) for the PO's company code.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>Without that set-up, the contract's price cannot be changed on the entry sheet.</td><td>Neither SAP page says this in so many words</td><td>${INF}</td></tr>
+      <tr><td>For a limit item, the entry sheet gives a warning if the expected value is exceeded, and an error if the aggregated amount exceeds the overall limit.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>The error is message MM_PUR_SES 190.</td><td>KBA 3579514; ${PREVIEW}</td><td>${INF}</td></tr>
       <tr><td>Tavrell ticks Price Change in SES on limit items with a contract, and keeps a price tolerance wide enough for this claim.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
       <tr><td>With that set-up, a claim above the contract item's value goes through in case B while the PO item has room.</td><td>The release note does not say what happens past the tolerance; not tried in a system</td><td>${INF}</td></tr>
       <tr><td>In case B the overall limit only checks the contract total. Whether going over one contract item's target value raises a message depends on message settings.</td><td>No SAP source found for lean services</td><td>${INF}</td></tr>
@@ -1290,7 +1293,8 @@ function stage5HTML(){
       <tr><td>Raising only the overall limit of an approved PO item does not restart Tavrell's PO workflow; a higher expected value or a new item does.</td><td>The restart conditions in Tavrell's workflow</td><td>${SET}</td></tr>
       <tr><td>Standard flexible workflow can behave the same way: a change to the overall limit alone does not restart it. Which changes do is set in configuration, so test it in your own system.</td><td>KBA 3460681; ${PREVIEW}</td><td>${INF}</td></tr>
       <tr><td>Changing the expected value updates the item's net price, so the PO's value changes with it.</td><td>KBA 3613670; ${PREVIEW}</td><td>${INF}</td></tr>
-      <tr><td>An enhanced limit item can point to a contract item through Contract Item for Limit, so a new contract item for a variation can get its own PO item.</td><td>${SRC.ctItem}, ${READ}</td><td>${OK}</td></tr>
+      <tr><td>An enhanced limit item can point to a contract item through Contract Item for Limit.</td><td>${SRC.ctItem}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>In case A a variation gets its own contract item and its own PO item.</td><td>How Tavrell handles variations</td><td>${SET}</td></tr>
       <tr><td>Tavrell ticks Price Change in SES on limit items with a contract, and keeps a price tolerance wide enough for this claim.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
       <tr><td>Accepted entry sheets move the amount from committed to actual on the WBS element.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
       <tr><td>A higher expected value, or a new PO item, raises the commitment, so budget availability control checks the WBS again. Raising the overall limit alone may not, which would be another reason it goes unnoticed.</td><td>General SAP behaviour; no SAP source read for enhanced limit items</td><td>${INF}</td></tr>
@@ -1328,7 +1332,7 @@ function stage6HTML(){
       <tr><td>A long purchase order history slows invoice entry.</td><td>KBA 2558275; ${PREVIEW}</td><td>${INF}</td></tr>
       <tr><td>SAP advises against documents with more than about 200 items, because performance can drop. The advice is for S/4HANA Cloud Public Edition; that it holds on-premise is an assumption.</td><td>KBAs 3627886 and 3651263; ${PREVIEW}</td><td>${INF}</td></tr>
       <tr><td>The capture tool reads the invoice, checks it against the PO and its accepted entry sheets, posts it when it matches, and routes exceptions such as a missing receipt or an amount difference to people by role. Screens, exception names and roles depend on the tool and how it is set up.</td><td>Third-party add-on, not SAP standard; not checked in a system</td><td>${INF}</td></tr>
-      <tr><td>A limit item can also be set up without a goods receipt. The invoice can then be posted straight to the PO, and no entry sheet is created.</td><td>${SRC.sesReq}, ${READ_SES}</td><td>${OK}</td></tr>
+      <tr><td>A limit item can also be set up without a goods receipt. The invoice can then be posted straight to the PO, and no entry sheet is created.</td><td>${SRC.sesReq}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>Tavrell keeps the goods receipt settings on for every limit item, so each claim is recorded on an entry sheet before it is paid.</td><td>Settings chosen on the PO item</td><td>${SET}</td></tr>
       <tr><td>With goods receipt based invoice verification on the PO item, an invoice waits until its entry sheet is accepted.</td><td>KBA 3740601 (S/4HANA Cloud); not checked for enhanced limit items on-premise</td><td>${INF}</td></tr>
       <tr><td>Brindlewood is paid net ${TERMS} days from the invoice date, in the run on or before the due date. Runs are on Tuesdays and Fridays. GST is 10% input tax.</td><td>Contract terms</td><td>${SET}</td></tr>
@@ -1426,7 +1430,7 @@ function stage8HTML(){
       ${r3('The entry sheet stops with "exceeds the overall limit" (MM_PUR_SES 190)', 'The milestone item is used up. With expected value equal to the limit there is no headroom by design.', 'Is the extra a variation? Raise it on the contract and add a PO item. KBA 3579514.')}
       ${r3('The entry sheet warns about the expected value', 'The overall limit is above the expected value, and the claim is in the headroom.', 'Expected if the headroom was intended; otherwise check the claim against the contract item.')}
       ${r3('The claim amount cannot be changed on the entry sheet', 'The price comes from the contract item, and Price Change in SES is not fully set up: the box on the PO, the field in Customizing or the price tolerance (key PE).', 'For a lump sum, leave it: a different amount is a variation. Otherwise check those three against the 2025 FPS01 release note.')}
-      ${r3('The contract item cannot be picked, or is rejected', 'The PO item already names a different contract item (case A), or the material group does not fit the contract item.', 'Contract Item for Limit on the PO item; use Add Item from Purchase Contract only when it is empty.')}
+      ${r3('The contract item cannot be picked, or is rejected', `The PO item already names a different contract item (case A), or the material group does not fit the contract item. ${INF}`, 'Contract Item for Limit on the PO item; use Add > Item from Purchase Contract only when it is empty.')}
       ${r3('The overall limit was raised but nobody approved it', 'Tavrell\'s PO workflow does not restart when only the overall limit changes.', 'The restart conditions of the workflow. Raise the expected value too, or add an item. KBA 3460681.')}
       ${r3('The supplier says the PO has no value', 'Tavrell\'s PO form leaves values out; enhanced limit items have no Print Price switch.', 'Output Preview in Manage Purchase Orders. KBA 3531788.')}
       ${r3('A captured invoice sits in a goods receipt missing exception', 'The claim is not recorded, or the entry sheet is not accepted.', 'The project engineer records and accepts the entry sheet; the capture tool then matches it on its own.')}
@@ -1439,12 +1443,12 @@ function stage8HTML(){
   </section>
   <section class="panel">
     <h3>Tavrell vs SAP standard</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Tavrell's set-up on this page compared with SAP's standard for S/4HANA 2025 (FPS00 to FPS02). Linked pages were read on help.sap.com on 2 Dec 2026, and the Price Change in SES and entry sheet requirements pages again on 29 Dec 2026. Points that rest on a knowledge base article were read only as a public preview, so they are ${INF}. Each row says whether Tavrell follows the standard, picked one of its options, or does it differently.</p>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Tavrell's set-up on this page compared with SAP's standard for S/4HANA 2025 (FPS00 to FPS02). Linked pages were read on help.sap.com on 2 Dec 2026, and the Contract Item for Limit, Price Change in SES and two entry sheet pages again on 29 Dec 2026. Points that rest on a knowledge base article were read only as a public preview, so they are ${INF}. Each row says whether Tavrell follows the standard, picked one of its options, or does it differently.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Topic</th><th>Tavrell on this page</th><th>SAP standard</th><th>Verdict</th></tr>
       ${r4('Milestones', 'One contract item per milestone; case A links each PO item with Contract Item for Limit.', `Contract for Limit and Contract Item for Limit on enhanced limit items, printed on SOAP and EDI outputs. ${SRC.ctItem} ${rel('2025 FPS00')}`, '<span class="chip good">Standard</span>')}
-      ${r4('Contract item picked at the claim (case B)', 'The PO item names the contract only; the entry sheet picks the item.', `A limit item can be created with no contract; if there is one, the contract item can be entered on the entry sheet. ${SRC.sesReq}`, '<span class="chip good">Standard</span>')}
+      ${r4('Contract item picked at the claim (case B)', 'The PO item names the contract only; the entry sheet picks the item.', `A limit item can be created with no contract; if there is one, the contract item can be entered on the entry sheet. ${SRC.sesReq} and ${SRC.sesLimit}`, '<span class="chip good">Standard</span>')}
       ${r4('Headroom', 'Expected value equals the overall limit.', `The overall limit is at least the expected value; how much headroom is a choice. ${SRC.valueLimits}`, '<span class="chip">Option chosen</span>')}
-      ${r4('Price on the entry sheet', 'Price Change in SES switched on, with a price tolerance wide enough for the claims shown.', `Available from 2025 FPS01, only for limit items with a contract. It needs the box on the PO, the field in Customizing and a price tolerance (key PE). ${SRC.priceSES} ${rel('2025 FPS01')}`, '<span class="chip">Option chosen</span>')}
+      ${r4('Price on the entry sheet', 'Price Change in SES switched on, with a price tolerance wide enough for the claims shown.', `The contract determines the price per unit (${SRC.sesLimit}). Changing it on the entry sheet is available from 2025 FPS01, only for limit items with a contract. It needs the box on the PO, the field in Customizing and a price tolerance (key PE). ${SRC.priceSES} ${rel('2025 FPS01')}`, '<span class="chip">Option chosen</span>')}
       ${r4('What the supplier sees on the PO', 'No values printed.', `Only the expected value is visible to the supplier; the overall limit stays internal (${SRC.managePO}). There is no Print Price switch for these items (KBA 3531788) ${INF}.`, '<span class="chip watch">Differs</span>')}
       ${r4('Approving entry sheets', 'No workflow: Accept posts the receipt, status Automatically Approved.', 'A flexible workflow for lean service entry sheets is available and optional.', '<span class="chip">Option chosen</span>')}
       ${r4('Invoice entry', 'A third-party invoice capture tool captures, matches and posts PO invoices.', `SAP's own app is Manage Supplier Invoices; the capture tool is an add-on. ${SRC.supInv}`, '<span class="chip">Add-on</span>')}
