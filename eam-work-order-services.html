@@ -788,14 +788,14 @@ const S3 = {
 };
 
 
-const A = {kostl:'1200-MNT-001', kostlTxt:'Maintenance, Northgate Water Treatment Plant', approver:'Team leader, Northgate maintenance',
+const A = {kostl:'1200-MNT01', kostlTxt:'Maintenance, Northgate Water Treatment Plant', approver:'Team leader, Northgate maintenance',
   po:['4500018266', '4500018267'], poDate:'6 Jan 2027'};
 const prFields = j => { const s = SV[j]; return j === 0
   ? [fld('Supplier', s.supTxt), fld('Contract', `${s.oa} item ${s.oaItem}`), fld('Quantity and price', `${s.qty} ${s.unit} × ${fn(s.price)} AUD`), fld('Account assignment', `Order ${T.order} (F)`), fld('Order settles to', A.kostl), fld('Period', `${s.start} to ${s.end}`)]
   : [fld('Desired supplier', s.supTxt), fld('Quote', `${s.quote} (requirement tracking no.)`), fld('Quantity and price', `${s.qty} ${s.unit} × ${fn(s.price)} AUD`), fld('Account assignment', `Order ${T.order} (F)`), fld('Order settles to', A.kostl), fld('Period', `${s.start} to ${s.end}`)]; };
 const prInbox = (j, extra) => Object.assign({v:'inbox', title:'My Inbox · Purchase requisitions (2)', list:[
   {label:`Purchase requisition ${SV[j].pr}`, sub:`${SV[j].txt} · ${fn(SV[j].value)} AUD`}, {label:`Purchase requisition ${SV[1 - j].pr}`, sub:`${SV[1 - j].txt} · ${fn(SV[1 - j].value)} AUD`}],
-  items:prFields(j), btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve'}, extra);
+  items:prFields(j), btns:['Reject', 'Approve'], hit:'Approve'}, extra);
 const meList = (pg, j, status) => ({v:'list', title:`Create Purchase Order (ME21N) · document overview · requisitions for ${pg}`, cols:['Requisition', 'Item', 'Source of supply', 'Status'],
   rows:[[SV[j].pr, esc(SV[j].txt), j === 0 ? `Marrowind · ${SV[0].oa}` : `Desired: Kestrel · quote ${SV[1].quote}`, `<span class="ms-pill${j ? ' w' : ''}">${status}</span>`]], hit:'r0'});
 const S4 = {
@@ -807,7 +807,7 @@ const S4 = {
     prInbox(1, {chip:`Approved: ${SV[1].pr} released`,
       cap:`The Kestrel line has no contract, so the approver checks the quote number against the price before approving.`}),
     {v:'list', title:`Order ${T.order} · requisitions`, cols:['Requisition', 'Value', 'Workflow', 'Status'],
-      rows:[[SV[0].pr, `${fn(SV[0].value)} AUD`, '1 · Up to 10,000 AUD', '<span class="ms-pill">Released</span>'], [SV[1].pr, `${fn(SV[1].value)} AUD`, '1 · Up to 10,000 AUD', '<span class="ms-pill">Released</span>']], hit:'r1',
+      rows:[[SV[0].pr, `${fn(SV[0].value)} AUD`, '1 · Under 10,000 AUD', '<span class="ms-pill">Released</span>'], [SV[1].pr, `${fn(SV[1].value)} AUD`, '1 · Under 10,000 AUD', '<span class="ms-pill">Released</span>']], hit:'r1',
       cap:'Each line was approved on its own, which is why Tavrell creates one requisition per service line.'}
   ],
   a:[
@@ -1126,7 +1126,7 @@ function stage4HTML(){
   return `${lead(4, 'Approval and purchase order', '', `From here the requisitions are ordinary lean service requisitions. Flexible workflow finds the approver for the cost centre order ${T.order} settles to, exactly as in the Service Catalog scenario. The contract line and the quoted line then go to different purchasing groups, because each service product carries its own. The order stays the account assignment all the way through, so the cost lands on the order.`)}
     <div class="sc-who">
       <div><small>Requisitions</small><span><span class="mono">${SV[0].pr}</span> · ${fn(SV[0].value)} AUD, <span class="mono">${SV[1].pr}</span> · ${fn(SV[1].value)} AUD</span></div>
-      <div><small>Workflow used</small>1 · Up to 10,000 AUD, for each</div>
+      <div><small>Workflow used</small>1 · Under 10,000 AUD, for each</div>
       <div><small>Approver</small>${esc(A.approver)}, cost centre ${A.kostl}</div>
       <div><small>Purchase orders</small><span><span class="mono">${A.po[0]}</span> Marrowind, <span class="mono">${A.po[1]}</span> Kestrel</span></div>
     </div>
@@ -1139,7 +1139,7 @@ function stage4HTML(){
       ${row('The approver comes from the order', `The requisition's account assignment is the order (category F). The workflow takes the responsible cost centre from it, here ${A.kostl}, so the approver for maintenance at Northgate approves, not whoever raised it.`)}
       ${row('One requisition per line', 'Each line is approved and ordered on its own. A query on the Kestrel quote does not hold up Marrowind, who can start on 18 January.')}
       ${row('The purchasing group comes from the service', 'Pruning goes to F01 Facilities subcontractors, thermal imaging to E02 Electrical and mechanical. Nobody routes the requisition by hand.')}
-      ${row('Contract lines can order themselves', 'The Marrowind line has a contract as source of supply. With automatic PO creation switched on for that supplier, as in the Service Catalog scenario, the PO would need no buyer at all.')}
+      ${row('Contract lines can order themselves', 'The Marrowind line has a contract as source of supply. With automatic PO creation switched on for both that supplier and the service material, as in the Service Catalog scenario, the PO would need no buyer at all.')}
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Changing a service line on the order after the requisition is approved can send the requisition back for approval. That is why stage 3 checks dates and prices before release.</p>
   </section>
@@ -1228,7 +1228,7 @@ function stage9HTML(){
       ${r3('An approved requisition is back in approval', 'A service line on the order was changed after approval.', 'The order\'s change history. KBA 3583669.')}
       ${r3('Saving stops with Enter Valuation Price', 'A service line with no contract and no price.', 'Pick the outline agreement, or enter the quoted price and desired supplier. Not a token 1.00 AUD.')}
       ${r3('The entry sheet refuses the performance period', 'The work was done outside the PO period, which came from the line\'s dates.', 'Change the PO period, and next time set Manual Requirement Date before release.')}
-      ${r3('The entry sheet goes over the limit', 'The limit item on the order is used up.', 'Raise the overall limit on the order line. The change goes through approval again.')}
+      ${r3('The entry sheet goes over the limit', 'The limit item on the order is used up.', 'The buyer raises the overall limit and the expected value on the PO item. The increase goes through PO approval again.')}
       ${r3('The invoice finds nothing to match', 'No entry sheet has been accepted, so nothing has been received. Common on limit lines, where the invoice often comes first.', 'The PO history. Record and accept the entry sheet, then post the draft invoice.')}
       ${r3('The order shows only the contractors\' costs', 'The crew\'s hours were never confirmed.', 'The operation\'s confirmations. Confirm the hours before technical completion.')}
       ${r3('The next plan order never arrived', 'The plan has Completion Requirement set and the previous order is not technically complete.', 'The plan\'s call history, then the open order. Complete the order, or complete the call in the plan.')}

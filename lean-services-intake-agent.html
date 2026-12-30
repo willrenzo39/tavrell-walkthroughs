@@ -640,7 +640,7 @@ function stage2HTML(){
   ${nextBox(3, 'One worked request for each route: the request, the chat, and what it produced.')}`;
 }
 
-const P = {plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS-001'};
+const P = {plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS01'};
 const aud = v => 'A$' + Number(v).toLocaleString('en-AU');
 const TOOL = {item:'Find a catalogue item', mg:'Read the material group', oa:'Find a valid contract', cc:'Check the cost centre', pr:'Create the purchase requisition'};
 const GREET = 'Hi, I can help you buy a service. What do you need?';
@@ -649,10 +649,10 @@ const CREATED = `${TOOL.pr}: called as you, after you pressed Create`;
 const PEND = 'Asked in the chat';
 
 const R1 = {ask:'Can we get the grounds at Northgate mowed three times before Christmas?', item:'SV-40012 Grounds maintenance visit', price:780, qty:3,
-  oa:'TWC-0214/10', sup:'100004 Marrowind Cleaning Pty Ltd', mg:'SRV-GRND', mgTxt:'Grounds maintenance services', gl:'611000', dates:'8–19 Dec 2026', pr:'10045120'};
+  oa:'TWC-0214/10', sup:'100004 Marrowind Cleaning Pty Ltd', mg:'SRV-GRND', mgTxt:'Grounds maintenance services', gl:'611000', dates:'8–19 Dec 2026', pr:'10045148'};
 const R2 = {ask:'Need a pest inspection at Northgate, two visits next week.', item:'SV-40031 Pest inspection, per visit', price:260, qty:2,
   sup:'100019 Burrowgate Pest Services Pty Ltd', mg:'SRV-PEST', mgTxt:'Pest control services', dates:'7–11 Dec 2026', pr:'10045131'};
-const R3 = {ask:'We need Kestrel on call for pump station electrical repairs from December to the end of March.', desc:'Pump station electrical repairs, as needed',
+const R3 = {ask:'We need Kestrel on call for pump station electrical repairs from December to the end of March.', desc:'Pump station electrical repairs on call',
   limit:10000, exp:8000, period:'1 Dec 2026 – 31 Mar 2027', sup:'100031 Kestrel Electrical Services Pty Ltd', mg:'SRV-ELEC', mgTxt:'Electrical repair services', gl:'612000', pr:'10045140'};
 
 const card = (t, rows, done) => ({v:'card', t, rows, btns: done ? ['Create', 'Change'] : null});

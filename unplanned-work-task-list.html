@@ -856,7 +856,7 @@ const PRS = [
 ];
 const prInbox = (j, extra) => Object.assign({v:'inbox', title:`My Inbox · Purchase requisitions (${PRS.length - j})`,
   list:PRS.slice(j).map(x => ({label:`Purchase requisition ${x.pr}`, sub:`${x.txt} · ${x.val}`})),
-  items:[fld('Supplier', `${K.sup} ${K.supTxt}`), ...PRS[j].f, fld('Account assignment', `Order ${T.order} (F)`)], btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve'}, extra);
+  items:[fld('Supplier', `${K.sup} ${K.supTxt}`), ...PRS[j].f, fld('Account assignment', `Order ${T.order} (F)`)], btns:['Reject', 'Approve'], hit:'Approve'}, extra);
 const prRows = () => PRS.map(x => [x.pr, esc(x.txt), x.val, x.src]);
 const poCols = ['Item', 'Short text', 'Qty', 'Net value', 'Contract'];
 const poRows = [['10', {v:CO.txt, s:'cat'}, {v:`${CO.qty} ${CO.unit}`, s:'cat'}, {v:`${fn(CO.qty * CO.price)} AUD`, s:'cat'}, {v:`${K.oa} / ${CO.item}`, s:'cat'}],
