@@ -696,7 +696,7 @@ const D = {
 const CASES = [
   {id:'tab', mat:'MAT-ROH-0090', title:'Chlorine tablets, tub of 50', type:'Short', pick:'Buy',
     working:'18 tubs, 1.5 a day. Next supply 13 Feb, 10 days away: 18 − 15 = 3, below the safety stock of 9.',
-    runsOut:'With nothing ordered, the shelf is empty on 15 Feb. Crews then can\'t disinfect small tanks and repaired mains by hand.',
+    runsOut:'With nothing ordered, the shelf is empty on 15 Feb. Crews then have to measure out liquid sodium hypochlorite for small tanks and repaired mains, which is slower.',
     grey:'With nothing new ordered', options:[
       {name:'Transfer', result:'Partly', teal:'With the transfer',
         text:'Move 2 tubs from Riverbend, worth 190.00 AUD. Riverbend looks as if it has 12 to spare. It has 2: at the real 10 days\' lead time it needs 28 of its 30. Northgate would have 17 on arrival and needs 24.'},
@@ -711,7 +711,7 @@ const CASES = [
     next:'The MRP controller creates the requisition for the date asked for, and it becomes a PO the usual way; buyer W01 asks the supplier to confirm the date.'},
   {id:'ph', mat:'MAT-ROH-0151', title:'pH 7 buffer solution, 500 mL', type:'Short', pick:'Transfer',
     working:'24 bottles, 2 a day. Next supply 17 Feb, 14 days away: 24 − 28 = −4, so it runs out on 15 Feb.',
-    runsOut:'From 15 Feb the lab can\'t check its pH meters, so it can\'t stand behind its pH results.',
+    runsOut:'From 15 Feb the lab can\'t calibrate its pH meters, so it can\'t stand behind its pH results.',
     grey:'With nothing new ordered', options:[
       {name:'Transfer', result:'Fixes it', teal:'With the transfer',
         text:'Move 36 bottles from Riverbend, worth 648.00 AUD. Riverbend can spare 66: it holds 95 and needs 29. It is over its maximum of 60 because it stocked up for a new sampling round that went to Northgate instead. Northgate would have 56 on arrival, above the 38 it needs. Riverbend keeps 59.'},
@@ -726,7 +726,7 @@ const CASES = [
     next:'The MRP controller creates a stock transport requisition between the two stores; buyer W01 converts it to a stock transport order; Riverbend\'s store issues it; Northgate\'s store receives it.'},
   {id:'floc', mat:'MAT-ROH-0171', title:'Polymer flocculant, 25 kg bag', type:'Short', pick:'Expedite',
     working:'41 bags, 3 a day. Next supply 22 Feb, 19 days away: 41 − 57 = −16, so it runs out on 16 Feb.',
-    runsOut:'From 16 Feb to 22 Feb the plant has no flocculant. Dirt settles more slowly without it, so the plant has to cut its output.',
+    runsOut:'From 16 Feb to 22 Feb the plant has no flocculant. Dirt settles more slowly without it, so the plant may have to cut its output.',
     grey:'With the late order as it stands', options:[
       {name:'Transfer', result:'Partly', teal:'With the transfer',
         text:'Move 4 bags from Riverbend, worth 512.00 AUD. Riverbend holds 44 and needs 40. Northgate would have 39 on arrival and needs 75.'},
@@ -741,7 +741,7 @@ const CASES = [
     next:'Buyer W01 asks the supplier for the date and updates the confirmation on the PO.'},
   {id:'turb', mat:'MAT-ROH-0163', title:'Turbidity calibration standards', type:'Can\'t assess', pick:null,
     working:'6 sets, 0.2 a day, safety stock 3. The lead time is blank and there are no receipts to measure it from, so the next supply date can\'t be worked out.',
-    runsOut:'At today\'s use the sets last until 5 Mar. After that the lab can\'t check its turbidity meters, so their readings can\'t be relied on.',
+    runsOut:'At today\'s use the sets last until 5 Mar. After that the lab can\'t calibrate its turbidity meters, so their readings can\'t be relied on.',
     grey:'With nothing new ordered', options:[],
     rec:'None. Get the lead time first', depends:'At 15 days or less, today\'s stock is fine. Longer than that, it is already short.',
     why:'It may not have missed it: 6 in stock is above the reorder point of 4. But nobody can say whether 4 is right, because the planned delivery time was never filled in on the product, and there is no info record to take it from.', whyLabel:OK,
