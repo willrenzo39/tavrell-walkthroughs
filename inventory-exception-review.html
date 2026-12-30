@@ -1,0 +1,1172 @@
+<!doctype html><html lang="en-AU"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Five stock exceptions on SAP S/4HANA 2025, and how an MRP controller decides between a transfer, an expedite and a new order: a rules-based prototype with the working shown, for the fictional Tavrell Group.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What the reorder point can't fix">
+<meta property="og:description" content="Five stock exceptions on SAP S/4HANA 2025, and how an MRP controller decides between a transfer, an expedite and a new order: a rules-based prototype with the working shown, for the fictional Tavrell Group.">
+<meta property="og:url" content="https://willrenzo39.github.io/tavrell-walkthroughs/inventory-exception-review.html">
+<meta property="og:image" content="https://willrenzo39.github.io/tavrell-walkthroughs/img/inventory-exception-review.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230D6B66'/%3E%3Cpath d='M8 8h16v4h-6v13h-4V12H8z' fill='%23fff'/%3E%3C/svg%3E">
+<title>Tavrell Exception Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root{
+  --bg:#F3F5F7; --surface:#FFFFFF; --sunken:#EAEEF2; --ink:#16202A; --muted:#5A6573; --line:#D9DFE6;
+  --accent:#0D6B66; --accent-ink:#FFFFFF; --accent-soft:#DCEFEC; --mark:#B4530E;
+  --good:#2C7A4B; --good-soft:#DDF0E4; --warn:#9A6A0B; --warn-soft:#F7EBCF; --bad:#B23A3A; --bad-soft:#F7DEDE;
+  --s1:#0D6B66; --s2:#3E7CB1; --s3:#B4530E; --s4:#7A6BB0; --s5:#8A9AA8;
+  --f-display:"Bricolage Grotesque","Bricolage Grotesque Fallback", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans","IBM Plex Sans Fallback", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono","IBM Plex Mono Fallback", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1519; --surface:#161E24; --sunken:#1C262D; --ink:#E4EAEE; --muted:#97A5B1; --line:#2A3540;
+  --accent:#44B7AE; --accent-ink:#06201E; --accent-soft:#163532; --mark:#E08A4A;
+  --good:#5BC285; --good-soft:#173324; --warn:#E0B04F; --warn-soft:#3A2E12; --bad:#EE7A7A; --bad-soft:#3D1D1D;
+  --s1:#44B7AE; --s2:#6FA6D6; --s3:#E08A4A; --s4:#A597DA; --s5:#7D8C99; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1320px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:1.35rem;font-weight:700}
+h2{font-size:1.25rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+a{color:var(--accent)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-block:12px 10px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.brand small{color:var(--muted);font-size:.8rem}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--sunken);gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg-label{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.switch{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.fict{font-size:.75rem;color:var(--mark);border:1px solid currentColor;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.top-static{}
+@media (max-width:700px){.top{position:static}}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs a{padding:9px 12px;text-decoration:none;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs a:hover{color:var(--ink)}
+
+main{padding-block:20px 48px}
+.view{display:flex;flex-direction:column;gap:20px}
+.strip{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:var(--muted);font-size:.85rem}
+.strip b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.watch{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.acc{background:var(--accent-soft);color:var(--accent)}
+.intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.intro p{max-width:40.8em;color:var(--ink)}
+.intro .steps{display:flex;flex-direction:column;gap:6px;font-size:.88rem;color:var(--muted)}
+.intro .steps b{color:var(--ink)}
+@media (max-width:820px){.intro{grid-template-columns:1fr}}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.toolbar label{font-size:.8rem;color:var(--muted)}
+select,input[type=number],input[type=text]{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-head p{color:var(--muted);font-size:.85rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile.off{background:transparent;border-style:dashed}
+.tile .lbl{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted);font-weight:500}
+.tile .val{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile.off .val{font-size:1rem;color:var(--muted);font-family:var(--f-body);font-weight:500}
+.tile .sub{font-size:.8rem;color:var(--muted);min-height:2.4em}
+.tile .na{font-size:.78rem;color:var(--muted);display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.tile .src{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:8px;font-size:.75rem;color:var(--muted)}
+.tile .src code{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.linkbtn{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-weight:600;font-size:.78rem;white-space:nowrap}
+.linkbtn:hover{text-decoration:underline}
+.mini{height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;display:flex}
+.mini i{display:block;height:100%}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+.cols.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.cols,.cols.even{grid-template-columns:1fr}}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:.82rem}
+th,td{padding:6px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+th{background:var(--sunken);font-weight:600;color:var(--muted);font-size:.74rem;position:sticky;top:0}
+th .sap{display:block;font-family:var(--f-mono);font-weight:400;color:var(--accent);font-size:.7rem}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+td.wrap{white-space:normal;min-width:220px}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;font-size:.82rem}
+.bar-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .tr{height:14px;background:var(--sunken);border-radius:3px;overflow:hidden}
+.bar-row .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar-row .v{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;min-width:9ch}
+.dr{color:var(--ink)} .cr{color:var(--mark)}
+
+.scrim{position:fixed;inset:0;background:rgba(10,16,20,.42);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--surface);z-index:41;border-left:1px solid var(--line);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px)}
+.drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer .body{overflow-y:auto;padding:16px 18px 32px;display:flex;flex-direction:column;gap:16px}
+.closebtn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px;cursor:pointer}
+dl.src{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:0;font-size:.86rem}
+dl.src dt{color:var(--muted)}
+dl.src dd{margin:0}
+@media (max-width:520px){dl.src{grid-template-columns:1fr}dl.src dt{margin-top:6px}}
+.note{font-size:.82rem;color:var(--muted);background:var(--sunken);border-radius:6px;padding:10px 12px}
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.doc{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0;position:relative}
+.doc .kind{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.doc .no{font-family:var(--f-mono);font-weight:500}
+.doc .meta{font-size:.78rem;color:var(--muted)}
+.doc.blocked{border-color:var(--bad)}
+.doc.pending{border-style:dashed}
+.story-btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.steps-run{display:flex;flex-wrap:wrap;gap:8px}
+.log{display:flex;flex-direction:column;gap:12px}
+.log .entry{border-left:3px solid var(--accent);padding:4px 0 4px 12px}
+.log .entry.bad{border-left-color:var(--bad)}
+.log .entry h3{font-size:.95rem}
+.muted{color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:18px 30px;color:var(--muted);font-size:.8rem}
+@media (prefers-reduced-motion:no-preference){.tile,.doc{transition:border-color .15s}}
+.tile:hover:not(.off){border-color:var(--accent)}
+.wk-step{display:flex;flex-direction:column;gap:12px}
+.wk-head{display:flex;gap:12px;align-items:flex-start}
+.wk-n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.wk-col{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:10px 12px;font-size:.86rem;min-width:0}
+.wk-col p{overflow-wrap:anywhere}
+.wk-app{white-space:normal}
+.wk-ch,.wk-stuck{font-size:.85rem;overflow-wrap:anywhere}
+.wk-stuck{color:var(--muted)}
+.wk-stuck b,.wk-ch b{color:var(--ink)}
+.wk-player{display:flex;flex-direction:column;gap:12px}
+.wk-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wk-pills{display:inline-flex;gap:4px}
+.wk-pill{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600}
+.wk-pill[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.wk-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.ms-wrap{position:relative;width:100%;height:290px;overflow:hidden;border-radius:6px}
+.ms-stage{position:absolute;inset:0}
+.ms-cur{position:absolute;left:0;top:0;opacity:0;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .2s;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
+.ms-cap{font-size:.82rem;color:var(--ink);min-height:3.6em;margin:0}
+.ms{position:absolute;inset:0;display:flex;flex-direction:column;font:12px/1.35 var(--f-body);color:#1d2328;animation:msIn .25s ease}
+@keyframes msIn{from{opacity:.2}to{opacity:1}}
+.ms.gui{background:#e4e7eb;border:1px solid #9aa4ad}
+.ms-menu{background:#cfd5db;padding:3px 8px;font-size:11px;color:#333}
+.ms-tool{display:flex;gap:6px;align-items:center;padding:4px 8px;background:#d9dee3;border-bottom:1px solid #b6bec6}
+.ms-ok{display:inline-block;min-width:110px;height:18px;background:#fff;border:1px solid #8a949d;padding:0 4px;font-family:var(--f-mono);font-size:11px;line-height:17px}
+.ms-ico{width:14px;height:14px;border-radius:3px;background:#aab3bb}
+.ms-title{padding:6px 10px;font-weight:700;font-size:13px;background:#eef0f2;border-bottom:1px solid #c5ccd2}
+.ms-body{flex:1;padding:10px;overflow:hidden;position:relative}
+.ms-status{height:20px;padding:2px 10px;background:#cfd5db;border-top:1px solid #a9b2ba;font-size:11px;color:#14532d;font-weight:600}
+.ms-tree div{padding:3px 4px}
+.ms-node{margin-left:14px;font-family:var(--f-mono);font-size:11px;border-radius:3px}
+.ms-form{display:flex;flex-direction:column;gap:5px}
+.ms-row{display:grid;grid-template-columns:minmax(80px,38%) 1fr;gap:8px;align-items:center}
+.ms-l{color:#4a545c}
+.ms-v{background:#fff;border:1px solid #b3bcc4;padding:2px 6px;min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:2px}
+.ms-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.ms-btns.right{justify-content:flex-end}
+.ms-btn{border:1px solid #8f99a2;background:#f4f5f6;padding:3px 10px;border-radius:3px;font-weight:600}
+.ms-tab{border-collapse:collapse;width:100%;font-size:11px}
+.ms-tab th,.ms-tab td{border:1px solid #b6bec6;padding:3px 5px;text-align:left;white-space:nowrap;background:#fff}
+.ms-tab th{background:#dde2e7}
+.ms.flp{background:#f5f6f7;border:1px solid #c9d0d6}
+.ms-shell{display:flex;gap:10px;align-items:center;padding:7px 10px;background:#1f3a4d;color:#fff;font-weight:600}
+.ms-logo{width:22px;height:14px;border-radius:3px;background:linear-gradient(135deg,#5fb3e6,#2a7ab8)}
+.ms-search{margin-left:auto;font-weight:400;font-size:11px;background:rgba(255,255,255,.15);padding:2px 10px;border-radius:10px}
+.ms-av{width:18px;height:18px;border-radius:50%;background:#8fb8d6}
+.ms-sec{font-weight:700;margin-bottom:8px}
+.ms-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ms-tile{background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:8px;min-height:74px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 1px 2px rgba(0,0,0,.06);font-weight:600;font-size:11px}
+.ms-tile b{font-size:20px;color:#2a6f9e}
+.ms-tile small{font-weight:400;color:#6a747c}
+.ms-tile.gui{border-style:dashed}
+.ms.flp .ms-v{border-color:#d0d6db;border-radius:4px}
+.ms.flp .ms-btn{background:#fff;border-color:#9fb6c8;color:#1f4f73;border-radius:6px}
+.ms.flp .ms-btn:last-child{background:#2a6f9e;color:#fff;border-color:#2a6f9e}
+.ms-inbox{display:grid;grid-template-columns:42% 1fr;gap:8px;height:100%}
+.ms-ilist{display:flex;flex-direction:column;gap:4px}
+.ms-iitem{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column}
+.ms-iitem.on{border-color:#2a6f9e}
+.ms-idet{background:#fff;border:1px solid #d5dbe0;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.ms-flow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.ms-fn{background:#fff;border:1px solid #c9d2d9;border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;min-width:0}
+.ms-fn.bad{border-color:#c0392b;background:#fdecea}
+.ms-fn b{font-family:var(--f-mono);font-size:10.5px;font-weight:500;overflow-wrap:anywhere}
+.ms-arr{color:#7b868f}
+.ms-joule{position:absolute;right:8px;bottom:8px;width:62%;background:#fff;border:1px solid #b9a8e6;border-radius:8px;padding:7px;box-shadow:0 4px 12px rgba(0,0,0,.12);display:flex;flex-direction:column;gap:4px}
+.ms-msg{padding:4px 7px;border-radius:8px;font-size:11px}
+.ms-msg.you{background:#eef2f6;align-self:flex-end}
+.ms-msg.joule{background:#f1ecfd}
+.ms-toast{position:absolute;left:10px;bottom:10px;z-index:3;background:#14532d;color:#fff;padding:4px 12px;border-radius:12px;font-size:11px;white-space:nowrap}
+.ms-hit{outline:2px solid #e8a317;outline-offset:1px;animation:msHit .5s ease}
+@keyframes msHit{0%{box-shadow:0 0 0 0 rgba(232,163,23,.7)}100%{box-shadow:0 0 0 10px rgba(232,163,23,0)}}
+@media (prefers-reduced-motion:reduce){.ms,.ms-hit{animation:none}.ms-cur{transition:none}}
+@media (max-width:520px){.ms-wrap{height:320px}.ms-row{grid-template-columns:1fr}.ms-l{font-size:10px}}
+.wk-player,.tr-scn{scroll-margin-top:150px}
+a.chip{text-decoration:none}
+a.chip:hover{text-decoration:underline}
+.tr-box{display:flex;flex-direction:column;gap:4px;font-size:.86rem;min-width:0}
+.tr-box p,.tr-chk p{overflow-wrap:anywhere}
+.tr-lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+.tr-q{border-left:3px solid var(--line);padding-left:10px;font-style:italic}
+.tr-tell .tr-q{border-left-color:var(--accent)}
+.tr-diag{display:flex;flex-direction:column;gap:10px}
+.tr-chk{display:flex;flex-direction:column;gap:6px}
+.tr-cq{font-size:.86rem}
+.tr-bk .mono{outline:1px dotted var(--muted);outline-offset:1px;border-radius:2px;padding:0 2px}
+.tr-tb{font-family:var(--f-mono);font-size:.8em;background:var(--sunken);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.tr-now{font-size:.86rem;margin:0;min-height:1.6em}
+.ms.tkt{background:#fbfaf7;border:1px solid #d8d2c4}
+.ms-thead{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:#5b4b8a;color:#fff;font-weight:600}
+.ms-tid{font-family:var(--f-mono);font-weight:400}
+.ms-tdesc{margin-top:8px;background:#fff;border:1px solid #e0dbd0;border-radius:4px;padding:6px 8px;font-style:italic}
+.ms-status.bad{color:#b42318}
+.ms-toast.err{background:#b42318;left:auto;right:10px}
+.j-top{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+.j-chs,.j-bar{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+.j-chs span{font-size:.74rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.j-chs span.on{color:var(--ink);font-weight:600}
+.j-seg{display:block;height:10px;border-radius:5px;background:var(--sunken);border:1px solid var(--line)}
+.j-seg.done{background:var(--accent-soft);border-color:var(--accent)}
+.j-seg.on{background:var(--accent);border-color:var(--accent)}
+.j-seg:hover{border-color:var(--accent)}
+.j-meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:.82rem;color:var(--muted)}
+.j-meta b{color:var(--ink)}
+.j-jump{display:flex;align-items:center;gap:6px}
+.j-jump select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:var(--surface);max-width:60vw}
+.j-eyebrow{display:block;font-family:var(--f-body);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.j-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.j-nav .btn{text-decoration:none;color:var(--ink)}
+.j-nav .btn.primary{color:var(--accent-ink)}
+.j-hero{display:flex;flex-direction:column;gap:10px}
+.j-lede{font-size:1rem;max-width:48em}
+.j-roles,.j-gain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.j-role{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-decoration:none;color:var(--ink)}
+.j-role:hover{border-color:var(--accent)}
+.j-go{margin-top:auto;color:var(--accent);font-weight:600;font-size:.85rem}
+.j-big{font-family:var(--f-display);font-size:1.5rem}
+.j-list{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:.88rem}
+.j-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.j-card{display:flex;flex-direction:column;gap:8px}
+.j-ba{display:flex;flex-direction:column;gap:4px;align-items:flex-start;background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.86rem}
+.j-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.j-prev{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.j-prow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;font-size:.86rem}
+.j-prow .chip{justify-self:start}
+details.tr-scn>summary{list-style:none;cursor:pointer;align-items:center}
+details.tr-scn>summary::-webkit-details-marker{display:none}
+.j-caret{flex:none;color:var(--muted);transition:transform .15s}
+details.tr-scn[open] .j-caret{transform:rotate(180deg)}
+.tr-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+@media (max-width:900px){.j-roles,.j-gain{grid-template-columns:1fr}}
+@media (max-width:700px){.j-chs{display:none}.j-prow{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.j-caret{transition:none}}
+</style>
+
+<style>
+.sc-rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+@media (max-width:700px){.sc-rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow-x:visible}}  
+.sc-st{flex:1 0 128px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer;min-width:0}
+.sc-st small{color:var(--muted);font-size:.72rem}
+.sc-st b{font-size:.85rem;font-weight:600;line-height:1.25}
+.sc-st[aria-current="step"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-st.todo{opacity:.62}
+.sc-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.sc-head h2{flex:1 1 320px}
+.sc-lead{font-size:.95rem;max-width:48em}
+.sc-who{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin-top:12px}
+.sc-who>div{background:var(--sunken);border-radius:6px;padding:8px 10px;font-size:.85rem;display:flex;flex-direction:column;gap:2px}
+.sc-who small{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.sc-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sc-app{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;background:var(--surface)}
+.sc-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.78rem;color:var(--muted);align-items:center}
+.sc-key i{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:3px;vertical-align:-3px;margin-right:4px;font-style:normal;font-size:10px;line-height:1}
+.sc-count{font-size:.82rem;font-weight:600}
+.ms-v.cat{background:#eef3f6;color:#3d4d59;border-style:dashed}
+.ms-v.typed{border-color:#2a6f9e}
+.ms-v.guess{border-color:#c98a14;background:#fff7e6}
+.ms-v.typed::before,.sc-key .k-typed::before{content:"\270E";content:"\270E" / "Typed: ";color:#1f5a82;font-weight:700}
+.ms-v.guess::before,.sc-key .k-guess::before{content:"?";content:"?" / "Flagged: ";color:#7a5200;font-weight:700}
+.ms-v.typed::before,.ms-v.guess::before{margin-right:3px}
+.sc-key .k-cat{background:#eef3f6;border:1px dashed #8a99a5}
+.sc-key .k-typed{background:#fff;border:1px solid #2a6f9e}
+.sc-key .k-guess{background:#fff7e6;border:1px solid #c98a14}
+.ms-q{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.ms-q span{flex:1;background:#fff;border:1px solid #9fb6c8;border-radius:14px;padding:3px 10px;min-height:22px;font-size:11.5px}
+.ms-res{display:flex;flex-direction:column;gap:6px}
+.ms-ri{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;background:#fff;border:1px solid #d5dbe0;border-radius:8px;padding:6px 8px}
+.ms-ri .ms-img{width:30px;height:30px;border-radius:6px;background:linear-gradient(135deg,#9ccf8f,#4f8f5a)}
+.ms-ri .ms-img.b{background:linear-gradient(135deg,#b9c6d3,#71859a)}
+.ms-ri small{display:block;color:#6a747c}
+.ms-ri .ms-btn{white-space:nowrap}
+.ms-pill{display:inline-block;margin-left:4px;padding:0 6px;border-radius:8px;background:#e3eef7;color:#1f4f73;font-size:11px;font-weight:600}
+.ms-pill.w{background:#fff1d6;color:#7a5200}
+.ms-2col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.ms-2col .ms-row{grid-template-columns:minmax(64px,34%) 1fr}
+.ms-note{margin-top:8px;font-size:11px;color:#4a545c}
+.sc-chain{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin-top:12px}
+.sc-node{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:flex;flex-direction:column;min-width:0;font-size:.84rem}
+.sc-node small{color:var(--muted);font-size:.72rem}
+.sc-node.hl{border-color:var(--accent);background:var(--accent-soft)}
+.sc-node.bad{border-color:var(--warn);background:var(--warn-soft)}
+.sc-arr{align-self:center;color:var(--muted)}
+.sc-tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:10px}
+.sc-tbl th,.sc-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sc-tbl th{font-size:.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.sc-tbl-wrap{overflow-x:auto}
+.sc-tbl td{white-space:normal;overflow-wrap:break-word}
+@media (max-width:700px){
+  .sc-tbl[data-labelled] tr.sc-hrow{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .sc-tbl[data-labelled],.sc-tbl[data-labelled] tbody,.sc-tbl[data-labelled] tr,.sc-tbl[data-labelled] td{display:block;width:auto;min-width:0}
+  .sc-tbl[data-labelled] tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .sc-tbl[data-labelled] td{border:0;padding:3px 2px}
+  .sc-tbl[data-labelled] td:first-child{font-weight:600}
+  .sc-tbl[data-labelled] td:not(:first-child)[data-label]::before{content:attr(data-label);display:block;margin-bottom:1px;font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+}
+@supports (content:"x" / ""){@media (max-width:700px){.sc-tbl[data-labelled] td:not(:first-child)[data-label]::before{content:attr(data-label) / ""}}}
+.sc-next{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.sc-soon{display:flex;flex-direction:column;gap:6px}
+.sc-soon ul{margin:4px 0 0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+@media (max-width:700px){.ms-2col{grid-template-columns:1fr}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:440px}}
+.ms-v.att{color:#1f4f73;text-decoration:underline;cursor:pointer}
+.ms-doc{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;height:100%}
+.ms-page{background:#fff;border:1px solid #c9d0d6;box-shadow:0 2px 6px rgba(0,0,0,.08);padding:10px;display:flex;flex-direction:column;gap:6px;font-size:11px}
+.ms-page b{font-size:12px}
+.ms-page span{border-bottom:1px dotted #d5dbe0;padding-bottom:3px}
+.ms-checks{background:#eef6f0;border:1px solid #b9dcc4;border-radius:6px;padding:8px;display:flex;flex-direction:column;gap:5px;font-size:11px}
+.ms-checks span{color:#14532d}
+.ms-dlg{position:absolute;inset:0;background:rgba(20,30,40,.35);display:grid;place-items:center;z-index:2}
+.ms-dbox{background:#fff;border-radius:8px;padding:12px;width:min(86%,320px);display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+@media (max-width:700px){.ms-doc{grid-template-columns:1fr}}
+.ms-tab td:last-child{white-space:normal}
+.sc-ctl{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sc-ctl #scPlay{min-width:84px}
+.sc-step{font-size:.8rem;color:var(--muted);min-width:76px;text-align:center}
+.ms-shell{background:#fff;color:#1d2d3e;border-bottom:1px solid #e1e4e8;font-weight:600}
+.ms-search{background:#eff1f2;color:#556b82}
+.ms-logo{background:linear-gradient(135deg,#1b90ff,#0a6ed1)}
+.ms-body.flush{padding:0;display:flex;flex-direction:column}
+.ms-fb{background:#fff;padding:6px 10px 8px;border-bottom:1px solid #e1e4e8}
+.ms-var{font-size:13px;color:#1d2d3e}
+.ms-fbr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px 10px;align-items:end;margin-top:4px}
+.ms-of{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ms-of .ms-l{font-size:11px;color:#556b82}
+.ms-of .ms-v{min-height:20px;font-size:11px}
+.ms-btn.ms-emph{background:#0a6ed1!important;border-color:#0a6ed1!important;color:#fff!important}
+.ms-card{background:#fff;margin:8px;border-radius:8px;box-shadow:0 0 0 1px #e1e4e8;flex:1;overflow:hidden}
+.ms-ct{display:flex;justify-content:space-between;align-items:center;padding:6px 8px}
+.ms-tbar{display:flex;gap:10px}
+.ms-lnk{color:#0a6ed1;font-weight:600;font-size:11px;padding:1px 4px;border-radius:4px}
+.ms-empty{padding:30px 10px;text-align:center;color:#556b82;font-size:11px}
+.ms-ftab th,.ms-ftab td{border:0;border-bottom:1px solid #e9ecef;padding:3px 6px;font-size:11px}
+.ms-ftab th{background:#fff;color:#556b82;font-weight:600}
+.ms-ftab tr.on td{background:#ebf5fe}
+.ms-ftab .ms-v{display:inline-block;max-width:100%;min-height:0;padding:0 4px;font-size:11px}
+.ms-cb{width:14px}
+.ms-cb i,.ms-vhl i{display:inline-block;width:10px;height:10px;border:1px solid #89919a;border-radius:2px;background:#fff}
+.ms-cb i.on,.ms-vhl i.on{background:#0a6ed1;border-color:#0a6ed1;box-shadow:inset 0 0 0 2px #fff}
+.ms-oph{background:#fff;padding:6px 10px 0;border-bottom:1px solid #e1e4e8;display:flex;flex-direction:column}
+.ms-oph b{font-size:13px}
+.ms-oph small{color:#556b82;font-size:11px}
+.ms-anc{display:flex;gap:12px;margin-top:4px;overflow:hidden;white-space:nowrap}
+.ms-anc span{font-size:11px;padding:3px 0;color:#1d2d3e;border-bottom:2px solid transparent}
+.ms-anc span.on{color:#0a6ed1;border-bottom-color:#0a6ed1;font-weight:600}
+.ms-opb{flex:1;overflow:hidden;padding:6px 8px 40px;display:flex;flex-direction:column;gap:6px}
+.ms-ops{background:#fff;border-radius:6px;box-shadow:0 0 0 1px #e9ecef;padding:6px 8px}
+.ms-ost{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ms-ost b{font-size:11.5px}
+.ms-og{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px}
+.ms-info{background:#e5f0fa;color:#1d2d3e;border-radius:4px;padding:2px 6px;font-size:11px;margin-bottom:4px}
+.ms-info.w{background:#fef7f1;color:#aa5808}
+.ms-file{display:flex;gap:8px;align-items:center;padding:3px 0}
+.ms-file small{display:block;color:#556b82;font-size:11px}
+.ms-pdf{font-size:11px;font-weight:700;color:#fff;background:#bb0000;border-radius:3px;padding:3px 4px}
+.ms-foot{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:5px 10px;background:#fff;box-shadow:0 -1px 0 #e1e4e8;z-index:1}
+.ms-foot small{margin-right:auto;color:#556b82;font-size:11px;font-style:italic}
+.ms-vh{width:min(90%,360px)!important}
+.ms-vhl{display:flex;flex-direction:column;border:1px solid #e1e4e8;border-radius:4px}
+.ms-vhl div{display:grid;grid-template-columns:14px 110px 1fr;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid #f0f1f2;font-size:11px}
+#scPlayer .ms-wrap{height:360px}
+@media (max-width:700px){.ms-og{grid-template-columns:repeat(2,minmax(0,1fr))}.ms-fbr{grid-template-columns:repeat(2,minmax(0,1fr)) auto}}
+@media (max-width:520px){#scPlayer .ms-wrap{height:480px}}
+.ms-foot .ms-btn:not(.ms-emph),.ms-vh .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-foot ~ .ms-toast{bottom:40px}
+.ms-ftab th,.ms-ftab td{white-space:normal}
+.ms-prog{display:block;width:160px;height:4px;background:#e1e4e8;border-radius:2px;margin-top:2px}
+.ms-prog i{display:block;height:100%;background:#0a6ed1;border-radius:2px}
+.ms-pick{width:min(92%,380px)!important}
+.ms-path{color:#556b82;font-size:11px}
+.ms-pick .ms-vhl div{grid-template-columns:30px 1fr auto}
+.ms-pick .ms-vhl div.on{background:#ebf5fe}
+.ms-pick .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.sc-cases{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.sc-case{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:8px 10px;cursor:pointer}
+.sc-case small{color:var(--muted);font-size:.72rem}
+.sc-case b{font-size:.88rem;font-weight:600}
+.sc-case[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.sc-case.todo{opacity:.6;cursor:default}
+.ms-hb{display:flex;gap:6px;margin-top:4px}
+.ms-hb .ms-btn{flex:none;padding:2px 8px}
+.ms-hb .ms-btn:not(.ms-emph){background:#fff!important;color:#0a6ed1!important;border-color:#0a6ed1!important}
+.ms-tab[data-fit] th,.ms-tab[data-fit] td{white-space:normal;padding:3px 2px}
+.ms-tab[data-fit] .ms-v{white-space:normal;padding:0 2px;height:auto}
+.ms-tab[data-fit="2"] th,.ms-tab[data-fit="3"] th,.ms-tab[data-fit="3"] td,.ms-tab[data-fit="3"] .ms-v{overflow-wrap:anywhere}
+.wk-side .chip.sc-lbl{white-space:normal}
+:root{--good:#277044;--warn:#835908}
+.ms-wrap{--bg:#F3F5F7;--surface:#FFFFFF;--sunken:#EAEEF2;--ink:#16202A;--muted:#5A6573;--line:#D9DFE6;--accent:#0D6B66;--accent-ink:#FFFFFF;--accent-soft:#DCEFEC;
+  --good:#277044;--good-soft:#DDF0E4;--warn:#835908;--warn-soft:#F7EBCF;--bad:#B23A3A;--bad-soft:#F7DEDE}
+.ms-tab th{color:#3d4d59}
+@media (max-width:400px){#view .chip{white-space:normal}#view a.mono{overflow-wrap:anywhere}}
+.ms-wrap .ms-l{font-size:11px}
+.ms-wrap .mono{font-size:max(11px,.86em)}
+.ms-wrap small{font-size:max(11px,.83em)}
+.ms-wrap .ms-v{white-space:normal;overflow-wrap:break-word;text-overflow:clip;height:auto}
+.ms-v.off{background:#f3f4f5;color:#5f6b76;border-style:dotted}
+.sc-key .k-off{background:#f3f4f5;border:1px dotted #9aa5ae}
+.sc-tbl a{color:var(--accent)}
+#view{display:flex;flex-direction:column;gap:14px}
+#view .chip{white-space:normal}
+.ix-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ix-honest{border-left:4px solid var(--warn)}
+.ix-honest h2,.ix-sap h2{font-size:1.15rem}
+.ix-honest p,.ix-sap p{margin-top:6px;font-size:.92rem;max-width:48em}
+.ix-sap ul,.ix-rules ul{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;font-size:.9rem}
+.ix-rules li{max-width:54em}
+.ix-scan{font-size:.95rem;font-weight:600}
+.ix-asof{font-size:.9rem;color:var(--muted)}
+.ix-row,.ix-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.ix-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ix-exc,.ix-opt{display:flex;flex-direction:column;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);cursor:pointer;min-width:0;min-height:44px;overflow-wrap:break-word}
+.ix-exc{gap:3px;padding:10px 12px}
+.ix-exc b{font-size:.95rem;font-weight:600;line-height:1.25}
+.ix-exc small{color:var(--muted);font-size:.8rem}
+.ix-exc .ix-row{margin-top:auto}
+.ix-exc[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.ix-wide{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:14px;align-items:start}
+.ix-left{display:grid;gap:14px;min-width:0}
+.ix-head h2{flex:0 1 auto;scroll-margin-top:12px}
+.ix-sub{color:var(--muted);font-size:.86rem;margin-top:2px}
+.ix-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.86rem;margin-top:10px}
+.ix-key span::before{content:"";display:inline-block;width:20px;border-top:2px solid var(--muted);vertical-align:4px;margin-right:6px}
+.ix-key [data-key="teal"]::before{border-top:4px solid var(--accent);vertical-align:3px}
+.ix-chart{margin-top:8px;height:270px;overflow:hidden}
+.ix-chart svg{display:block}
+.ix-chart text{font:12px var(--f-body);color:var(--muted);fill:currentColor}
+.ix-chart .ix-k{color:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.ix-grid,.ix-tick{stroke:var(--line)}
+.ix-safety{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.ix-actby{stroke:var(--ink)}
+.ix-grey,.ix-teal{fill:none;stroke-linejoin:round}
+.ix-grey{stroke:var(--muted);stroke-width:2}
+.ix-teal{stroke:var(--accent);stroke-width:4}
+.ix-out{fill:var(--bad);stroke:var(--surface);stroke-width:2}
+.ix-nochart{font-size:1.05rem;margin-top:10px}
+.ix-work{background:var(--sunken);border-radius:6px;padding:10px 12px;margin-top:12px;font-size:.95rem}
+.ix-runs{margin-top:10px;font-size:.95rem}
+.ix-figs{margin-top:8px}
+.ix-figs summary,.ix-fine summary{cursor:pointer;font-weight:600;padding:4px 0}
+.ix-figs summary{font-size:.88rem}
+.ix-note{color:var(--muted);font-size:.86rem;margin-top:2px}
+.ix-opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.ix-opt{gap:6px;padding:12px;font-size:.9rem}
+.ix-opt b{font-size:1rem}
+.ix-opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ix-opt:disabled{cursor:default;background:var(--bg);border-style:dashed;color:var(--muted)}
+.ix-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ix-pair>div{background:var(--sunken);border-radius:6px;padding:10px 12px;font-size:.9rem}
+.ix-pair h3{font-size:.95rem;margin-bottom:4px}
+.ix-pair .chip{margin-top:6px;border:1px solid var(--line)}
+.ix-rec{border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:.9rem;display:grid;gap:4px}
+.ix-rec-t{font-family:var(--f-display);font-weight:700;font-size:1.12rem;line-height:1.25}
+.ix-right{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.ix-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ix-right .btn{min-height:44px;padding:8px 16px}
+.ix-form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.ix-form .ix-btns{margin-top:0}
+.ix-figures{display:grid;gap:10px}
+.ix-figures:empty,.ix-miss:empty{display:none}
+.ix-status:empty{position:absolute}
+.ix-field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:.88rem}
+.ix-field label{font-weight:600}
+.ix-field :is(input,select,textarea){font:1rem var(--f-body);width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--muted);border-radius:6px;background:var(--surface);color:var(--ink)}
+.ix-field textarea{resize:vertical}
+.ix-field [aria-invalid="true"]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.ix-field :is(input,select,textarea):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ix-miss{color:var(--bad);font-weight:600}
+.ix-status{display:grid;gap:6px;font-size:.9rem}
+.ix-status p{border-left:4px solid var(--line);background:var(--sunken);border-radius:0 6px 6px 0;padding:8px 10px}
+.ix-status .ix-warn{border-color:var(--warn)}
+.ix-status .ix-block{border-color:var(--bad);font-weight:600}
+.ix-log-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ix-log ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.ix-entry{border-top:1px solid var(--line);padding-top:10px;font-size:.88rem;overflow-wrap:anywhere}
+.ix-e1{font-weight:700;font-size:.95rem}
+.ix-e2{color:var(--muted)}
+.ix-entry dl{margin:0}
+.ix-entry dt{color:var(--muted);font-size:.8rem;margin-top:6px}
+.ix-entry dd{margin:0}
+.ix-exc .ix-done{color:var(--ink);font-weight:600}
+.ix-ev>p{margin-top:4px;font-size:.9rem;max-width:48em}
+.ix-fine .mono{color:var(--muted)}
+.ix-vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (forced-colors:active){.ix-exc[aria-current="true"],.ix-opt[aria-pressed="true"]{border:3px solid Highlight}}
+@media (max-width:1000px){.ix-wide{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.ix-top,.ix-strip,.ix-opts,.ix-pair{grid-template-columns:minmax(0,1fr)}.ix-exc[aria-current="true"]{box-shadow:inset 4px 0 0 var(--accent)}}
+</style>
+<style>@font-face{font-family:"IBM Plex Sans Fallback";font-weight:100 549;src:local("Arial"),local("Liberation Sans"),local("Helvetica");size-adjust:100.7%;ascent-override:101.79%;descent-override:27.31%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-weight:550 649;src:local("Arial Bold"),local("Liberation Sans Bold"),local("Helvetica Bold");size-adjust:96.97%;ascent-override:105.7%;descent-override:28.36%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-weight:650 900;src:local("Arial Bold"),local("Liberation Sans Bold"),local("Helvetica Bold");size-adjust:97.53%;ascent-override:105.1%;descent-override:28.2%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-weight:100 549;src:local("Courier New"),local("Liberation Mono"),local("Menlo");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-weight:550 900;src:local("Courier New Bold"),local("Liberation Mono Bold"),local("Menlo Bold");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}@font-face{font-family:"Bricolage Grotesque Fallback";font-weight:100 549;src:local("Arial"),local("Liberation Sans"),local("Helvetica");size-adjust:106.63%;ascent-override:87.22%;descent-override:25.32%;line-gap-override:0%}@font-face{font-family:"Bricolage Grotesque Fallback";font-weight:550 900;src:local("Arial Bold"),local("Liberation Sans Bold"),local("Helvetica Bold");size-adjust:101.19%;ascent-override:91.91%;descent-override:26.68%;line-gap-override:0%}</style>
+<style>#home-link{display:block;width:max-content;margin:12px 0 0 16px;padding:8px 14px;border:1px solid #0b1f2a;border-radius:999px;background:#0b1f2a;color:#fff;font:600 14px/1.2 var(--f-body);text-decoration:none}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #home-link{border-color:#97A5B1}}:root[data-theme="dark"] #home-link{border-color:#97A5B1}</style>
+</head><body><a id="home-link" href="index.html">&larr; Home</a>
+<div class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Inventory exception review: what the reorder point can't fix</h1>
+        <small>Tavrell Group procurement demo: a rules-based prototype that shows how an MRP controller decides between a transfer, an expedite and a new order, on SAP S/4HANA 2025</small>
+      </div>
+      <span class="fict">All names and data are fictional</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap"><noscript><p>This page needs JavaScript to show its content. Turn JavaScript on in your browser, then reload the page.</p></noscript><div id="view" class="view"></div></main>
+
+<footer class="wrap">
+  <p><b>All names and data are fictional.</b> Tavrell Group, its entities, sites, suppliers, users and every figure on this page are invented for teaching. Any resemblance to a real organisation is coincidental. SAP, S/4HANA, Fiori, Ariba, Fieldglass, Concur and SAP Analytics Cloud are trademarks of SAP SE; this demo is independent and not affiliated with or endorsed by SAP. View, app and table names follow SAP's published naming; check them in your own release before relying on them.</p>
+  <p>Tavrell is fictional. Built from public information only: SAP's documentation, plus Australian government sources where cited. No employer data. Views are my own.</p>
+</footer>
+
+<script>
+"use strict";
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const OK = 'SAP-confirmed', INF = 'Inferred, not tested', CHECKED = '30 Dec 2026';
+const TONE = {[OK]:'good', [INF]:'watch', 'Fixes it':'good', Partly:'watch', 'Too late':'bad', 'Not available':'', Short:'bad', 'Can\'t assess':'watch', Excess:'acc'};
+const chip = t => `<span class="chip ${TONE[t]}">${esc(t)}</span>`;
+
+
+const DAY0 = Date.UTC(2027, 1, 3), HAUL = 2, EXCESS = 180, HORIZON = 24, REVIEW = 365;
+const STOCK = [
+  ['MAT-ROH-0142', 'DPD free chlorine reagent, powder pillows, pack of 100', 'PAC', 38.5, ['1201', '0003', 19, 1.6, 4, 12, 30, 5, 5]],
+  ['MAT-ROH-0151', 'pH 7 buffer solution, 500 mL', 'EA', 18, ['1201', '0003', 24, 2, 10, 23, 60, 14, 14], ['1202', '0003', 95, 1.5, 8, 29, 60, 14, 14]],
+  ['MAT-ROH-0152', 'pH 4 buffer solution, 500 mL', 'EA', 18, ['1201', '0003', 44, 1.2, 8, 25, 50, 14, 14], ['1202', '0003', 38, 1, 8, 22, 45, 14, 14]],
+  ['MAT-ROH-0163', 'Turbidity calibration standards', 'SET', 240, ['1201', '0003', 6, 0.2, 3, 4, 8, null, null]],
+  ['MAT-ROH-0164', 'Sample bottles, 250 mL, box of 100', 'PAC', 62, ['1201', '0003', 21, 0.8, 4, 12, 30, 10, 9], ['1202', '0003', 17, 0.6, 3, 9, 20, 10, 9]],
+  ['MAT-ROH-0165', 'Membrane filters, 0.45 micron, pack of 100', 'PAC', 14, ['1201', '0003', 52, 2.5, 10, 28, 80, 7, 7]],
+  ['MAT-ROH-0007', 'Aluminium sulphate, bulk tonne', 'TO', 455, ['1201', '0001', 46, 1, 10, 31, 60, 21, 21], ['1202', '0001', 52, 0.8, 8, 25, 55, 21, 20]],
+  ['MAT-ROH-0012', 'Sodium hypochlorite 12.5%, tonne', 'TO', 520, ['1201', '0001', 14, 0.8, 3, 9, 18, 7, 7], ['1202', '0001', 11, 0.6, 2, 7, 14, 7, 7]],
+  ['MAT-ROH-0090', 'Chlorine tablets, tub of 50', 'TUB', 95, ['1201', '0001', 18, 1.5, 9, 15, 45, 4, 10], ['1202', '0001', 30, 1.8, 10, 18, 50, 4, 10]],
+  ['MAT-ROH-0171', 'Polymer flocculant, 25 kg bag', 'EA', 128, ['1201', '0001', 41, 3, 12, 78, 140, 21, 21], ['1202', '0001', 44, 1.5, 8, 40, 60, 21, 21]],
+  ['MAT-ERSA-0081', 'High-lift pump rotating assembly', 'EA', 18600, ['1201', '0002', 1, 0, 0, null, null, 120, 120]],
+  ['MAT-ERSA-0082', 'Dosing pump diaphragm kit', 'SET', 310, ['1201', '0002', 7, 0.05, 2, 4, 8, 28, 26], ['1202', '0002', 6, 0.04, 2, 4, 8, 28, 26]],
+  ['MAT-ERSA-0083', 'Mechanical seal, 65 mm', 'EA', 480, ['1201', '0002', 5, 0.03, 2, 4, 6, 45, 42]],
+  ['MAT-ERSA-0084', 'Butterfly valve seat, DN200', 'EA', 135, ['1202', '0002', 9, 0.06, 2, 4, 10, 30, 30]],
+  ['MAT-ERSA-0085', 'Screen drive bearing', 'EA', 92, ['1201', '0002', 8, 0.05, 2, 4, 10, 21, 20]]
+];
+const ORDER = {po:'4500018466', mat:'MAT-ROH-0171', plant:'1201', qty:63, first:9, latest:19};
+const ROWS = STOCK.flatMap(([mat, text, unit, price, ...plants]) =>   (plants).map(([plant, store, stock, use, safety, rop, max, sap, receipts]) =>
+  ({mat, text, unit, price, plant, store, stock, use, safety, rop, max, sap, receipts, lead:receipts ?? sap, order:ORDER.mat === mat && ORDER.plant === plant ? ORDER : null})));
+
+const TOP = {
+  honest:{h:'Rules-based prototype. No AI, not connected to SAP.', p:'Tavrell\'s nightly MRP run reorders stock once it falls below its reorder point. This page is about what that can\'t fix by itself: stock that will fall below safety stock before the next delivery can land, and stock that looks like too much. Every figure is made up, and nothing you press here posts anything.'},
+  sap:{h:'What SAP already does', p:'This page isn\'t a replacement. It shows the thinking behind the choice.', claims:[
+    ['Manage Material Coverage (F0251) can propose different solutions to a shortage, and lets you simulate one before applying it', OK],
+    ['Manage Material Coverage also rates each solution by how far it resolves the issue, and lets you enter notes for the material', OK],
+    ['MRP can flag a purchase order that should come sooner, with exception message 10', OK],
+    ['Demand-driven replenishment works out reorder points and maximum stock from average daily use, lead time and variability', OK],
+    ['Slow or Non-Moving Materials lists stock with no consumption over a period, and suggests follow-up such as scrapping or stock transfers', OK],
+    ['SAP\'s Purchase Order Lifecycle Management Agent flags delivery risks on open orders and guides purchasers on the next steps', OK],
+    ['SAP\'s Exception Management Agent detects planning exceptions and recommends actions. It works with SAP Integrated Business Planning, and for now SAP limits it to eligible customers', OK]
+  ]},
+  scan:'Checked 23 stock records: 15 materials at 2 plants. 5 need a decision today and 18 don\'t.',
+  asOf:'Today on this page is 3 Feb 2027, and every date is counted from it in calendar days.'
+};
+
+const RULES = {h:'What the rules count', items:[
+  'An exception on this page is a stock record that needs a person. It isn\'t an SAP exception message. Short means stock will fall below safety stock before the next supply lands. Excess means more than 180 days of cover, or no use at all. Can\'t assess means there is no lead time to count with.',
+  'The next supply is the open order, at its latest date. With no open order, it is an order placed today at the normal lead time.',
+  'Needed by is the last day new stock can land before Northgate falls below its safety stock.',
+  'Lead time is the one measured from the last receipts, from the requisition to stock on the shelf, so processing times are in it. The planned delivery time in SAP is used only when there are no receipts.',
+  'An order or a transfer fills Northgate up to its maximum stock, less anything already on order. A transfer from Riverbend takes 2 days.',
+  'A plant can spare only what it holds above its needed reorder point: safety stock plus daily use times lead time.',
+  'Options are tried in order: transfer, expedite, buy. The first that fixes the shortage is recommended, and if none does, buy. A transfer fixes it if Northgate then holds its needed reorder point. An expedite or a buy fixes it if it lands before stock falls below safety stock.',
+  'Both sites work and take deliveries every day, so weekends count like any other day.',
+  'Only unrestricted stock is counted. To keep it simple, no record here has stock in quality inspection or blocked.',
+  'Batches and expiry dates aren\'t checked, so the store checks them before anything moves.',
+  'The laboratory and chemicals stores are planned in their own MRP areas, such as 1201-0003. Maintenance spares are planned for the whole plant.',
+  'On the Stock to purchase order page the lab supervisor approves an urgent transfer or order for their own store. Here one MRP controller weighs both plants, so the controller decides.'
+]};
+
+const T = {
+  optionsH:'Compare the options',
+  optionsHint:'Choose one to see what it does to the stock line.',
+  recommended:'Recommended',
+  why:'Why the automatic reorder missed it',
+  fix:'Fix so it doesn\'t happen again',
+  runsOut:'If it runs out',
+  fine:'Show the 18 that need no decision today',
+  figures:'Show the figures behind the chart',
+  decide:'Decide',
+  log:'Decision log',
+  logEmpty:'No decisions yet.',
+  logNote:'Reloading the page or pressing Start again clears the log.',
+  noOptions:'No options to compare.',
+  noChart:'No stock line to draw: the pump assembly hasn\'t been used in 12 months.',
+  actBy:'Needed by',
+  noActBy:'No date needed',
+  plant:'plant',
+  plants:{'1201':'Northgate', '1202':'Riverbend'},
+  stripGroup:'Exceptions',
+  optionsGroup:'Options',
+  live:'The chart now shows the {option}.',
+  fineHead:['Material', 'Plant', 'Stock', 'When the next supply lands', 'Safety stock', 'Days of cover'],
+  figuresDate:'Date',
+  safety:'Safety stock {n}',
+  actByMark:'Needed by {date}',
+  out:'Runs out {date}',
+  outShort:'Out {date}',
+  chart:'{title}: stock from 3 Feb to 27 Feb 2027. {working}'
+};
+
+const D = {
+  buttons:{approve:'Approve', modify:'Modify', reject:'Reject', ask:'Ask for the lead time', save:'Save', cancel:'Cancel', restart:'Start again'},
+  form:{modifyH:'Change the decision', rejectH:'Reject the recommendation', option:'Option', qty:'Quantity', date:'Ask for delivery by', review:'Review by', reason:'Reason (required, up to 200 characters)'},
+  effect:{
+    Transfer:'On {date} Northgate has {before} left, then {after} with the transfer. Riverbend keeps {keeps}.',
+    Expedite:'If PO {po} lands on {date} as asked, Northgate has {before} left, then {after}. Riverbend keeps its {keeps}.',
+    Buy:'If it lands on {date} as asked, Northgate has {before} left, then {after}. Riverbend keeps its {keeps}.'
+  },
+  warnings:{
+    sender:'This leaves Riverbend with {n}. It needs {need} to cover its own lead time.',
+    short:'This helps but doesn\'t fix it. Northgate would have {n} on arrival and needs {need}.',
+    late:'Northgate reaches safety stock on {date}, before this date.',
+    early:'The normal lead time is {lead} days, so a new order lands on {date}. This asks for it sooner.',
+    over:'This takes Northgate to {n}, above its maximum of {max}.',
+    overLater:'When PO {po} lands on {date}, this takes Northgate to {n}, above its maximum of {max}.'
+  },
+  blocked:'Riverbend only has {n}.',
+  missing:{qty:'Enter a whole number of at least 1.', date:'Choose a date from 3 Feb 2027 on.', review:'Choose a date after 3 Feb 2027.', reason:'Give a reason.'},
+  made:{approve:'Approved', modify:'Modified', reject:'Rejected', ask:'Lead time requested'},
+  decided:{
+    Transfer:'Transfer {qty} from Riverbend',
+    Expedite:'Expedite PO {po}, delivery asked for by {date}',
+    Buy:'Buy {qty}, delivery asked for by {date}',
+    keep:'Keep it, review by {date}',
+    ask:'Ask for the lead time'
+  },
+  entry:{saw:'What the rules saw', recommended:'Recommended', decided:'Decided', warnings:'Warnings', reason:'Reason', next:'Who acts next'},
+  saw:{line:'Stock {stock} {unit}, {use}, safety stock {safety}, {supply}', use:'{use} a day', noUse:'no use', supply:'next supply {date}', noLead:'lead time blank'},
+  rejectNext:'No one. The exception stays open for the MRP controller.',
+  transferNextLabel:INF,
+  live:'{made}. Entry {n} is in the decision log.'
+};
+
+const CASES = [
+  {id:'tab', mat:'MAT-ROH-0090', title:'Chlorine tablets, tub of 50', type:'Short', pick:'Buy',
+    working:'18 tubs, 1.5 a day. Next supply 13 Feb, 10 days away: 18 − 15 = 3, below the safety stock of 9.',
+    runsOut:'With nothing ordered, the shelf is empty on 15 Feb. Crews then can\'t disinfect small tanks and repaired mains by hand.',
+    grey:'With nothing new ordered', options:[
+      {name:'Transfer', result:'Partly', teal:'With the transfer',
+        text:'Move 2 tubs from Riverbend, worth 190.00 AUD. Riverbend looks as if it has 12 to spare. It has 2: at the real 10 days\' lead time it needs 28 of its 30. Northgate would have 17 on arrival and needs 24.'},
+      {name:'Expedite', result:'Not available', teal:null,
+        text:'No open order to bring forward.'},
+      {name:'Buy', result:'Partly', teal:'With the buy, if it lands 9 Feb as asked',
+        text:'Order 27 tubs, 2,565.00 AUD. At the normal 10 days it lands 13 Feb with 3 left. Ask for 9 Feb.'}
+    ],
+    rec:'Buy 27 now, and ask for delivery by 9 Feb', depends:'Depends on the supplier. At the normal date, 13 Feb, 3 tubs are left, which is two days\' use.',
+    why:'SAP says 4 days\' lead time, which used to be right. The last receipts took 10. The reorder point was set at 15 and should be 24.',
+    fix:'Correct the planned delivery time, in the product\'s MRP area and in the supplier\'s info record, so that with the processing times it adds up to 10 days. Correct the reorder point to 24, and Riverbend\'s to 28. Do it once the order is entered, so MRP doesn\'t order the same stock again.', fixLabel:INF,
+    next:'The MRP controller creates the requisition for the date asked for, and it becomes a PO the usual way; buyer W01 asks the supplier to confirm the date.'},
+  {id:'ph', mat:'MAT-ROH-0151', title:'pH 7 buffer solution, 500 mL', type:'Short', pick:'Transfer',
+    working:'24 bottles, 2 a day. Next supply 17 Feb, 14 days away: 24 − 28 = −4, so it runs out on 15 Feb.',
+    runsOut:'From 15 Feb the lab can\'t check its pH meters, so it can\'t stand behind its pH results.',
+    grey:'With nothing new ordered', options:[
+      {name:'Transfer', result:'Fixes it', teal:'With the transfer',
+        text:'Move 36 bottles from Riverbend, worth 648.00 AUD. Riverbend can spare 66: it holds 95 and needs 29. It is over its maximum of 60 because it stocked up for a new sampling round that went to Northgate instead. Northgate would have 56 on arrival, above the 38 it needs. Riverbend keeps 59.'},
+      {name:'Expedite', result:'Not available', teal:null,
+        text:'No open order to bring forward.'},
+      {name:'Buy', result:'Too late', teal:'With the buy',
+        text:'Order 36 bottles, 648.00 AUD. It lands 17 Feb, 2 days after stock runs out.'}
+    ],
+    rec:'Transfer 36 from Riverbend', depends:'Depends on Riverbend\'s count being right and its bottles being in date.',
+    why:'A new sampling round, first planned for Riverbend, took use here from about 0.9 to 2 a day. The reorder point is still 23 and should be 38.',
+    fix:'Raise the reorder point to 38. Do it once the transfer is entered, so MRP doesn\'t order the same stock again. The consumption watch designed on the Stock to purchase order page would propose this.', fixLabel:INF,
+    next:'The MRP controller creates a stock transport requisition between the two stores; buyer W01 converts it to a stock transport order; Riverbend\'s store issues it; Northgate\'s store receives it.'},
+  {id:'floc', mat:'MAT-ROH-0171', title:'Polymer flocculant, 25 kg bag', type:'Short', pick:'Expedite',
+    working:'41 bags, 3 a day. Next supply 22 Feb, 19 days away: 41 − 57 = −16, so it runs out on 16 Feb.',
+    runsOut:'From 16 Feb to 22 Feb the plant has no flocculant. Dirt settles more slowly without it, so the plant has to cut its output.',
+    grey:'With the late order as it stands', options:[
+      {name:'Transfer', result:'Partly', teal:'With the transfer',
+        text:'Move 4 bags from Riverbend, worth 512.00 AUD. Riverbend holds 44 and needs 40. Northgate would have 39 on arrival and needs 75.'},
+      {name:'Expedite', result:'Fixes it', teal:'With the expedite',
+        text:'Bring PO 4500018466 back to its first date, 12 Feb. 14 bags are left that day, above the safety stock of 12. If the supplier agrees.'},
+      {name:'Buy', result:'Too late', teal:'With the buy',
+        text:'36 more bags, 4,608.00 AUD: the maximum of 140, less the 41 in stock and the 63 on order. They land 24 Feb, after the late order.'}
+    ],
+    rec:'Expedite: bring the order back to 12 Feb', depends:'Depends on the supplier agreeing to the date. If it can\'t send all 63, ask for 28 by 12 Feb: that keeps Northgate at or above its safety stock until the rest lands on 22 Feb. If it can\'t send any, sharing Riverbend\'s stock is the last resort: it breaks the rule on what a plant can spare, and leaves both plants with almost nothing by 22 Feb. The buyer tries another supplier at the same time.',
+    why:'It didn\'t: MRP ordered on time. The supplier then moved the date from 12 to 22 Feb. MRP adds the 63 on order to the 41 in stock, whatever the date. That makes 104, above the reorder point of 78, so it proposes nothing new. Exception message 10 can ask for an order sooner, but don\'t count on it here: MRP sees no shortage to bring the order forward for.', whyLabel:INF,
+    fix:'Each morning, look for orders confirmed for a day after stock reaches safety stock, because the reorder point won\'t raise them. Record each supplier confirmation on the PO, so the date is right. The confirmation control key decides which ones count for MRP.', fixLabel:INF,
+    next:'Buyer W01 asks the supplier for the date and updates the confirmation on the PO.'},
+  {id:'turb', mat:'MAT-ROH-0163', title:'Turbidity calibration standards', type:'Can\'t assess', pick:null,
+    working:'6 sets, 0.2 a day, safety stock 3. The lead time is blank and there are no receipts to measure it from, so the next supply date can\'t be worked out.',
+    runsOut:'At today\'s use the sets last until 5 Mar. After that the lab can\'t check its turbidity meters, so their readings can\'t be relied on.',
+    grey:'With nothing new ordered', options:[],
+    rec:'None. Get the lead time first', depends:'At 15 days or less, today\'s stock is fine. Longer than that, it is already short.',
+    why:'It may not have missed it: 6 in stock is above the reorder point of 4. But nobody can say whether 4 is right, because the planned delivery time was never filled in on the product, and there is no info record to take it from.', whyLabel:OK,
+    fix:'Check a product has a lead time and an info record before it goes live.',
+    next:'Buyer W01 gets the lead time from the supplier; the master data team enters it.'},
+  {id:'pump', mat:'MAT-ERSA-0081', title:'High-lift pump rotating assembly', type:'Excess', pick:null,
+    working:'1 on the shelf, no use in 12 months, 18,600.00 AUD.',
+    runsOut:'No run-out date, because nothing is using it up. Without it, a failed high-lift pump waits about 120 days for this part, and the plant runs with one pump fewer.',
+    grey:null, options:[],
+    rec:'Keep it', depends:'Depends on maintenance still needing the pump.',
+    why:'Nothing was missed. The spare has no reorder point, because it sits until a pump fails, but a slow-moving stock report would still list it.', whyLabel:OK,
+    fix:'Keep it marked as a critical spare, which is Tavrell\'s own mark, set by maintenance, with its reason and a yearly review. If a used assembly is repaired, plan the repair. If not, plan it with a reorder point and a maximum of 1, so that using the spare orders the next one.', fixLabel:INF,
+    next:'Maintenance reviews the spare by the review date.'}
+];
+
+const NO_SOURCE = 'No SAP source read for this page';
+const EVIDENCE = {h:'Evidence behind this page',
+  lead:'Every claim the page makes about SAP, with its label and where and when it was checked, or that no source was read. Tavrell\'s own rules are design rules and carry no label.',
+  head:['Claim', 'Label', 'Source'], rows:[
+  ['Manage Material Coverage (F0251) can propose different solutions to a shortage, and lets you simulate one before applying it', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
+  ['Proposed solutions are rated by how far they resolve the issue: three stars completely, two stars partly', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
+  ['Solutions are proposed only for externally procured materials, and not through scheduling agreements', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
+  ['The app can create purchase requisitions and stock transport requisitions, and lets you enter notes for the material', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
+  ['You can contact the supplier from the app to ask for a change to a purchase order', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
+  ['The transfer proposal leaves the sending plant\'s safety stock out of what is available', INF, 'SAP Help for the older Business Suite 2013 release, solution cards. The 2025 page doesn\'t mention it'],
+  ['Reorder point = safety stock + expected daily demand x replenishment lead time', OK, 'SAP Learning, Understanding the Net Requirements Calculation for Reorder Point Planning. An SAP Cloud ERP course; it doesn\'t say which edition', 'https://learning.sap.com/courses/consumption-based-planning-and-forecasting-in-sap-cloud-erp/understanding-the-net-requirements-calculation-for-reorder-point-planning'],
+  ['With reorder point planning, MRP adds fixed receipts to the stock on hand and compares the total with the reorder point', OK, 'SAP Learning, Running Materials Requirements Planning', 'https://learning.sap.com/courses/business-processes-in-sap-s-4hana-sourcing-procurement/running-materials-requirements-planning'],
+  ['With reorder point planning, MRP counts an open order whatever its delivery date', INF, NO_SOURCE],
+  ['Planning data kept for an MRP area is used before the plant\'s', OK, 'SAP Learning, Running Materials Requirements Planning', 'https://learning.sap.com/courses/business-processes-in-sap-s-4hana-sourcing-procurement/running-materials-requirements-planning'],
+  ['Open purchase orders and firmed requisitions are fixed receipts, so MRP doesn\'t order the same stock again', INF, 'SAP Help for the older release 4.6C, Reorder Point Planning Procedure. No newer page read', 'https://help.sap.com/SAPHelp_46c/helpdata/EN/f4/7d257044af11d182b40000e829fbfe/content.htm'],
+  ['Reorder point planning looks at stock on the day of the run, and doesn\'t project daily use', INF, 'SAP Help for the older release 4.6C, Net Requirements Calculation for Reorder Point Planning. No newer page read', 'https://help.sap.com/SAPHelp_46c/helpdata/EN/f4/7d27c444af11d182b40000e829fbfe/content.htm'],
+  ['MRP can flag a purchase order that should come sooner, with exception message 10', OK, 'SAP Help, MRP Exception Monitor 2025.1, an SAP consulting add-on', 'https://help.sap.com/doc/80c6ad471d2d42598c766e3ef5c1fac4/2025.1/en-US/ERM-EN-PUBLIC.pdf'],
+  ['With reorder point planning, a late order may get no exception message 10 while stock and orders together are above the reorder point', INF, NO_SOURCE],
+  ['MRP raises an exception message once stock has fallen below safety stock', INF, 'SAP Help for the older release 4.6C, Net Requirements Calculation for Reorder Point Planning. No newer page read', 'https://help.sap.com/SAPHelp_46c/helpdata/EN/f4/7d27c444af11d182b40000e829fbfe/content.htm'],
+  ['Replenishing to maximum stock orders the maximum less the stock and the fixed receipts', INF, 'SAP Knowledge Base Article 3626431, for Cloud Public Edition only', 'https://userapps.support.sap.com/sap/support/knowledge/en/3626431'],
+  ['A planned delivery time in the info record or outline agreement is normally used before the one in the product', OK, 'SAP Learning, Exploring Scheduling. An SAP Cloud ERP course; it doesn\'t say which edition', 'https://learning.sap.com/courses/consumption-based-planning-and-forecasting-in-sap-cloud-erp/exploring-scheduling'],
+  ['Planned delivery time is counted in calendar days; purchasing and goods receipt processing times in working days', OK, 'SAP Learning, Exploring Scheduling. An SAP Cloud ERP course; it doesn\'t say which edition', 'https://learning.sap.com/courses/consumption-based-planning-and-forecasting-in-sap-cloud-erp/exploring-scheduling'],
+  ['The confirmation control key decides which supplier confirmations count for MRP', OK, 'SAP Learning, Monitoring Purchase Orders', 'https://learning.sap.com/courses/purchasing-in-sap-s-4hana/monitoring-purchase-orders'],
+  ['The lowest reorder point a product can have is 1, and MRP orders once stock falls below it', INF, 'SAP Knowledge Base Article 3671658, for Cloud Public Edition only', 'https://userapps.support.sap.com/sap/support/knowledge/en/3671658'],
+  ['Demand-driven replenishment works out reorder points and maximum stock from average daily use, lead time and variability', OK, 'SAP Learning, Executing Demand-Driven Replenishment in SAP S/4HANA', 'https://learning.sap.com/courses/exploring-production-planning-in-sap-s-4hana/executing-demand-driven-replenishment-in-sap-s-4hana'],
+  ['A stock transport order between two plants of one company code is type UB, and shows as an MRP element in both plants', OK, 'SAP Learning, Creating an Intra-Company Stock Transport Order', 'https://learning.sap.com/courses/configuring-cross-application-processes-in-sap-s-4hana-sales-and-procurement/creating-an-intra-company-stock-transport-order_c2dd2dff-a679-40d2-ac3c-9f3a18730425'],
+  ['A stock transport requisition can be converted into a stock transport order', OK, 'SAP Learning, Setting up a Stock Transfer Process for an Intra-Company Stock Transfer', 'https://learning.sap.com/courses/configuring-cross-application-processes-in-sap-s-4hana-sales-and-procurement/setting-up-a-stock-transfer-process-for-an-intra-company-stock-transfer_ad0e9a99-4f15-42d1-9ba5-8eecac49d235'],
+  ['Slow or Non-Moving Materials lists stock with no consumption over a period, and suggests follow-up such as scrapping or stock transfers', OK, 'SAP Learning, Using Analytical Apps for Inventory Management', 'https://learning.sap.com/courses/inventory-management-and-physical-inventory-in-sap-s-4hana/using-analytical-apps-for-inventory-management'],
+  ['SAP\'s Purchase Order Lifecycle Management Agent flags delivery risks on open orders and guides purchasers on the next steps', OK, 'SAP News, AI Release Highlights Q3 2026', 'https://news.sap.com/2026/10/ai-release-highlights-q3-2026/'],
+  ['SAP\'s Exception Management Agent detects planning exceptions and recommends actions. It works with SAP Integrated Business Planning, and for now SAP limits it to eligible customers', OK, 'sap.com, Exception Management Agent, and SAP News, AI Release Highlights Q3 2026', 'https://www.sap.com/products/scm/exception-management-agent.html']
+]};
+
+const NUDGE = 1e-9;
+const day = n => new Date(DAY0 + n * 864e5).toLocaleDateString('en-GB', {day:'numeric', month:'short', timeZone:'UTC'});
+const one = x => Math.round(x * 10) / 10, two = x => Math.round(x * 100) / 100;
+const nextSupply = (  r) => r.order ? r.order.latest : r.lead;
+const whenItLands = (  r) => r.stock - r.use * nextSupply(r);
+const needed = (  r) => Math.ceil(r.safety + r.use * r.lead - NUDGE);
+const other = (  r) => ROWS.find(o => o.mat === r.mat && o.plant !== r.plant);
+const canSpare = (  r) => Math.max(0, r.stock - needed(r));
+const toFill = (  r) => r.max - r.stock - (r.order ? r.order.qty : 0);
+const moveQty = (  r) => Math.min(canSpare(other(r)), toFill(r));
+const actBy = (  r) => r.use ? Math.floor((r.stock - r.safety) / r.use + NUDGE) : null;
+const isFine = (  r) => r.lead !== null && whenItLands(r) >= r.safety && r.use > 0 && r.stock / r.use <= EXCESS;
+
+function deliveries(k, r, name){
+  const waiting = r.order ? [[r.order.latest, r.order.qty]] : [];
+  if (!name) return waiting;
+  if (name === 'Expedite') return [[actBy(r), r.order.qty]];
+  if (name === 'Buy') return [...waiting, [k.pick === 'Buy' ? actBy(r) : r.lead, toFill(r)]];
+  return [[HAUL, moveQty(r)], ...waiting];
+}
+function cornersOf(r, lands){
+  const pts = [[0, r.stock]];
+  let stock = r.stock, today = 0;
+  for (const [at, qty] of [...lands,   ([HORIZON, 0])]) {
+    const empty = today + stock / r.use;
+    if (stock > 0 && empty < at - NUDGE) pts.push([two(empty), 0]);
+    stock = Math.max(0, stock - r.use * (at - today));
+    pts.push([at, two(stock)]);
+    if (qty) { stock += qty; pts.push([at, two(stock)]); }
+    today = at;
+  }
+  return pts;
+}
+function readAt(pts, d){
+  const i = pts.filter(p => p[0] <= d).length - 1, [d0, s0] = pts[i], next = pts[i + 1];
+  return next ? s0 + (next[1] - s0) * (d - d0) / (next[0] - d0) : s0;
+}
+
+const fill = (  s,   v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+const dated = (  n) => `${day(n)} ${new Date(DAY0 + n * 864e5).getUTCFullYear()}`;
+const suggested = (r, option) => ({option, qty:option === 'Transfer' ? moveQty(r) : option === 'Buy' ? toFill(r) : r.order.qty, on:option === 'Transfer' ? HAUL : actBy(r)});
+function stockOn(r, d, counted){
+  if (!counted || !r.order || r.order.latest > d) return Math.max(0, r.stock - r.use * d);
+  return Math.max(0, Math.max(0, r.stock - r.use * r.order.latest) + r.order.qty - r.use * (d - r.order.latest));
+}
+function weigh(r, {option, qty, on}){
+  const from = other(r), move = option === 'Transfer';
+  if (move && qty > from.stock) return {effect:'', warnings:[], block:fill(D.blocked, {n:from.stock})};
+  const before = stockOn(r, on, option !== 'Expedite'), after = before + qty, keeps = from.stock - (move ? qty : 0);
+  const later = option !== 'Expedite' && r.order && r.order.latest > on ? Math.max(0, after - r.use * (r.order.latest - on)) + r.order.qty : 0;
+  const warnings = [
+    move && keeps < needed(from) && fill(D.warnings.sender, {n:keeps, need:needed(from)}),
+    move && after < needed(r) - NUDGE && fill(D.warnings.short, {n:one(after), need:needed(r)}),
+    !move && on > actBy(r) && fill(D.warnings.late, {date:day(actBy(r))}),
+    option === 'Buy' && on < r.lead && fill(D.warnings.early, {lead:r.lead, date:day(r.lead)}),
+    option !== 'Expedite' && after > r.max + NUDGE && fill(D.warnings.over, {n:one(after), max:r.max}),
+    later > r.max + NUDGE && fill(D.warnings.overLater, {n:one(later), max:r.max, po:r.order?.po, date:day(r.order?.latest)})
+  ].filter(Boolean);
+  return {effect:fill(D.effect[option], {date:day(on), before:one(before), after:one(after), keeps, po:r.order?.po}), warnings, block:''};
+}
+
+const link = (t, u) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
+const where = (  r) => `${r.plant} ${T.plants[r.plant]}`;
+const rowOf = (  k) => ROWS.find(r => r.mat === k.mat && r.plant === '1201');
+const usable = (  k) => k.options.filter(o => o.result !== 'Not available');
+const actByText = (  r) => actBy(r) === null ? '' : `${T.actBy} ${day(actBy(r))} 2027`;
+
+function topHTML(){
+  return `<div class="ix-top">
+    <section class="panel ix-honest"><h2>${esc(TOP.honest.h)}</h2><p>${esc(TOP.honest.p)}</p></section>
+    <section class="panel ix-sap"><h2>${esc(TOP.sap.h)}</h2><ul>${TOP.sap.claims.map(([t, l]) => `<li><span class="ix-claim">${esc(t)}</span> ${chip(l)}</li>`).join('')}</ul><p>${esc(TOP.sap.p)}</p></section>
+  </div>
+  <div><p class="ix-scan">${esc(TOP.scan)}</p><p class="ix-asof">${esc(TOP.asOf)}</p></div>`;
+}
+function stripHTML(){
+  return `<div class="ix-strip" role="group" aria-label="${esc(T.stripGroup)}">${CASES.map(k => {
+    const r = rowOf(k);
+    return `<button type="button" class="ix-exc" data-exc="${k.id}"><b>${esc(k.title)}</b><small class="ix-where">${esc(k.mat)} · ${esc(where(r))}</small><span class="ix-row">${chip(k.type)}<small class="ix-by">${esc(actByText(r) || T.noActBy)}</small></span></button>`;
+  }).join('')}</div>`;
+}
+function caseHTML(k){
+  const r = rowOf(k);
+  return `<div class="ix-left">
+    <section class="panel ix-case">
+      <div class="ix-head"><h2 id="ix-case-h" tabindex="-1">${esc(k.title)}</h2>${chip(k.type)}</div>
+      <p class="ix-sub">${[k.mat, `${T.plant} ${where(r)}`, actByText(r)].filter(Boolean).map(esc).join(' · ')}</p>
+      ${k.grey ? `<p class="ix-key"></p><div class="ix-chart"></div>` : `<p class="ix-nochart">${esc(T.noChart)}</p>`}
+      <p class="ix-work">${esc(k.working)}</p>
+      <p class="ix-runs"><b>${esc(T.runsOut)}:</b> ${esc(k.runsOut)}</p>
+      ${k.grey ? `<details class="ix-figs"><summary>${esc(T.figures)}</summary><div class="sc-tbl-wrap"></div></details>` : ''}
+    </section>
+    <section class="panel ix-options">
+      <h3>${esc(T.optionsH)}</h3><p class="ix-note">${esc(k.options.length ? T.optionsHint : T.noOptions)}</p>
+      ${k.options.length ? `<div class="ix-opts" role="group" aria-label="${esc(T.optionsGroup)}">${k.options.map(o => `<button type="button" class="ix-opt" data-opt="${esc(o.name)}" aria-pressed="false"${o.result === 'Not available' ? ' disabled' : ''}><span class="ix-row"><b>${esc(o.name)}</b>${chip(o.result)}</span><span class="ix-opt-t">${esc(o.text)}</span></button>`).join('')}</div>` : ''}
+    </section>
+    <section class="panel ix-pair">
+      <div class="ix-why"><h3>${esc(T.why)}</h3><p>${esc(k.why)}</p>${k.whyLabel ? chip(k.whyLabel) : ''}</div>
+      <div class="ix-fix"><h3>${esc(T.fix)}</h3><p>${esc(k.fix)}</p>${k.fixLabel ? chip(k.fixLabel) : ''}</div>
+    </section>
+  </div>
+  <div class="ix-right">
+    <section class="panel ix-decide"><h2>${esc(T.decide)}</h2><div class="ix-rec"><p>${esc(T.recommended)}</p><p class="ix-rec-t">${esc(k.rec)}</p><p>${esc(k.depends)}</p></div><div class="ix-act"></div></section>
+    <section class="panel ix-log"></section>
+  </div>`;
+}
+const button = (  what, main = false) => `<button type="${what === 'save' ? 'submit' : 'button'}" class="btn${main ? ' primary' : ''}" data-do="${what}">${esc(D.buttons[what])}</button>`;
+function actHTML(k, form, option){
+  if (!form) return `<div class="ix-btns">${k.id === 'turb' ? button('ask', true) : button('approve', true) + button('modify')}${button('reject')}</div>`;
+  const choose = form === 'modify' && usable(k).length;
+  return `<form class="ix-form" novalidate aria-labelledby="ix-form-h"><h3 id="ix-form-h">${esc(form === 'modify' ? D.form.modifyH : D.form.rejectH)}</h3>
+    ${choose ? fieldHTML('option', `<select id="ix-f-option" name="option">${usable(k).map(o => `<option${o.name === option ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select>`) : ''}
+    <div class="ix-figures">${form === 'modify' ? figuresHTML(k, option) : ''}</div>
+    <div class="ix-status" role="status" aria-live="polite"></div>
+    ${fieldHTML('reason', '<textarea id="ix-f-reason" name="reason" rows="3" maxlength="200" aria-describedby="ix-m-reason"></textarea>')}
+    <div class="ix-btns">${button('save', true)}${button('cancel')}</div></form>`;
+}
+const fieldHTML = (  name,   control) => `<div class="ix-field"><label for="ix-f-${name}">${esc(D.form[name])}</label>${control}${name === 'option' ? '' : `<p class="ix-miss" id="ix-m-${name}"></p>`}</div>`;
+const inputHTML = (  name,   attrs) => fieldHTML(name, `<input id="ix-f-${name}" name="${name}" ${attrs} aria-describedby="ix-m-${name}">`);
+const isoDay = (  n) => new Date(DAY0 + n * 864e5).toISOString().slice(0, 10);
+function figuresHTML(k, option){
+  if (!option) return inputHTML('review', `type="date" min="${isoDay(1)}" value="${isoDay(REVIEW)}"`);
+  const x = suggested(rowOf(k), option);
+  return (option === 'Expedite' ? '' : inputHTML('qty', `type="number" inputmode="numeric" min="1" step="1" value="${x.qty}"`)) +
+    (option === 'Transfer' ? '' : inputHTML('date', `type="date" min="${isoDay(0)}" value="${isoDay(x.on)}"`));
+}
+function entryHTML(e){
+  const k = CASES.find(x => x.id === e.id), r = rowOf(k), x = e.chosen, next = nextSupply(r);
+  const saw = fill(D.saw.line, {stock:r.stock, unit:r.unit, use:r.use ? fill(D.saw.use, {use:r.use}) : D.saw.noUse, safety:r.safety, supply:next === null ? D.saw.noLead : fill(D.saw.supply, {date:dated(next)})});
+  const decided = e.made === 'ask' ? D.decided.ask : x && fill(D.decided[x.option || 'keep'], {qty:x.qty, date:dated(x.on), po:r.order?.po});
+  const next1 = e.made === 'reject' ? D.rejectNext : (x?.option ? CASES.find(c => c.pick === x.option) : k).next;
+  const rows =   ([[D.entry.saw, [saw]], [D.entry.recommended, [k.rec]], [D.entry.decided, decided ? [decided] : []], [D.entry.warnings, e.warnings], [D.entry.reason, e.reason ? [e.reason] : []], [D.entry.next, [next1], x?.option === 'Transfer' ? chip(D.transferNextLabel) : '']]);
+  return `<li class="ix-entry"><p class="ix-e1">${esc(`${e.n} · ${D.made[e.made]} · ${e.time}`)}</p><p class="ix-e2">${esc([k.title, k.mat, where(r)].join(' · '))}</p>
+    <dl>${rows.filter(([, lines]) => lines.length).map(([t, lines, label]) => `<dt>${esc(t)}</dt><dd>${lines.map(l => `<p>${esc(l)}</p>`).join('')}${label || ''}</dd>`).join('')}</dl></li>`;
+}
+const logHTML = log => `<div class="ix-log-top"><h2 id="ix-log-h" tabindex="-1">${esc(T.log)}</h2>${log.length ? button('restart') : ''}</div>${log.length ? `<p class="ix-note ix-log-note">${esc(T.logNote)}</p><ol role="list">${log.map(entryHTML).join('')}</ol>` : `<p class="ix-note">${esc(T.logEmpty)}</p>`}`;
+const tableHTML = (head, rows) => `<table class="sc-tbl"><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+function bottomHTML(){
+  const fine = ROWS.filter(isFine).map(r => [`${esc(r.text)} <span class="mono">${esc(r.mat)}</span>`, esc(where(r)), `${r.stock} ${r.unit}`, `${one(whenItLands(r))}`, `${r.safety}`, `${Math.floor(r.stock / r.use + NUDGE)}`]);
+  return `<details class="panel ix-fine"><summary>${esc(T.fine)}</summary><div class="sc-tbl-wrap">${tableHTML(T.fineHead, fine)}</div></details>
+  <section class="panel ix-rules"><h2>${esc(RULES.h)}</h2><ul>${RULES.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
+  <section class="panel ix-ev"><h2>${esc(EVIDENCE.h)}</h2><p>${esc(EVIDENCE.lead)}</p><div class="sc-tbl-wrap">${tableHTML(EVIDENCE.head, EVIDENCE.rows.map(([claim, label, source, url]) =>
+    [esc(claim), chip(label), link(source, url) + (source === NO_SOURCE ? '' : `, checked ${CHECKED}`)]))}</div></section>`;
+}
+
+const H = 270, LEFT = 36, RIGHT = 12, TOP_PAD = 28, BASE = 30;
+const APART = 4;
+function place(t, places, taken, width){
+  for (const [x, y, anchor] of [...places, places[0]]) {
+    t.setAttribute('x', String(x)); t.setAttribute('y', String(y)); t.setAttribute('text-anchor', anchor);
+    const b = t.getBBox();
+    if (b.x >= 0 && b.x + b.width <= width && !taken.some(o => b.x < o.x + o.width + APART && o.x < b.x + b.width + APART && b.y < o.y + o.height + APART && o.y < b.y + b.height + APART)) break;
+  }
+  taken.push(t.getBBox());
+}
+function drawChart(box, k, o){
+  const r = rowOf(k), W = box.clientWidth, narrow = W < 520;
+  const lines = [{key:'grey', pts:cornersOf(r, deliveries(k, r))}, ...(o ? [{key:'teal', pts:cornersOf(r, deliveries(k, r, o.name))}] : [])];
+  const peak = Math.max(...lines.flatMap(l => l.pts.map(p => p[1]))), step = [1, 2, 5, 10, 20, 50, 100, 200].find(s => peak / s < 5);
+  const ticks = Array.from({length:Math.floor(peak / step) + 2}, (_, i) => i * step), top = ticks[ticks.length - 1];
+  const X = d => LEFT + d / HORIZON * (W - LEFT - RIGHT), Y = v => H - BASE - v / top * (H - BASE - TOP_PAD), px = n => n.toFixed(1);
+  const by = actBy(r), empty = r.stock / r.use, floor = Y(0);
+  box.innerHTML = `<svg role="img" width="${W}" height="${H}" aria-label="${esc(T.chart.replace('{title}', k.title).replace('{working}', k.working))}">
+    ${ticks.map(v => `<line class="ix-grid" data-stock="${v}" x1="${LEFT}" x2="${W - RIGHT}" y1="${px(Y(v))}" y2="${px(Y(v))}"/><text class="ix-yl" x="${LEFT - 6}" y="${px(Y(v) + 4)}" text-anchor="end">${v}</text>`).join('')}
+    ${(narrow ? [0, 8, 16, 24] : [0, 4, 8, 12, 16, 20, 24]).map(d => `<line class="ix-tick" data-day="${d}" x1="${px(X(d))}" x2="${px(X(d))}" y1="${floor}" y2="${floor + 5}"/><text class="ix-xl" x="${px(X(d))}" y="${H - 8}" text-anchor="${d === 0 ? 'start' : d === HORIZON ? 'end' : 'middle'}">${day(d)}</text>`).join('')}
+    <line class="ix-safety" data-mark="safety" x1="${LEFT}" x2="${W - RIGHT}" y1="${px(Y(r.safety))}" y2="${px(Y(r.safety))}"/>
+    <line class="ix-actby" data-mark="act-by" x1="${px(X(by))}" x2="${px(X(by))}" y1="${TOP_PAD - 6}" y2="${floor}"/>
+    ${lines.map(l => `<path class="ix-${l.key}" data-line="${l.key}" data-points="${esc(JSON.stringify(l.pts))}" d="${l.pts.map(([d, v], i) => `${i ? 'L' : 'M'}${px(X(d))} ${px(Y(v))}`).join('')}"/>`).join('')}
+    ${empty <= HORIZON ? `<circle class="ix-out" data-mark="out" cx="${px(X(empty))}" cy="${px(floor)}" r="5"/><text class="ix-k" data-mark-label="out">${esc((narrow ? T.outShort : T.out).replace('{date}', day(Math.floor(empty + NUDGE))))}</text>` : ''}
+    <text class="ix-k" data-mark-label="act-by">${esc(T.actByMark.replace('{date}', day(by)))}</text>
+    <text class="ix-k" data-mark-label="safety">${esc(T.safety.replace('{n}', String(r.safety)))}</text>
+  </svg>`;
+  const taken = [], label = m =>   (box.querySelector(`[data-mark-label="${m}"]`));
+  place(label('act-by'), [[X(by) + 5, TOP_PAD - 9, 'start'], [X(by) - 5, TOP_PAD - 9, 'end']], taken, W);
+  const y = Y(r.safety), under = [[LEFT + 4, y + 14, 'start'], [W - RIGHT - 4, y + 14, 'end']], over = [[LEFT + 4, y - 6, 'start'], [W - RIGHT - 4, y - 6, 'end']];
+  place(label('safety'),   (floor - y >= 16 ? [...under, ...over] : over), taken, W);
+  if (empty <= HORIZON) place(label('out'), [[X(empty) + 9, floor - 9, 'start'], [X(empty) + 13, floor - 9, 'start'], [X(empty) - 9, floor - 9, 'end']], taken, W);
+}
+
+const view = document.getElementById('view');
+const $one = (  s) =>   (view.querySelector(s));
+let kase = CASES[0], picked = kase.pick, drawnAt = 0;
+let form = '';
+let log = [];
+const choice = () => kase.options.find(o => o.name === picked);
+
+function draw(){
+  const box = $one('.ix-chart');
+  if (!box) return;
+  drawnAt = box.clientWidth;
+  drawChart(box, kase, choice());
+}
+function showOption(){
+  view.querySelectorAll('.ix-opt').forEach(b => b.setAttribute('aria-pressed', String(  (b).dataset.opt === picked)));
+  if (!kase.grey) return;
+  const r = rowOf(kase), o = choice(), names = [kase.grey, ...(o ? [o.teal] : [])];
+  const lines = [cornersOf(r, deliveries(kase, r)), ...(o ? [cornersOf(r, deliveries(kase, r, o.name))] : [])];
+  $one('.ix-key').innerHTML = names.map((n, i) => `<span data-key="${i ? 'teal' : 'grey'}">${esc(n)}</span>`).join('');
+  $one('.ix-figs .sc-tbl-wrap').innerHTML = tableHTML([T.figuresDate, ...names], [0, 4, 8, 12, 16, 20, 24].map(d => [day(d), ...lines.map(l => String(one(readAt(l, d))))]));
+  draw();
+}
+function openCase(id){
+  kase = CASES.find(k => k.id === id);
+  picked = kase.pick;
+  view.querySelectorAll('.ix-exc').forEach(b => { if (  (b).dataset.exc === id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  say('');
+  $one('.ix-wide').innerHTML = caseHTML(kase);
+  showForm('');
+  drawLog();
+  sized.disconnect();
+  if (kase.grey) sized.observe($one('.ix-chart'));
+  showOption();
+}
+const say = (  t) => { $one('#ix-live').textContent = t; };
+const doing = (  what) => $one(`[data-do="${what}"]`);
+const control = (  name) =>   (view.querySelector(`.ix-form [name="${name}"]`));
+
+function showForm(  which){
+  form = which;
+  $one('.ix-act').innerHTML = actHTML(kase, form, picked);
+  showStatus();
+}
+function drawLog(){
+  $one('.ix-log').innerHTML = logHTML(log);
+  view.querySelectorAll('.ix-exc').forEach(b => {
+    b.querySelector('.ix-done')?.remove();
+    const e = log.find(x => x.id ===   (b).dataset.exc);
+    if (e) b.insertAdjacentHTML('beforeend', `<small class="ix-done">${esc(D.made[e.made])}</small>`);
+  });
+}
+function readForm(){
+  const option = control('option')?.value, missing =   ([]);
+  const chosen = option ? suggested(rowOf(kase), option) : {};
+  if (control('qty')) {
+    chosen.qty = Number(control('qty').value);
+    if (!Number.isSafeInteger(chosen.qty) || chosen.qty < 1) missing.push('qty');
+  }
+  for (const [name, first] of   ([['date', 0], ['review', 1]])) {
+    if (!control(name)) continue;
+    const v = control(name).value;
+    chosen.on = /^\d{4}-\d\d-\d\d$/.test(v) ? (Date.parse(v) - DAY0) / 864e5 : NaN;
+    if (!(chosen.on >= first)) missing.push(name);
+  }
+  const weighed = option && !missing.length ? weigh(rowOf(kase),   (chosen)) : {effect:'', warnings:[], block:''};
+  const reason = control('reason').value.replace(/\s+/g, ' ').trim().slice(0, 200);
+  if (!reason) missing.push('reason');
+  return {chosen:form === 'modify' ? chosen : null, reason, missing, ...weighed};
+}
+function showStatus(){
+  if (!form) return;
+  const f = readForm();
+  const box = $one('.ix-status'), html = [['ix-effect', f.effect], ...f.warnings.map(w => ['ix-warn', w]), ['ix-block', f.block]].filter(([, t]) => t).map(([c, t]) => `<p class="${c}">${esc(t)}</p>`).join('');
+  if (box.innerHTML !== html) box.innerHTML = html;
+    (doing('save')).disabled = !!f.block;
+}
+function record(made, chosen, warnings = [], reason = ''){
+  log.unshift({id:kase.id, n:log.length + 1, made, time:new Date().toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'}), chosen, warnings, reason});
+  drawLog();
+  say(fill(D.live, {made:D.made[made], n:log.length}));
+}
+function save(){
+  const f = readForm(), was = form;
+  if (f.block) return;
+  for (const name of f.missing) {
+    control(name).setAttribute('aria-invalid', 'true');
+    $one(`#ix-m-${name}`).textContent = D.missing[name];
+  }
+  if (f.missing.length) { control(f.missing[0]).focus(); return; }
+  showForm('');
+  record(was, f.chosen, f.warnings, f.reason);
+  doing(was).focus();
+}
+function act(what){
+  if (what === 'approve') {
+    const r = rowOf(kase), x = kase.pick ? suggested(r, kase.pick) : {on:REVIEW};
+    record(what, x, kase.pick ? weigh(r, x).warnings : []);
+  }
+  else if (what === 'ask') record(what, null);
+  else if (what === 'modify' || what === 'reject') { showForm(what);   ($one('.ix-form select, .ix-form input, .ix-form textarea')).focus(); }
+  else if (what === 'cancel') { const was = form; showForm(''); doing(was).focus(); }
+  else if (what === 'restart') { log = []; showForm(''); drawLog(); say(T.logEmpty); $one('#ix-log-h').focus(); }
+}
+const sized = new ResizeObserver(() => { const box = $one('.ix-chart'); if (box && box.clientWidth !== drawnAt) draw(); });
+
+view.innerHTML = `${topHTML()}${stripHTML()}<p id="ix-live" class="ix-vh" role="status" aria-live="polite"></p><div class="ix-wide"></div>${bottomHTML()}`;
+openCase(kase.id);
+document.fonts.ready.then(draw);
+view.addEventListener('click', e => {
+  const b =   (  (e.target).closest('button:not(:disabled)'));
+  if (!b) return;
+  b.focus({preventScroll:true});
+  if (b.dataset.exc) {
+    openCase(b.dataset.exc);
+    if (matchMedia('(max-width:700px)').matches) {
+      const h = $one('#ix-case-h');
+      h.focus({preventScroll:true});
+      h.scrollIntoView({block:'start'});
+    }
+  } else if (b.dataset.opt && b.dataset.opt !== picked) {
+    picked = b.dataset.opt;
+    showOption();
+    say(T.live.replace('{option}', picked.toLowerCase()));
+  } else if (b.dataset.do && b.dataset.do !== 'save') act(b.dataset.do);
+});
+view.addEventListener('submit', e => { e.preventDefault(); save(); });
+view.addEventListener('input', e => {
+  const f =   (e.target);
+  if (f.name === 'option') $one('.ix-figures').innerHTML = figuresHTML(kase, f.value);
+  else { f.removeAttribute('aria-invalid'); $one(`#ix-m-${f.name}`).textContent = ''; }
+  showStatus();
+});
+
+function labelTables(root){
+  root.querySelectorAll('table.sc-tbl:not([data-labelled])').forEach(t => {
+    t.dataset.labelled = '1';
+    const head = t.rows[0];
+    if (!head || head.querySelector('td')) return;
+    head.classList.add('sc-hrow');
+    t.setAttribute('role', 'table');
+    [...t.rows].forEach(r => { r.setAttribute('role', 'row'); [...r.cells].forEach(c => c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell')); });
+    const names = [...head.cells].flatMap(th => Array(th.colSpan || 1).fill(th.textContent.trim()));
+    [...t.rows].slice(1).forEach(r => {
+      let col = 0;
+      [...r.cells].forEach(c => { if (names[col] && !c.dataset.label) c.dataset.label = names[col]; col += c.colSpan || 1; });
+    });
+  });
+}
+(() => {
+  const view = document.getElementById('view');
+  if (!view) return;
+  labelTables(view);
+  new MutationObserver(() => labelTables(view)).observe(view, { childList: true, subtree: true });
+})();
+(() => {
+  const view = document.getElementById('view'), base = document.title, root = document.documentElement;
+  const find = sel =>   (view.querySelector(sel));
+  const stageNow = () => { const b = find('.sc-st[aria-current="step"]'); return b ? b.dataset.st : ''; };
+  const caseTab = () =>   (find('.sc-case[aria-current="true"]'));
+
+  const caseNow = () => { const b = caseTab(); return b ? b.dataset.case : ''; };
+  let stage = stageNow(), kase = caseNow();
+  const nameStage = () => {
+    const h = find('h2'), tab = caseTab(), name = tab && tab.querySelector('b');
+    document.title = location.hash && stageNow() && h ? `${h.textContent.trim()}${name ? `, ${name.textContent.trim()}` : ''} | ${base}` : base;
+  };
+  nameStage();
+  window.addEventListener('hashchange', () => {
+    if (!stageNow()) return;
+    const caseOnly = stageNow() === stage && caseNow() !== kase, target = (caseOnly && caseTab()) || find('h2');
+    stage = stageNow(); kase = caseNow();
+    nameStage();
+    if (!target) return;
+    if (target.tagName === 'H2') target.tabIndex = -1;
+    target.focus();
+  });
+
+  const top =   (document.querySelector('.top'));
+  const sticky = (  b) => !!b && getComputedStyle(b).position === 'sticky';
+  const stuckBars = () => [top, find('.fw-bar')].filter(sticky);
+  const pad = () => {
+    const h = top && sticky(top) ? (parseFloat(getComputedStyle(top).top) || 0) + top.getBoundingClientRect().height : 0;
+    root.style.setProperty('--top-h', `${Math.ceil(h)}px`);
+    const bar = find('.fw-bar'), covered = h + (bar && sticky(bar) ? bar.getBoundingClientRect().height : 0);
+    root.style.scrollPaddingTop = covered ? `${Math.ceil(covered) + 8}px` : '';
+  };
+  pad();
+  window.addEventListener('resize', pad);
+  window.addEventListener('hashchange', pad);
+  if (top && window.ResizeObserver) new ResizeObserver(pad).observe(top);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.activeElement, bars = stuckBars();
+      if (!bars.length || !el || el === document.body || bars.some(b => b.contains(el))) return;
+      const line = (parseFloat(root.style.getPropertyValue('--top-h')) || 0) + 1;
+      const under = Math.max(0, ...bars.map(b => b.getBoundingClientRect()).filter(b => b.top <= line).map(b => b.bottom));
+      const r = el.getBoundingClientRect();
+      if (under && r.top < under && r.bottom > 0) window.scrollBy(0, r.top - under - 8);
+    }));
+  });
+})();
+</script>
