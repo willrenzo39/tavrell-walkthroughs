@@ -587,8 +587,8 @@ const CY_PACKS = CY.max - W.max;
 const CY_VALUE = CY_PACKS * K.price;
 
 const APP = {
-  F02510:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller, and a run for chosen products.',
-    chk:'App ID from learning.sap.com ("Planning Using MRP Live"), checked 19 Dec 2026'},
+  F0251:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller, and a run for chosen products. F0251A is its newer version.',
+    chk:'App ID from SAP Help for S/4HANA 2025 ("Manage Material Coverage (F0251)"), checked 30 Dec 2026'},
   F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 2: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
     chk:'App ID from learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), checked 19 Dec 2026'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 2: the PO the job created.', chk:'Checked 9 Dec 2026 (unplanned jobs page)'},
@@ -918,6 +918,7 @@ const U = {
   intra:['Improvements for MRP areas in S/4HANA: Intra-Plant view (SAP Community)', 'https://groups.community.sap.com/t5/enterprise-resource-planning-blogs-by-sap/improvements-for-mrp-areas-in-s-4hana-intra-plant-view/ba-p/13352172'],
   keyQ:['Answering some Key Questions (SAP Learning)', LJ + 'answering-some-key-questions'],
   slCust:['Customizing Storage Location (SAP Learning)', LC + 'exploring-basic-data-for-manufacturing-and-product-management-in-sap-s-4hana/customizing-storage-location'],
+  mmc:['Manage Material Coverage (F0251) in the SAP Fiori apps reference library', "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('F0251')/S29PCE"],
   live:['Planning Using MRP Live (SAP Learning)', LC + 'consumption-based-planning-and-forecasting-in-sap-cloud-erp/planning-selected-materials-interactively'],
   autoPo:['Creating Purchase Orders from Purchase Requisitions Automatically (SAP Learning)', LC + 'automating-procurement-processes/creating-purchase-orders-from-purchase-requisitions-automatically_b8ef4a72-74ae-4236-8f5f-a64a2ee52658'],
   forecast:['Using Forecast in Reorder Point Planning (SAP Learning)', LJ + 'using-forecast-in-reorder-point-planning'],
@@ -991,7 +992,7 @@ function stage2HTML(){
       <div><small>Reorder point and maximum</small>${pk(P.rop)} · ${pk(P.max)}</div>
       <div><small>Purchase order</small>${D.po} · ${fn(PO_VALUE)} AUD</div>
     </div>
-    <div class="sc-apps">${tcode('MD01N', 'MRP Live')}${nameChip('Schedule MRP Runs')}${appChip('F02510')}${tcode('MD04', 'Monitor Stock/Requirements List')}${appChip('F4686')}${appChip('F0842A')}</div>
+    <div class="sc-apps">${tcode('MD01N', 'MRP Live')}${nameChip('Schedule MRP Runs')}${appChip('F0251')}${tcode('MD04', 'Monitor Stock/Requirements List')}${appChip('F4686')}${appChip('F0842A')}</div>
   </section>
   ${playerHTML(KEY, ['Found on the shelf', '', 'Free text, sourced by hand, received to the cost centre'], ['The store reorders itself', 'acc', '1 goods issue, then 0 typing'])}
   <section class="panel">
@@ -1101,7 +1102,7 @@ const EVIDENCE = [
   ['An AI feature for S/4HANA Cloud Private Edition creates and updates master data change requests from natural language and summarises them', 'ok', `${lk('mdg')}; ${D19}`],
   ['MRP Live is MD01N, scheduled with the Schedule MRP Runs app, and creates purchase requisitions for externally procured materials', 'ok', `${lk('live')}; ${D19}`],
   ['A goods movement sets the product\'s flag in the planning file, so the next run plans it', 'ok', `${lk('live')}; ${D19}`],
-  ['Manage Material Coverage is app F02510', 'ok', `${lk('live')}; ${D19}`],
+  ['Manage Material Coverage is app F0251; F0251A is its newer version', 'ok', `${lk('mmc')}; checked 30 Dec 2026`],
   ['The requisition carries the supplier from a single MRP-relevant source list entry, and the store as its storage location', 'inf', 'The source write-up says to check.', 'No SAP source read for this page'],
   ['Automatic PO creation needs Automatic PO on the product and the supplier, one valid source, an approved item, complete account assignment and a linked document type; it runs in Schedule Purchasing Jobs - Advanced (F4686)', 'ok', `${lk('autoPo')}; ${D19}`],
   ['The job groups items by purchasing organisation, supplier and purchasing group, and sets the requisition to Follow-On Document Created', 'ok', `${lk('autoPo')}; ${D19}`],
