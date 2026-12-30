@@ -568,7 +568,8 @@ const INF = '<span class="chip watch">Inferred, not tested</span>';
 const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
 const SRC = {
   builder: src('Agent builder in Joule Studio is now generally available (SAP Community, SAP)', 'https://community.sap.com/t5/artificial-intelligence-blogs-posts/agent-builder-in-joule-studio-is-now-generally-available-build-your-own/ba-p/14289282'),
-  fps01: src('SAP Cloud ERP Private, release 2025 FPS01 key innovations (SAP, 18 Mar 2026)', 'https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260318_sap_cloud_erp_private_2025_fps01_innovations.pdf')
+  fps01: src('SAP Cloud ERP Private, release 2025 FPS01 key innovations (SAP, 18 Mar 2026)', 'https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260318_sap_cloud_erp_private_2025_fps01_innovations.pdf'),
+  q3: src('AI Release Highlights Q3 2026 (SAP News, 26 Oct 2026)', 'https://news.sap.com/2026/10/ai-release-highlights-q3-2026/')
 };
 
 const APP = {
@@ -619,7 +620,7 @@ function stage1HTML(){
   </section>
   <section class="panel">
     <h3>Why a custom agent</h3>
-    <p style="margin-top:6px;font-size:.92rem">SAP's 2025 FPS01 innovations for SAP Cloud ERP Private (S/4HANA Cloud Private Edition) list Joule agents for finance, R&amp;D and maintenance, and none for procurement ${SRC.fps01}. ${OK} Customers can build their own Joule agents with the agent builder in Joule Studio, part of SAP Build, generally available since December 2025 ${SRC.builder}. ${OK} So a lean services agent for Private Edition would be a custom one, built in Joule Studio, which is what this page designs.</p>
+    <p style="margin-top:6px;font-size:.92rem">SAP's 2025 FPS01 innovations for SAP Cloud ERP Private (S/4HANA Cloud Private Edition) list Joule agents for finance, R&amp;D and maintenance, and none for procurement ${SRC.fps01}. ${OK} Customers can build their own Joule agents with the agent builder in Joule Studio, part of SAP Build, generally available since December 2025 ${SRC.builder}. ${OK} SAP's Q3 2026 news does name a Purchase Requisition Creation Agent, which turns free-text requests into purchase carts. It is being released in phases, and the news doesn't say which S/4HANA edition it works with ${SRC.q3}. ${OK} What it says about the agent doesn't cover lean services, material groups or limit items, so this page still designs a custom agent in Joule Studio.</p>
   </section>
   ${nextBox(2, 'The five routes the agent can pick, when each applies, what the agent proposes and who decides next.')}`;
 }
@@ -1272,6 +1273,7 @@ const API_TITLES = {
 const SOURCES = [
   {group:'SAP announcements', items:[
     {link:SRC.fps01, label:OK, checked:'4 Dec 2026', used:'Stage 1: no ready-made procurement agent for Private Edition.'},
+    {link:SRC.q3, label:OK, checked:'30 Dec 2026', used:'Stage 1: the Purchase Requisition Creation Agent, in a phased release with no S/4HANA edition given.'},
     {link:SRC.builder, label:OK, checked:'4 Dec 2026', used:'Stage 1: the agent builder in Joule Studio is generally available. community.sap.com blocks automated reading, so the post could not be re-read for this page.'}
   ]},
   {group:'SAP API catalogue (api.sap.com), state read from the catalogue', items:Object.keys(API_TITLES).map(k => (
