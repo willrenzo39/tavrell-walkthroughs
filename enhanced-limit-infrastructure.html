@@ -759,7 +759,7 @@ const S2A = {
       cap:'Each line can be approved, and later claimed and tracked, as its own milestone.'},
     {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
       items:[fld('Requested by', 'Project engineer'), fld('Items', '5 limit lines'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
       cap:`The program manager for capital works, the approver for this WBS, approves in My Inbox. Requisitions can be approved line by line, so an approver could hold back a single milestone.`}
   ]
 };
@@ -777,7 +777,7 @@ const S2B = {
       cap:'The requisition is as short as it can be. The milestone detail lives on the contract, not on the requisition.'},
     {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
       items:[fld('Requested by', 'Project engineer'), fld('Items', '1 limit line'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
       cap:`The program manager for capital works, the approver for this WBS, approves in My Inbox. One line, one decision, for the whole contract value.`}
   ]
 };
@@ -826,7 +826,7 @@ const S3A = {
       cap:`Items 20 to 50 get contract items 20 to 50 in the same way. Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
       items:[fld('Supplier', P.supTxt), fld('Items', '5 limit items'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Budget check', `Passed, ${Math.round(TOTAL / P.budget * 100)}%`)],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
+      btns:['Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
       cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, under the warning level. The approver sees the whole contract once and approves.`},
     opHome(`Approved on ${PO_DATE}. Before it is sent, the purchasing officer uses Output Preview in Manage Purchase Orders to see what Brindlewood will receive.`),
     outDoc(M.map(m => `Item ${m.i}: ${m.t} · contract item ${m.i}`),
@@ -845,7 +845,7 @@ const S3B = {
       cap:`Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD in one figure.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
       items:[fld('Supplier', P.supTxt), fld('Items', '1 limit item'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Budget check', `Passed, ${Math.round(TOTAL / P.budget * 100)}%`)],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
+      btns:['Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
       cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, under the warning level. The approver sees the whole contract once and approves.`},
     opHome(`Approved on ${PO_DATE}. Output Preview in Manage Purchase Orders shows what Brindlewood will receive.`),
     outDoc([`Item 10: ${B_DESC}`],
@@ -964,7 +964,7 @@ const S5A = {
       cap:`The purchasing officer adds PO item 60 for the variation, pointing to contract item 60. The PO value goes up by ${fn(V.v, 0)} AUD, so the approver sees the variation before it is paid.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po} · change`, sub:`${P.supTxt} · +${fn(V.v)} AUD`}],
       items:[fld('Variation', V.ref), fld('Change', `+${fn(V.v)} AUD`), fld('New net value', `${fn(TOTAL + V.v)} AUD`), fld('Budget check', `Passed, ${Math.round((TOTAL + V.v) / P.budget * 100)}%`)],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
       cap:`The approver sees the variation as a change of +${fn(V.v, 0)} AUD. Availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
     Object.assign(sesSaved(S5_SES, P.po, ['20', '20', `${P.oa} / 20`, '1 EA', `${fn(C2.m.v)} AUD`], ''), {
       secs:[{fields:[fld('Supplier invoice', S5_SES.inv), fld('Purchase order', P.po), fld('Supplier', `${P.sup} ${P.supTxt}`)]},
@@ -993,7 +993,7 @@ const S5B = {
       cap:`The fix is to raise the expected value as well. The expected value sets the item's net price, so the PO value goes up by ${fn(V.v, 0)} AUD. Tavrell's workflow restarts on a value increase, so the approver sees it.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po} · change`, sub:`${P.supTxt} · +${fn(V.v)} AUD`}],
       items:[fld('Variation', V.ref), fld('Change', `+${fn(V.v)} AUD`), fld('New net value', `${fn(TOTAL + V.v)} AUD`), fld('Budget check', `Passed, ${Math.round((TOTAL + V.v) / P.budget * 100)}%`)],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'Approve', chip:'Approved',
+      btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
       cap:`The approver sees the variation as a change of +${fn(V.v, 0)} AUD. Availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
     pbSpend(TOTAL + V.v, `On ${P.wbs}, ${fn(SPENT, 0)} AUD is actual and ${fn(TOTAL + V.v - SPENT, 0)} still committed. The figures match case A, but the variation is approved after it was claimed, not before.`)
   ]

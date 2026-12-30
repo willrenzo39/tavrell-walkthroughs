@@ -482,14 +482,14 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
 
 const P = {
-  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS-001', kostlTxt:'Operations, Northgate Water Treatment Plant',
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS01', kostlTxt:'Operations, Northgate Water Treatment Plant',
   who:'Site operations coordinator, Northgate', need:'Three grounds maintenance visits before the council\'s site inspection in December',
   item:'Grounds maintenance visit', mg:'SRV-GRND', mgTxt:'Grounds maintenance services', sup:'100004', supTxt:'Marrowind Cleaning Pty Ltd',
   price:780, unit:'VIS', unitTxt:'visit', qty:3, pg:'F01', pgTxt:'Facilities subcontractors', gl:'611000', glTxt:'Cleaning and security',
   period:'1 Dec 2026 to 18 Dec 2026', pr:'10045120', oa:'TWC-0214', oaItem:'10', oaTxt:'Grounds maintenance, value contract with Marrowind',
-  approver:'Team leader, Northgate operations', mat:'SV-40012', emg:'F-FACILITIES', emgTxt:'Facilities services', prTxt:'Site operations coordinator 29.11.2026 09:05', limit:10000, att:'Northgate-grounds-scope-and-map.pdf',
+  approver:'Team leader, Northgate operations', mat:'SV-40012', emg:'F-FACILITIES', emgTxt:'Facilities services', prTxt:'Site operations 27.11.2026 09:05', limit:10000, att:'Northgate-grounds-scope-and-map.pdf',
   po:'4500018230', oaTarget:60000, oaBefore:21060, oaEnd:'30 Jun 2027',
-  ft:{mg:'General maintenance', pg:'M01', pgTxt:'General MRO', gl:'610000', glTxt:'Repairs and maintenance', price:700}
+  ft:{pr:'10045123', mg:'General maintenance', pg:'M01', pgTxt:'General MRO', gl:'610000', glTxt:'Repairs and maintenance', price:700}
 };
 P.value = P.qty * P.price;
 
@@ -498,7 +498,7 @@ const APP = {
   F2229:{n:'Manage Purchase Requisition Professional', note:'The professional requisition app. Catalog items can be added here too when entering the items.'},
   F1639A:{n:'My Purchase Requisitions - New', note:'Tile title "My Purchase Requisitions". One cart for material, service and limit items.'},
   F2566:{n:'Cross-Catalog Search', note:'The search inside the requisition app, across the catalogs procurement has loaded.'},
-  F3149:{n:'Manage Catalog Items', note:'Where procurement keeps the catalog items: supplier, price, unit and material group.'},
+  F4686:{n:'Schedule Purchasing Jobs - Advanced', chk:'Checked on learning.sap.com, 9 Dec 2026, for the unplanned jobs page', note:'Stage 3: the job that can create POs from released requisitions.'},
   F2705:{n:'Manage Workflow for Purchase Requisitions', note:'Stage 2: the approval rules.'},
   F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 2: where the approver acts.'},
   F2412:{n:'Manage Teams and Responsibilities', note:'Stage 2: who is responsible for which cost centre, used to find the approver.'},
@@ -511,7 +511,9 @@ const APP = {
   F0859:{n:'Manage Supplier Invoices', note:'Stage 5 (tile Create Supplier Invoice).'},
   F0770:{n:'Manage Automatic Payments', note:'Stage 6.'}
 };
-const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="Checked in the SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 29 Nov 2026">ID checked</span></span>`;
+const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk || 'Checked in the SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 29 Nov 2026')}">ID checked</span></span>`;
+const LBL = {inf:'<span class="chip watch">Inferred, not tested</span>', set:'<span class="chip">Tavrell\'s set-up</span>', ok:'<span class="chip good">SAP-confirmed</span>'};
+const labelNote = `<p class="muted" style="margin-top:10px;font-size:.86rem">What this stage says about SAP is ${LBL.inf} unless it is marked ${LBL.ok}. Roles, limits and values are ${LBL.set}, and the times are made up for this example. Stage 7 lists the sources.</p>`;
 
 const STAGES = [
   {t:'Find it in the catalog', who:'Requisitioner'},
@@ -560,16 +562,21 @@ const S1 = {
   b:[
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2, type:2,
       secs:[{t:'Item 10 · free-text service', fields:[
-        fld('Item description', 'Mow and edge grounds, Northgate', 'typed'), fld('Product type group', 'Service (2)', 'typed'), fld('Material group', P.ft.mg, 'guess'),
-        fld('Quantity', `${P.qty} EA`, 'typed'), fld('Valuation price', `${fn(P.ft.price)} AUD (estimate)`, 'guess'), fld('Desired vendor', 'None: no quote, no supplier named', 'guess'),
-        fld('Account assignment', 'Cost center (K)', 'typed'), fld('Start and end date', P.period, 'typed'), fld('Cost center', P.kostl, 'typed')]}],
+        fld('Item description', 'Mow and edge grounds, Northgate', 'typed'), fld('Product type group', 'Service (2)'), fld('Material group', P.ft.mg, 'guess'),
+        fld('Plant *', '1201', 'typed'), fld('Account assignment category', 'Cost center (K)', 'typed'), fld('Cost center', P.kostl, 'typed'),
+        fld('Quantity', `${P.qty} EA`, 'typed'), fld('Start date', '1 Dec 2026', 'typed'), fld('End date', '18 Dec 2026', 'typed'),
+        fld('Valuation price', `${fn(P.ft.price)} AUD (estimate)`, 'guess'), fld('Desired vendor', 'Left blank: no quote')]}],
+      foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'s0f9',
+      cap:'Free text: nine fields typed by hand on the item, and two of them are guesses, the material group and the price. The supplier is left blank. Finding the supplier and getting the quote is the requisitioner\'s job, and here it is left undone.'},
+    {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2, type:1,
+      secs:[{t:'Item 10 · Contact Information', fields:[fld('Requisitioner *', 'Site operations coordinator', 'typed'), fld('Purchasing organization *', '1200 Tavrell Water purchasing', 'typed'), fld('Purchasing group *', `${P.ft.pg} ${P.ft.pgTxt}`, 'guess')]}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
-      cap:'Free text: nine fields typed by hand, and three of them are guesses: the material group, the price and the supplier. Finding the supplier and getting the quote is the requisitioner\'s job, and here it is left undone.'},
+      cap:'Three more on the item\'s contact details, where the purchasing group is another guess. That makes twelve fields typed, three of them guesses.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2,
       secs:[{t:'Items (1)', warn:1, info:'The table contains warnings: no source of supply.', table:{cols:['Item', 'Material group', 'Purchasing group', 'G/L account', 'Source of supply'],
         rows:[['10 Mow and edge grounds', {v:P.ft.mg, s:'guess'}, `${P.ft.pg} ${esc(P.ft.pgTxt)}`, `${P.ft.gl} ${esc(P.ft.glTxt)}`, 'None']]}}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'s00_3', bad:1, chip:'Wrong buyers, wrong G/L account',
-      cap:`The guessed material group sends the item to the general MRO buyers and to G/L ${P.ft.gl} ${P.ft.glTxt}. With no supplier named, a buyer has to do the sourcing the requisitioner skipped before any PO.`}
+      cap:`The guessed purchasing group sends the item to the general MRO buyers, and the guessed material group sends it to G/L ${P.ft.gl} ${P.ft.glTxt}. With no supplier named, a buyer has to do the sourcing the requisitioner skipped before any PO.`}
   ],
   a:[
     {v:'home', title:'Home', items:[{k:'cat', label:'Service Catalogue'}, {k:'prof', label:'Manage Purchase Requisition Professional'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'ses', label:'Manage Service Entry Sheets - Lean Services'}], hit:'cat',
@@ -601,7 +608,7 @@ const S1 = {
         {t:'Account Assignment', fields:[fld('Account assignment category', 'Cost center (K)', 'cat'), fld('Cost center', P.kostl, 'typed'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat')]},
         {t:'Source of Supply (1)', table:{cols:['Source document', 'Source type', 'Fixed supplier', 'Purch. org.'], rows:[[{v:`${P.oa} ${P.oaItem.padStart(5, '0')}`, s:'cat'}, 'Agreement', {v:`${P.supTxt} (${P.sup})`, s:'cat'}, '1200']]}}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
-      cap:`On the item the requisitioner types the start date, end date and cost centre. Everything else is already there: the contract as source of supply, and G/L ${P.gl} from the material group.`},
+      cap:`On the item the requisitioner types the start date, end date and cost centre. Everything else is already there: the contract as source of supply, and G/L ${P.gl} from the service material.`},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:4,
       secs:[{t:'Attachment (0)', btns:['Upload', 'Add a Link'], fields:[fld('Select document type to upload *', 'GOS Attachments', 'cat')], empty:'No files found. Drop files to upload, or use the Upload button.'}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Upload',
@@ -612,12 +619,12 @@ const S1 = {
       cap:`The file picker opens on their computer. They choose the scope of works with the site map, ${P.att}, and Open.`},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:4,
       secs:[{t:'Attachment (1)', btns:['Upload', 'Add a Link'], fields:[fld('Select document type to upload *', 'GOS Attachments', 'cat')],
-        files:[{n:P.att, meta:'Draft · Uploaded by Site operations coordinator · 29.11.2026 09:10 · 412 KB · Document type: GOS Attachments'}]}],
+        files:[{n:P.att, meta:'Draft · Uploaded by Site operations coordinator · 27.11.2026 09:10 · 412 KB · Document type: GOS Attachments'}]}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'s0file0', chip:'File uploaded',
       cap:'The file uploads into the draft. It shows who uploaded it, when, its size and document type, and stays on the requisition so the approver can open it in My Inbox.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:5,
       secs:[{t:'Attachment (1)', btns:['Upload', 'Add a Link'], files:[{n:P.att, meta:'Draft · 412 KB · GOS Attachments'}]},
-        {t:'Approval Details', table:{cols:['Type', 'Name', 'Status', 'Recipients'], rows:[['Approval', 'Release of purchase requisition', 'Not started', esc(P.approver)]]}}],
+        {t:'Approval Details', table:{cols:['Type', 'Name', 'Status', 'Recipients'], rows:[['Approval', 'Release of purchase requisition item', 'Not started', esc(P.approver)]]}}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', chip:`Purchase requisition ${P.pr} created`,
       cap:'Approval Details already shows who will approve, because flexible workflow works it out before the requisition is created. Create sends it.'},
     {v:'list', title:'My Purchase Requisitions', cols:['Requisition', 'Item', 'Value', 'Status'],
@@ -652,7 +659,7 @@ const S1B = {
       secs:[{t:'Quantity and Date', fields:[fld('Quantity', `${Q.qty} ${Q.unit}`, 'typed'), fld('Start date', Q.start, 'typed'), fld('End date', Q.end, 'typed')]},
         {t:'Valuation', fields:[fld('Valuation price *', `${fn(Q.price)} AUD`, 'typed'), fld('Unit of measure', `${Q.unit} (visit)`, 'cat'), fld('Total value', `${fn(Q.value)} AUD`)]},
         {t:'Account Assignment (1)', fields:[fld('Cost center', P.kostl, 'typed'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat'), fld('Quantity requested', `${Q.qty}`)]}],
-      hit:'s2f0', cap:'Quantity, start and end date, the price from the supplier\'s quote and the cost centre are all typed. The G/L account still comes from the material group.'},
+      hit:'s2f0', cap:'Quantity, start and end date, the price from the supplier\'s quote and the cost centre are all typed. The G/L account still comes from the service material.'},
     {v:'op', title:'Purchase Requisition Item', head:qItemHead, tabs:ITEM_TABS, tab:4,
       secs:[{t:'Source of Supply (0)', btns:['Assign Source of Supply'], empty:'No items available.'}],
       vh:{t:'Assign Source of Supply', items:[[`Supplier ${Q.sup}`, `${Q.supTxt}, fixed supplier`], ['Supplier 100027', 'Hollins Environmental Pty Ltd, fixed supplier']], sel:[0]}, hit:'vh-OK',
@@ -709,7 +716,7 @@ const S1B = {
   ]
 };
 
-const R = {desc:'Pump station electrical repairs, as needed', mg:'SRV-ELEC', mgTxt:'Electrical repair services', gl:'612000', glTxt:'Repairs and maintenance, electrical',
+const R = {desc:'Pump station electrical repairs on call', mg:'SRV-ELEC', mgTxt:'Electrical repair services', gl:'612000', glTxt:'Repairs and maintenance, electrical',
   limit:10000, exp:8000, sup:'100031', supTxt:'Kestrel Electrical Services Pty Ltd', start:'1 Dec 2026', end:'31 Mar 2027', pg:'E02', pgTxt:'Electrical and mechanical',
   pr:'10045140', prOld:'10045139', att:'Kestrel-call-out-rates-2026.pdf'};
 const LIM_TABS = ['General Information', 'Requisition Period', 'Document Flow Indicator', 'Account Assignment', 'Contact Information', 'Delivery Address', 'Notes', 'Attachment'];
@@ -725,18 +732,18 @@ const S1C = {
     {v:'home', title:'Home', items:[{k:'cat', label:'Service Catalogue'}, {k:'prof', label:'Manage Purchase Requisition Professional'}, {k:'mpr', label:'My Purchase Requisitions'}], hit:'prof',
       cap:'The work is call-out electrical repairs over the summer. Nobody knows the final cost, only that it should stay under 10,000 AUD.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2, type:1,
-      secs:[{t:'Item 10 · standard service item', fields:[fld('Item description', 'Electrical repairs Dec to Mar, 10,000 dollars', 'typed'), fld('Material group', `${R.mg} ${R.mgTxt}`, 'typed'),
+      secs:[{t:'Item 10 · standard service item', fields:[fld('Item description', 'Electrical repairs Dec-Mar, 10,000 AUD', 'typed'), fld('Material group', `${R.mg} ${R.mgTxt}`, 'typed'),
         fld('Plant', '1201', 'typed'), fld('Quantity', '10,000 AU', 'guess'), fld('Valuation price', '1.00 AUD per AU', 'guess'), fld('Delivery date', R.end, 'typed')]}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']},
       cap:'The usual workaround is a standard item where the quantity stands in for dollars: 10,000 "activity units" at 1.00 AUD each.'},
-    {v:'op', title:'Purchase Requisition Item', head:{t:'10 · Electrical repairs Dec to Mar, 10,000 dollars', sub:'Purchase Requisition / Item 10'}, tabs:ITEM_TABS, tab:3, type:1,
+    {v:'op', title:'Purchase Requisition Item', head:{t:'10 · Electrical repairs Dec-Mar, 10,000 AUD', sub:'Purchase Requisition / Item 10'}, tabs:ITEM_TABS, tab:3, type:1,
       secs:[{t:'Account Assignment (1)', fields:[fld('Account assignment category', 'Cost center (K)', 'typed'), fld('Cost center', P.kostl, 'typed'), fld('G/L account', `${R.gl} ${R.glTxt}`, 'cat')]},
         {t:'Supplier and contact', fields:[fld('Desired vendor', `${R.sup} ${R.supTxt}`, 'typed'), fld('Requisitioner *', 'Site operations coordinator', 'typed'), fld('Purchasing organization *', Q.porg, 'typed'), fld('Purchasing group *', `${R.pg} ${R.pgTxt}`, 'typed')]}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
       cap:'The rest is typed as for any service item: cost centre, supplier and contact details.'},
     {v:'op', title:'Manage Purchase Requisition Professional', head:prHead, tabs:PR_TABS, tab:2,
       secs:[{t:'Items (1)', table:{cols:['Item', 'Material Group', 'Quantity', 'Valuation Price', 'Total Value'],
-        rows:[['10 Electrical repairs Dec to Mar', R.mg, {v:'10,000 AU', s:'guess'}, {v:'1.00 AUD', s:'guess'}, `${fn(R.limit)} AUD`]]}}],
+        rows:[['10 Electrical repairs Dec-Mar, 10,000 AUD', R.mg, {v:'10,000 AU', s:'guess'}, {v:'1.00 AUD', s:'guess'}, `${fn(R.limit)} AUD`]]}}],
       foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', chip:`Purchase requisition ${R.prOld} created`,
       cap:'The requisition carries 10,000 AUD, but the line itself says 10,000 units of electrical repairs with one delivery date.'},
     {v:'list', title:'Later: recording the work on a quantity line', cols:['Document', 'Quantity', 'Value'],
@@ -758,13 +765,13 @@ const S1C = {
     {v:'op', title:'Purchase Requisition Item', head:rHead, tabs:LIM_TABS, tab:0,
       secs:[{t:'General Information', fields:rGen(0, 0)}],
       vh:{t:'Select: Material Group', items:[[R.mg, R.mgTxt], ['SRV-MECH', 'Mechanical repair services'], ['SRV-HVAC', 'Air conditioning services']], sel:[0]}, hit:'vh-OK',
-      cap:'There is no catalogue line to bring a material group, so the requisitioner searches for one. It decides the buyers and the G/L account, so it matters.'},
+      cap:'There is no catalogue line to bring a material group, so the requisitioner searches for one. On a line with no material it decides the G/L account, so it matters.'},
     {v:'op', title:'Purchase Requisition Item', head:rHead, tabs:LIM_TABS, tab:0,
       secs:[{t:'General Information', fields:rGen(1, 0)}],
       vh:{t:'Select: Desired Vendor', items:[[R.sup, R.supTxt], ['100027', 'Hollins Environmental Pty Ltd'], ['100044', 'Ridgeway Power Services Pty Ltd']], sel:[0]}, hit:'vh-OK',
       cap:'They search for the supplier who does the call-outs and pick it as the desired vendor.'},
     {v:'op', title:'Purchase Requisition Item', head:rHead, tabs:LIM_TABS, tab:1, type:1,
-      secs:[{t:'Requisition Period', fields:[fld('Start date', R.start, 'typed'), fld('End date', R.end, 'typed'), fld('Requisition date *', '30 Nov 2026')]},
+      secs:[{t:'Requisition Period', fields:[fld('Start date', R.start, 'typed'), fld('End date', R.end, 'typed'), fld('Requisition date *', '27 Nov 2026')]},
         {t:'Document Flow Indicator', fields:[fld('Goods receipt is expected', 'Yes'), fld('Invoice receipt is expected', 'Yes'), fld('Purchase requisition item is fixed', 'No')]},
         {t:'Account Assignment (1)', table:{cols:['Serial No.', 'G/L Account', 'Distribution (%)', 'Net Order Value'], rows:[['1', {v:R.gl, s:'cat'}, '100.0', `${fn(R.exp)} AUD`]]}}],
       hit:'s2r0', cap:'The requisition period is the start and end date of the work, not a delivery date. The account assignment line already has the G/L account from the material group.'},
@@ -795,10 +802,10 @@ const S1C = {
 };
 
 const WF = [
-  {n:'1', t:'Up to 10,000 AUD', cond:'Total value is less than 10,000 AUD', who:'Team leader of the cost centre'},
-  {n:'2', t:'10,000 to 50,000 AUD', cond:'Total value is less than 50,000 AUD', who:'Team leader, then cost centre manager'},
-  {n:'3', t:'50,000 to 250,000 AUD', cond:'Total value is less than 250,000 AUD', who:'As workflow 2, then site or department head'},
-  {n:'4', t:'Above 250,000 AUD', cond:'Always (catches everything else)', who:'As workflow 3, then the CFO'}
+  {n:'1', t:'Under 10,000 AUD', cond:'Item value is less than 10,000 AUD', who:'Team leader of the cost centre'},
+  {n:'2', t:'10,000 to under 50,000 AUD', cond:'Item value is less than 50,000 AUD', who:'Team leader, then cost centre manager'},
+  {n:'3', t:'50,000 to under 250,000 AUD', cond:'Item value is less than 250,000 AUD', who:'As workflow 2, then site or department head'},
+  {n:'4', t:'250,000 AUD and above', cond:'Always (catches everything else)', who:'As workflow 3, then the CFO'}
 ];
 const S2 = {
   b:[
@@ -806,8 +813,8 @@ const S2 = {
       rows:WF.map(w => [w.n, esc(w.t), esc(w.cond), '<span class="ms-pill">Active</span>']), hit:'r0',
       note:'Workflows are checked in order. The first one whose start condition fits the requisition is used.',
       cap:'Procurement keeps Tavrell\'s approval limits as four workflows. They are checked from the top, and the first one that fits is used.'},
-    {v:'form', title:'Workflow 1 · Up to 10,000 AUD', items:[
-      fld('Start condition', 'Total value of the requisition is less than 10,000 AUD'), fld('Step 1', 'Release of purchase requisition'),
+    {v:'form', title:'Workflow 1 · Under 10,000 AUD', items:[
+      fld('Start condition', 'Value of the requisition item is less than 10,000 AUD'), fld('Step 1', 'Release of purchase requisition item'),
       fld('Recipient', 'Team leader responsible for the item\'s cost centre'), fld('Found through', 'Manage Teams and Responsibilities'),
       fld('Deadline', '2 days, then a reminder'), fld('If rejected', 'Workflow ends and the requisitioner is told')],
       btns:['Save', 'Activate'], hit:'f2', cap:'One step, and the recipient is a role, not a name: the team leader responsible for the cost centre on the item.'},
@@ -817,14 +824,14 @@ const S2 = {
   ],
   a:[
     {v:'list', title:`Requisition ${P.pr} · finding the approver`, cols:['Check', 'Result'],
-      rows:[['Workflow 1: total less than 10,000 AUD', `${fn(P.value)} AUD, so it fits`], ['Cost centre on the item', P.kostl], ['Approver', esc(P.approver)], ['Sent to', 'Their inbox, with an email alert']], hit:'r2',
+      rows:[['Workflow 1: item value less than 10,000 AUD', `${fn(P.value)} AUD, so it fits`], ['Cost centre on the item', P.kostl], ['Approver', esc(P.approver)], ['Sent to', 'Their inbox, with an email alert']], hit:'r2',
       cap:'When the requisition is saved, the first workflow that fits is picked and the approver is found from the cost centre. Nobody chooses a name.'},
     {v:'home', title:'Home · approver', items:[{k:'all', label:'My Inbox', n:'2'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mon', label:'Monitor Purchase Requisition Items'}], hit:'all',
       cap:'The team leader is Northgate\'s approver for this value. An email alert brings them to the launchpad, where the My Inbox tile shows two requisitions waiting.'},
     {v:'inbox', title:'My Inbox · Purchase requisitions (2)', list:[
       {label:`Purchase requisition ${P.pr}`, sub:`${P.qty} × ${P.item} · ${fn(P.value)} AUD`}, {label:'Purchase requisition 10045088', sub:'Laboratory glassware · 418.00 AUD'}],
       items:[fld('Supplier', P.supTxt), fld('Contract', `${P.oa} item ${P.oaItem}`), fld('Cost centre', P.kostl), fld('G/L account', `${P.gl} ${P.glTxt}`), fld('Attachments (1)', P.att, 'att')],
-      btns:['Ask a question', 'Reject', 'Approve'], hit:'f4',
+      btns:['Reject', 'Approve'], hit:'f4',
       cap:'In My Inbox the requisition opens with its supplier, contract, cost centre and account. Before deciding, the approver opens the attachment.'},
     {v:'doc', title:P.att, doc:{t:'Scope of works: Northgate grounds, December 2026', lines:['Areas: front lawn, perimeter fence line, settling pond banks', `Visits: ${P.qty}, all before 18 Dec 2026 (council inspection)`, `Rate: ${fn(P.price)} AUD per visit under contract ${P.oa}`, 'Site map: areas marked A, B and C']},
       checks:[`${P.qty} visits, same as the requisition`, `Rate matches contract ${P.oa}`, `Cost centre ${P.kostl} is Northgate operations`, 'Work is before the inspection date'], hit:'c3',
@@ -832,10 +839,10 @@ const S2 = {
     {v:'inbox', title:'My Inbox · Purchase requisitions (2)', list:[
       {label:`Purchase requisition ${P.pr}`, sub:`${P.qty} × ${P.item} · ${fn(P.value)} AUD`}, {label:'Purchase requisition 10045088', sub:'Laboratory glassware · 418.00 AUD'}],
       items:[fld('Supplier', P.supTxt), fld('Contract', `${P.oa} item ${P.oaItem}`), fld('Cost centre', P.kostl), fld('G/L account', `${P.gl} ${P.glTxt}`), fld('Attachments (1)', P.att, 'att')],
-      btns:['Ask a question', 'Reject', 'Approve'], dlg:{t:`Approve purchase requisition ${P.pr}?`, note:'Scope and rate checked against the contract.', btns:['Cancel', 'Approve']}, hit:'d-Approve', chip:'Approved: requisition released',
-      cap:'Back in My Inbox, the approver clicks Approve and adds an optional note. Approving releases the requisition, so purchasing can turn it into a PO. Ask a question or Reject would send it back with a reason.'},
+      btns:['Reject', 'Approve'], dlg:{t:`Approve purchase requisition ${P.pr}?`, note:'Scope and rate checked against the contract.', btns:['Cancel', 'Approve']}, hit:'d-Approve', chip:'Approved: requisition released',
+      cap:'Back in My Inbox, the approver clicks Approve and adds an optional note. Approving releases the item, the only one on this requisition, so purchasing can turn it into a PO. Reject would turn it down, with a reason in the note.'},
     {v:'list', title:`My Purchase Requisitions · ${P.pr} · approval history`, cols:['When', 'Who', 'What'],
-      rows:[['29 Nov, 9:12 am', 'Site operations coordinator', 'Submitted, 1 attachment'], ['29 Nov, 9:12 am', 'System', 'Workflow 1 picked, sent to the approver'], ['29 Nov, 10:40 am', esc(P.approver), '<span class="ms-pill">Approved</span> "Scope and rate checked against the contract."']], hit:'r2',
+      rows:[['27 Nov, 9:12 am', 'Site operations coordinator', 'Submitted, 1 attachment'], ['27 Nov, 9:12 am', 'System', 'Workflow 1 picked, sent to the approver'], ['27 Nov, 10:40 am', esc(P.approver), '<span class="ms-pill">Approved</span> "Scope and rate checked against the contract."']], hit:'r2',
       note:'Release status: Released. Next: the purchase order (stage 3).',
       cap:'Released in 88 minutes, with the approver\'s note and a record of who did what and when that is ready for audit.'}
   ]
@@ -844,8 +851,8 @@ const S2 = {
 const S3 = {
   b:[
     {v:'list', title:'Buyer\'s worklist · requisitions without a supplier', cols:['Requisition', 'Item', 'Purchasing group', 'Status'],
-      rows:[['10045131', 'Mow and edge grounds, Northgate (free text)', `${P.ft.pg} ${esc(P.ft.pgTxt)}`, '<span class="ms-pill w">Needs a source</span>'], ['10045126', 'Repair roller door, depot (free text)', `${P.ft.pg} ${esc(P.ft.pgTxt)}`, '<span class="ms-pill w">Needs a source</span>']], hit:'r0',
-      cap:'The free-text request is approved too, but it has no supplier and a guessed material group, so it lands with the general maintenance buyers before anyone can order it.'},
+      rows:[[P.ft.pr, 'Mow and edge grounds, Northgate (free text)', `${P.ft.pg} ${esc(P.ft.pgTxt)}`, '<span class="ms-pill w">Needs a source</span>'], ['10045126', 'Repair roller door, depot (free text)', `${P.ft.pg} ${esc(P.ft.pgTxt)}`, '<span class="ms-pill w">Needs a source</span>']], hit:'r0',
+      cap:'The free-text request is approved too, but it has no supplier and a guessed purchasing group, so it lands with the general maintenance buyers before anyone can order it.'},
     {v:'list', title:'Before the buyer can raise a PO', cols:['Step', 'Typical time'],
       rows:[['Pass it to the facilities buyers', '1 day'], ['Ask suppliers for quotes', '3 to 5 days'], ['Correct the material group and G/L account', 'On the PO'], ['Key supplier, price and terms', '20 minutes']], hit:'r1', bad:1, chip:'PO 6 working days after approval',
       cap:'The buyer has to do the requisitioner\'s sourcing, finding a supplier and a price that the catalog item already had, and fix the material group the requisitioner guessed.'},
@@ -865,19 +872,19 @@ const S3 = {
       cap:'Adopting the requisition copies it all across, and the price comes from the contract. With no contract or info record, this is where the purchasing officer would enter the price.'},
     {v:'form', title:`Manage Purchase Orders · ${P.po}`, items:[
       fld('Supplier', `${P.sup} ${P.supTxt}`), fld('Company code', P.cc), fld('Purchasing group', `${P.pg} ${P.pgTxt}`),
-      fld('Created by', `Facilities purchasing officer, from requisition ${P.pr}`), fld('Created on', '29 Nov 2026, 11:05 am'), fld('Net value', `${fn(P.value)} AUD`), fld('Status', 'Sent to supplier')],
+      fld('Created by', `Facilities purchasing officer, from requisition ${P.pr}`), fld('Created on', '27 Nov 2026, 11:05 am'), fld('Net value', `${fn(P.value)} AUD`), fld('Status', 'Sent to supplier')],
       hit:'f3', cap:'25 minutes after release the PO exists. It keeps the link to the requisition, so anyone can follow it back to the approval.'},
     {v:'form', two:1, title:`Purchase order ${P.po} · Item 10`, items:[
       fld('Description', P.item), fld('Product type', 'Service (lean services)'), fld('Item category', 'Blank (limit items show E)'), fld('Material group', `${P.mg} ${P.mgTxt}`), fld('Quantity', `${P.qty} ${P.unit}`),
       fld('Net price', `${fn(P.price)} AUD per ${P.unitTxt}`), fld('Outline agreement', `${P.oa} item ${P.oaItem}`), fld('Account assignment', `Cost centre ${P.kostl}`), fld('G/L account', `${P.gl} ${P.glTxt}`),
-      fld('Service period', P.period), fld('Confirmation', 'Service entry sheet')],
-      hit:'f9', cap:'The item carries the contract reference, the cost centre and the G/L account. The service line expects a service entry sheet, not a goods receipt, before the invoice can be paid.'},
+      fld('Service period', P.period), fld('Receipt', 'Through a service entry sheet'), fld('GR-based invoice verification', 'On')],
+      hit:'f10', cap:'The item carries the contract reference, the cost centre and the G/L account. The receipt comes through a service entry sheet, and goods receipt based invoice verification is on, so the invoice is matched to what was received.'},
     {v:'doc', title:`Purchase order ${P.po}.pdf`, checksT:'Sent to Marrowind',
       doc:{t:`Purchase order ${P.po}`, lines:[`From: ${P.cc}`, `To: ${P.supTxt} (supplier ${P.sup})`, `Item 10: ${P.qty} × ${P.item} at ${fn(P.price)} AUD = ${fn(P.value)} AUD`, `Site: ${P.plant}, ${P.period}`, `Under contract ${P.oa}. Quote this PO number on your invoice.`]},
       checks:['Emailed to Marrowind\'s order address at 11:05 am', 'PDF kept on the PO for the audit trail', 'Same terms as the contract, so nothing to renegotiate'], hit:'c0',
       cap:'Output management emails the PO to the supplier as soon as it is saved. Marrowind can book the visits the same day.'},
     {v:'list', title:`Contract ${P.oa} · release orders`, cols:['Release order', 'Date', 'Value'],
-      rows:[['Earlier POs (9)', 'Feb to Nov 2026', `${fn(P.oaBefore)} AUD`], [P.po, '29 Nov 2026', `${fn(P.value)} AUD`], ['<b>Released so far</b>', `of ${fn(P.oaTarget)} AUD target`, `<b>${fn(P.oaBefore + P.value)} AUD</b>`]], hit:'r1',
+      rows:[['Earlier POs (9)', 'Feb to Nov 2026', `${fn(P.oaBefore)} AUD`], [P.po, '27 Nov 2026', `${fn(P.value)} AUD`], ['<b>Released so far</b>', `of ${fn(P.oaTarget)} AUD target`, `<b>${fn(P.oaBefore + P.value)} AUD</b>`]], hit:'r1',
       note:`Remaining on the contract: ${fn(P.oaTarget - P.oaBefore - P.value)} AUD.`,
       cap:'Because the PO refers to the contract, the spend is counted against it. Procurement can see how much is left before it runs out.'},
     {v:'list', title:'My Purchase Requisitions', cols:['Requisition', 'Item', 'Value', 'Status'],
@@ -999,7 +1006,7 @@ const AP = {
   m:{price:800, doc:'5105601862', cm:'MC-20931-C', cmPosted:'15 Dec 2026', cmDoc:'5105601895', released:'16 Dec 2026', pay:'1500004547'},
   c:{inv:'KE-1187', date:'4 Dec 2026', doc:'5105601911', terms:30, due:'3 Jan 2027', run:'31 Dec 2026', runFrom:'1 Jan 2027', dueBy:'4 Jan 2027', pay:'1500004561'}
 };
-const E = {ses:'1000004218', name:'Northgate grounds, visit 1 of 3', inv:'MC-20931', visit:'4 Dec 2026', invDate:'5 Dec 2026', entered:'8 Dec 2026',
+const E = {ses:'1000004218', name:'Northgate grounds, visit 1 of 3', inv:'MC-20931', visit:'4 Dec 2026', invDate:'7 Dec 2026', entered:'8 Dec 2026',
   mdoc:'5000017342', approver:'Operations manager, Northgate', qty:1};
 E.value = E.qty * P.price;
 const SES_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
@@ -1034,7 +1041,7 @@ const S4 = {
   a:[
     sesHome(`Marrowind mowed and edged Northgate on ${E.visit}, the first of three visits. Its invoice ${E.inv} reached accounts payable on ${E.invDate}. The requisitioner, who saw the work done, records it.`),
     sesNew({}, [{fields:sesHead(EA, 1)}], {type:1, hit:'s0f2',
-      cap:'Create asks for three things: a name for the sheet, the supplier invoice number and the PO. The invoice number is mandatory, because the invoice has already arrived.'}),
+      cap:'Create asks for three things: a name for the sheet, the supplier invoice number and the PO. Tavrell makes the invoice number mandatory (Tavrell\'s set-up), because the invoice has already arrived.'}),
     sesNew(EA, [{fields:sesHead(EA, 0, eaMore)}, {t:'Purchase order items (1)', btns:['Add'], table:{cols:['Item', 'Description', 'Ordered', 'Remaining', 'Net price', 'Period'],
       rows:[['10', esc(P.item), `${P.qty} ${P.unit}`, `${P.qty} ${P.unit}`, `${fn(P.price)} AUD`, esc(P.period)]]}}],
       {hit:'Add', cap:'Choosing the PO brings across the supplier and line 10, with three visits still to receive. Add creates an entry line for this visit.'}),
@@ -1093,7 +1100,7 @@ const S4C = {
       {hit:'Create', chip:`Service entry sheet ${L.ses} created: ${fn(L.value)} AUD`, cap:`The two lines add up to the invoice, ${fn(L.value)} AUD. The requisitioner creates the sheet and accepts it, as in case A.`}),
     lcSheet([['1', 'Electrician labour, call-outs', {v:`${L.late.hrs} H`, s:'typed'}, {v:`${fn(L.rate)} AUD`, s:'typed'}, `${fn(L.late.hrs * L.rate)} AUD`], ['2', 'Call-out fees', {v:`${L.late.n} AU`, s:'typed'}, {v:`${fn(L.callout)} AUD`, s:'typed'}, `${fn(L.late.n * L.callout)} AUD`]], L.used,
       {hit:'Create', bad:1, chip:'Error: the value exceeds the overall limit of item 10',
-      cap:`By March ${fn(L.used)} AUD of the ${fn(R.limit, 0)} AUD limit is used. A sheet for ${fn(L.late.value)} AUD would go past it, so the system stops it. The PO limit has to be raised first.`}, {name:L.late.name, inv:L.late.inv, po:L.po})
+      cap:`By March ${fn(L.used)} AUD of the ${fn(R.limit, 0)} AUD limit is used. A sheet for ${fn(L.late.value)} AUD would go past it, so the system stops it (SAP-confirmed). The ${fn(R.exp, 0)} AUD expected value was passed earlier, which only brings a warning (SAP-confirmed). The purchasing officer has to raise the limit and the expected value on the PO first, and the increase goes for approval (Tavrell's set-up).`}, {name:L.late.name, inv:L.late.inv, po:L.po})
   ]
 };
 
@@ -1124,14 +1131,14 @@ const S5 = {
       rows:[['Supplier', `${P.sup} ${esc(P.supTxt)}`], ['Item', esc(P.item)], ['Net price', `<b>${fn(P.price)} AUD per ${P.unitTxt}</b>`], ['Valid to', P.oaEnd]], hit:'r2',
       note:`The contract is right, so the invoice is wrong. The PO is not changed to fit the invoice.`,
       cap:`Accounts payable asks the buyer, purchasing group ${P.pg}. The buyer checks contract ${P.oa} item ${P.oaItem}: ${fn(P.price)} AUD a visit. Marrowind is asked for a credit memo.`},
-    invPage({t:'Supplier Invoice · Credit Memo', sub:'New'}, [{fields:[fld('Transaction', 'Credit Memo', 'typed'), fld('Invoicing party', `${P.sup} ${P.supTxt}`, 'typed'), fld('Posting date', AP.m.cmPosted, 'typed'),
-      fld('Reference', AP.m.cm, 'typed'), fld('Invoice reference', `${AP.m.doc} (${AP.a.inv})`, 'typed'), fld('Gross amount', `${fn(AP.m.cmGross)} AUD`, 'typed'), fld('Tax', `GST 10%: ${fn(AP.m.cmTax)} AUD`, 'cat'), fld('Purchase order', `${P.po} item 10`, 'typed')]}],
-      {type:2, hit:'Post', chip:`Credit memo ${AP.m.cmDoc} posted`,
-      cap:`Marrowind's credit memo ${AP.m.cm} takes back the ${fn(AP.m.diff)} overbill and its GST: ${fn(AP.m.cmGross)} AUD. Accounts payable posts it against the same PO item on ${AP.m.cmPosted} as ${AP.m.cmDoc}, with invoice reference ${AP.m.doc}, Marrowind's invoice ${AP.a.inv}. Because it refers to the invoice, it takes the invoice's payment terms and falls due on the same date (SAP-confirmed), so the payment run pays the two together (Inferred, not tested). Because the invoice is still blocked, SAP blocks the credit memo too (Inferred, not tested).`}),
+    invPage({t:'Supplier Invoice · Subsequent Credit', sub:'New'}, [{fields:[fld('Transaction', 'Subsequent Credit', 'typed'), fld('Invoicing party', `${P.sup} ${P.supTxt}`, 'typed'), fld('Posting date', AP.m.cmPosted, 'typed'),
+      fld('Reference', AP.m.cm, 'typed'), fld('Invoice reference', `${AP.m.doc} (${AP.a.inv})`, 'typed'), fld('Gross amount', `${fn(AP.m.cmGross)} AUD`, 'typed'), fld('Tax', `GST 10%: ${fn(AP.m.cmTax)} AUD`, 'cat'), fld('Purchase order', `${P.po} item 10`, 'typed'), fld('Quantity', `${E.qty} ${P.unit}: stays invoiced`, 'cat')]}],
+      {type:2, hit:'Post', chip:`Subsequent credit ${AP.m.cmDoc} posted`,
+      cap:`Marrowind's credit memo ${AP.m.cm} takes back the ${fn(AP.m.diff)} overbill and its GST: ${fn(AP.m.cmGross)} AUD. Only the price was wrong, so accounts payable posts it as a subsequent credit, ${AP.m.cmDoc}, on ${AP.m.cmPosted}: the value drops and the visit stays invoiced. It names invoice ${AP.m.doc} as its invoice reference, so it falls due with it and the payment run pays the two together. While the invoice is blocked, it is blocked too (all Inferred, not tested).`}),
     {v:'list', title:'Supplier invoices blocked for payment · AP team lead', cols:['Document', 'Reference', 'Gross', 'Block'],
-      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, '<span class="ms-pill">Released</span>'], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `<span class="ms-pill">Released</span><br><small>Credit memo, invoice reference ${AP.m.doc}</small>`]], hit:'r1',
+      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, '<span class="ms-pill">Released</span>'], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `<span class="ms-pill">Released</span><br><small>Subsequent credit, invoice reference ${AP.m.doc}</small>`]], hit:'r1',
       chip:`Payment blocks released: ${AP.m.doc} and ${AP.m.cmDoc}`,
-      cap:`On ${AP.m.released} an AP team lead releases the invoice's block, without posting the invoice again (SAP-confirmed). Releasing the invoice does not free the credit memo that refers to it, so the team lead releases the credit memo's block as well (both Inferred, not tested). Miss it, and the run pays the full ${fn(IM.gross)} AUD while the credit memo waits. Not the officer who posted it: posting an invoice and releasing its block are kept apart (Tavrell's set-up).`}
+      cap:`On ${AP.m.released} an AP team lead releases the invoice's block, without posting the invoice again (SAP-confirmed). Releasing the invoice does not free the credit that refers to it, so the team lead releases the credit's block as well (both Inferred, not tested). Miss it, and the run pays the full ${fn(IM.gross)} AUD while the credit waits. Not the officer who posted it: posting an invoice and releasing its block are kept apart (Tavrell's set-up).`}
   ],
   a:[
     apHome(`Marrowind's invoice ${AP.a.inv} for visit 1 reached accounts payable on ${E.invDate}. It waited until the requisitioner accepted entry sheet ${E.ses} on ${E.entered} (stage 4). Now it can be posted.`),
@@ -1187,10 +1194,10 @@ const payM = [[esc(P.supTxt), AP.a.inv, {v:`${fn(IM.gross)} AUD`, s:'cat'}, AP.a
 const S6 = {
   b:[
     {v:'list', title:`Manage Supplier Invoices · Marrowind · PO ${P.po}`, cols:['Document', 'Reference', 'Gross', 'Status'],
-      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, `Block released<br><small>${AP.m.released}</small>`], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `Credit memo, invoice reference ${AP.m.doc}<br><small>Posted ${AP.m.cmPosted}, block released ${AP.m.released}</small>`]], hit:'r0',
+      rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, `Block released<br><small>${AP.m.released}</small>`], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `Subsequent credit, invoice reference ${AP.m.doc}<br><small>Posted ${AP.m.cmPosted}, block released ${AP.m.released}</small>`]], hit:'r0',
       cap:`The mistake path from stage 5: ${AP.a.inv} posted at ${fn(IM.gross)} AUD as ${AP.m.doc}, blocked for price. Marrowind's credit memo, which refers to that invoice, was posted on ${AP.m.cmPosted}, and an AP team lead released both blocks on ${AP.m.released}, two days before the run.`},
     payRun(AP.a.run, AP.a.dueBy, 2, payM, {hit:'s1r2',
-      cap:`Released in time, the invoice is due on ${AP.a.due} like any other, so the ${AP.a.run} proposal takes it with its credit memo, which is due on the same date because it refers to the invoice (SAP-confirmed): ${fn(IM.gross)} less ${fn(AP.m.cmGross)} is one payment of ${fn(AP.m.payNet)} AUD (Inferred, not tested).`}),
+      cap:`Released in time, the invoice is due on ${AP.a.due} like any other, so the ${AP.a.run} proposal takes it with the credit, which is due on the same date because it refers to the invoice: ${fn(IM.gross)} less ${fn(AP.m.cmGross)} is one payment of ${fn(AP.m.payNet)} AUD (Inferred, not tested).`}),
     payRun(AP.a.run, AP.a.dueBy, 2, payM, {hit:'Release Proposal', chip:`Payment ${AP.m.pay} posted: ${fn(AP.m.payNet)} AUD to Marrowind`,
       cap:`Accounts payable releases the proposal. Payment ${AP.m.pay} is ${fn(AP.m.payNet)} AUD, the contract price plus GST, on the due date. Had the block still been on, the run would have left the invoice out (SAP-confirmed).`}),
     {v:'list', title:`Marrowind · PO ${P.po} · cleared items`, cols:['Document', 'Reference', 'Amount', 'Cleared by'],
@@ -1208,7 +1215,7 @@ const S6 = {
       cap:`Kestrel's ${AP.c.inv} falls due on Sunday ${AP.c.due}. Friday's run would fall on ${AP.c.runFrom}, New Year's Day, so it moves to the previous working day, Thursday ${AP.c.run} (Tavrell's set-up). That run pays it as ${AP.c.pay}.`},
       {sub:`Company code 1200 · bank transfer · proposal · moved from ${AP.c.runFrom}`}),
     {v:'list', title:`Purchase order ${P.po} · from requisition to payment`, cols:['Step', 'Document', 'Date'],
-      rows:[['Purchase requisition', P.pr, '29 Nov 2026'], ['Purchase order', P.po, '29 Nov 2026'], ['Service entry sheet', E.ses, E.entered], ['Goods receipt', E.mdoc, E.entered],
+      rows:[['Purchase requisition', P.pr, '27 Nov 2026'], ['Purchase order', P.po, '27 Nov 2026'], ['Service entry sheet', E.ses, E.entered], ['Goods receipt', E.mdoc, E.entered],
         ['Supplier invoice', AP.a.doc, AP.a.posted], ['Payment', `<b>${AP.a.pay}</b>`, AP.a.run]], hit:'r5',
       cap:`Visit 1 on PO ${P.po}, from requisition to payment: one document at each step (Inferred, not tested), and ${fn(IA.gross)} AUD paid on its due date, ${AP.a.due}.`}
   ]
@@ -1241,7 +1248,7 @@ function caseCHTML(){
       ${rows.map(r => `<tr>${r.map((c, j) => `<td>${j ? c : (c.startsWith('<b>') ? c : `<b>${esc(c)}</b>`)}</td>`).join('')}</tr>`).join('')}
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Use an enhanced limit item when the work is real but its final cost is not known: call-outs, repairs, seasonal work. Set the expected value to what you think it will cost and the overall limit to what you are prepared to spend. A later scenario in this series covers limit orders under contracts that are already signed, for infrastructure projects.</p>
-    <p style="margin-top:10px;font-size:.88rem">If a contract with a rate card already exists, enter it in the limit item's Purchase Contract field and leave the contract item blank. The service entry sheet can then use any line on the rate card at the contract price (stage 4, case C). On the PO the limit line has item category E and quantity 0.</p>
+    <p style="margin-top:10px;font-size:.88rem">If a contract with a rate card already exists, enter it in the limit item's Purchase Contract field. ${LBL.inf} On the PO, leave the contract item blank, and the service entry sheet can use any line on the rate card at the contract price (stage 4, case C). ${LBL.ok} On the PO the limit line has item category E and quantity 0.</p>
   </section>
 `;
 }
@@ -1252,7 +1259,7 @@ function stage1HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 1 · Find the service in the catalog and raise the requisition</h2><span class="chip good">Reviewed</span></div>
-    <p class="sc-lead" style="margin-top:8px">Tavrell's Northgate plant needs its grounds mowed and edged three times before the council's December inspection. The requisitioner picks the service from the Service Catalogue instead of typing a free-text request. The service material is linked to a contract, so the supplier, the price and the material group arrive already filled in, and the material group gives the right G/L account. The requisitioner only enters the quantity, the service period and the cost centre.</p>
+    <p class="sc-lead" style="margin-top:8px">Tavrell's Northgate plant needs its grounds mowed and edged three times before the council's December inspection. The requisitioner picks the service from the Service Catalogue instead of typing a free-text request. The service material is linked to a contract, so the supplier, the price and the material group arrive already filled in, and the material leads to the right G/L account. The requisitioner only enters the quantity, the service period and the cost centre.</p>
     <div class="sc-who">
       <div><small>Who</small>${esc(P.who)}</div>
       <div><small>Company code and plant</small>${esc(P.cc)} · ${esc(P.plant)}</div>
@@ -1260,8 +1267,9 @@ function stage1HTML(){
       <div><small>What they need</small>${esc(P.need)}</div>
     </div>
     <div class="sc-apps">${appChip('F2229')}</div>
-    <p class="muted" style="margin-top:10px;font-size:.86rem">Two ways in. The <b>Service Catalogue</b> tile is a launchpad tile Tavrell set up: a list of service materials filtered by external material group and plant, showing each one's supplier and contract. Ticking a line and choosing Create PR opens the new screen of Manage Purchase Requisition Professional with the item in it. Requisitioners can also add the same materials while entering items in that app. Limit items for unplanned work stay free text; they get their own scenario.</p>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Two ways in. The <b>Service Catalogue</b> tile is Tavrell's own list, not a standard SAP app: service materials filtered by external material group and plant, showing each one's supplier and contract. ${LBL.set} Ticking a line and choosing Create PR opens the new screen of Manage Purchase Requisition Professional with the item in it. The tile passes the contract along as the source of supply, so automatic source determination can stay off. Requisitioners can also add the same materials while entering items in that app. Limit items for unplanned work stay free text; they get their own scenario.</p>
     <p style="margin-top:10px;font-size:.88rem">Three cases, in the order Tavrell's requisitioners meet them: a catalogue service with a contract, a catalogue service with no contract yet, and an enhanced limit item for work that cannot be priced up front.</p>
+    ${labelNote}
     ${tabs}
   </section>
 
@@ -1280,30 +1288,30 @@ function stage1HTML(){
          ['Source of supply', 'Assigned: supplier from the quote', 'Assigned: supplier from the quote', 'Filled: the contract'], ['<b>Fields typed or searched</b>', '<b>13</b>', '<b>7</b>', '<b>4</b>']]
         .map(r => `<tr>${r.map((c, j) => `<td>${j ? c : `<b>${c}</b>`.replace('<b><b>', '<b>').replace('</b></b>', '</b>')}</td>`).join('')}</tr>`).join('')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">Even without a contract, the catalogue roughly halves the typing and gets the material, material group and G/L right. The requisitioner still assigns the supplier and enters the quoted price. A service bought this way often is a candidate for a contract, which takes it down to four fields with the supplier and price fixed.</p>
-    <p style="margin-top:10px;font-size:.88rem">Two habits help the approver and the buyer: put the supplier's quote number in the item's Requirement Tracking Number, and attach the quote on the requisition's own Attachment tab, not the item's, because the approver sees the requisition's attachments in My Inbox. Item notes carry over to the PO.</p>
+    <p style="margin-top:10px;font-size:.88rem">Even without a contract, the catalogue roughly halves the typing and gets the material, material group and G/L right. The requisitioner still enters the quoted price. The supplier is assigned as the source of supply in Manage Purchase Requisition Professional. ${LBL.ok} A service bought this way often is a candidate for a contract, which takes it down to four fields with the supplier and price fixed.</p>
+    <p style="margin-top:10px;font-size:.88rem">Two habits help the approver and the buyer: put the supplier's quote number in the item's Requirement Tracking Number (10 characters at most), and attach the quote on the requisition's own Attachment tab, not the item's, because the approver sees the requisition's attachments in My Inbox. Item notes carry over to the PO.</p>
   </section>
 ` : `  ${playerHTML('<div class="sc-key"><span><i class="k-cat"></i>Filled by the catalog</span><span><i class="k-typed"></i>Typed by the requisitioner</span><span><i class="k-guess"></i>A guess</span></div>',
-    ['Without the catalog · free text', '', '9 fields typed, 3 of them guesses'], ['With the Service Catalogue', 'acc', 'Quantity, dates and cost centre typed; supplier, contract, price and G/L filled in'])}
+    ['Without the catalog · free text', '', '12 fields typed, 3 of them guesses'], ['With the Service Catalogue', 'acc', 'Quantity, dates and cost centre typed; supplier, contract, price and G/L filled in'])}
 
   <section class="panel">
       <h3>What the catalog item carries</h3>
-      <p class="muted" style="margin-top:6px;font-size:.86rem">Procurement keeps each item in ${appChip('F3149')}, so every requisition for the service starts from the same agreed data.</p>
+      <p class="muted" style="margin-top:6px;font-size:.86rem">Procurement keeps two records: the service material (material group, purchasing group, unit) and contract ${P.oa} (supplier, price, terms). The Service Catalogue tile lists the two together, so every requisition for the service starts from the same agreed data. ${LBL.set}</p>
       <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Field</th><th>Value</th><th>Why it matters</th></tr>
         ${row('Supplier', `<span class="mono">${P.sup}</span> ${esc(P.supTxt)}`, 'No sourcing step, so the PO can follow approval straight away.')}
         ${row('Outline agreement', `<span class="mono">${P.oa}</span> item ${P.oaItem}, ${esc(P.oaTxt)}`, 'Supplier, price and terms come down from the contract. A catalog item with no contract behind it needs the requisitioner to enter the price as well.')}
         ${row('Price', `${fn(P.price)} AUD per ${P.unitTxt}`, 'The approver sees the real value, not an estimate.')}
-        ${row('Product type', 'Service (lean services)', 'The PO line will expect a service entry sheet, not a goods receipt.')}
-        ${row('Material group', `<span class="mono">${P.mg}</span> ${esc(P.mgTxt)}`, 'Sets the G/L account and the spend category.')}
+        ${row('Product type', 'Service (lean services)', 'The PO line will be received through a service entry sheet.')}
+        ${row('Material group', `<span class="mono">${P.mg}</span> ${esc(P.mgTxt)}`, 'Sets the spend category. On a line with no material it also leads to the G/L account.')}
         ${row('Purchasing group', `<span class="mono">${P.pg}</span> ${esc(P.pgTxt)}`, 'The right buying team owns the item.')}
         ${row('Unit', `${P.unit} (${P.unitTxt})`, 'The entry sheet and the invoice count the same thing.')}
       </table></div>
     </section>
     <section class="panel">
-      <h3>How the material group finds the G/L account</h3>
-      <p class="muted" style="margin-top:6px;font-size:.86rem">Each material group is linked to a valuation class, and account determination turns that into the G/L account when the item is charged to a cost centre. Nobody on the requisition types an account.</p>
-      <div class="sc-chain"><span class="sc-node"><small>Catalog item</small>${esc(P.item)}</span><span class="sc-arr">&#8594;</span><span class="sc-node hl"><small>Material group</small><span class="mono">${P.mg}</span></span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Valuation class</small>linked to the group</span><span class="sc-arr">&#8594;</span><span class="sc-node hl"><small>G/L account</small><span class="mono">${P.gl}</span> ${esc(P.glTxt)}</span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Cost centre</small><span class="mono">${P.kostl}</span></span></div>
-      <div class="sc-chain"><span class="sc-node"><small>Free-text guess</small>Mow and edge grounds</span><span class="sc-arr">&#8594;</span><span class="sc-node bad"><small>Material group</small>${esc(P.ft.mg)}</span><span class="sc-arr">&#8594;</span><span class="sc-node bad"><small>G/L account</small><span class="mono">${P.ft.gl}</span> ${esc(P.ft.glTxt)}</span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Cost centre</small><span class="mono">${P.kostl}</span></span></div>
+      <h3>How the line finds its G/L account</h3>
+      <p class="muted" style="margin-top:6px;font-size:.86rem">A valuation class leads to the G/L account when the item is charged to a cost centre. A catalogue line takes the class from the service material, if the material has accounting data, as Tavrell's do. A line with no material, such as free text or a limit item, takes it from the material group. Tavrell gives each service material the same class as its material group, so both routes agree (Tavrell's set-up). Nobody on the requisition types an account. ${LBL.inf}</p>
+      <div class="sc-chain"><span class="sc-node"><small>Catalog item</small>${esc(P.item)}</span><span class="sc-arr">&#8594;</span><span class="sc-node hl"><small>Service material</small><span class="mono">${P.mat}</span></span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Valuation class</small>on the material</span><span class="sc-arr">&#8594;</span><span class="sc-node hl"><small>G/L account</small><span class="mono">${P.gl}</span> ${esc(P.glTxt)}</span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Cost centre</small><span class="mono">${P.kostl}</span></span></div>
+      <div class="sc-chain"><span class="sc-node"><small>Free-text guess</small>Mow and edge grounds</span><span class="sc-arr">&#8594;</span><span class="sc-node bad"><small>Material group</small>${esc(P.ft.mg)}</span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Valuation class</small>linked to the group</span><span class="sc-arr">&#8594;</span><span class="sc-node bad"><small>G/L account</small><span class="mono">${P.ft.gl}</span> ${esc(P.ft.glTxt)}</span><span class="sc-arr">&#8594;</span><span class="sc-node"><small>Cost centre</small><span class="mono">${P.kostl}</span></span></div>
       <p style="margin-top:10px;font-size:.88rem">Same cost centre, different account. The free-text guess would put grounds work under repairs and maintenance, and service spend reports would show it there until someone reclassified it at month end.</p>
     </section>
 
@@ -1319,14 +1327,15 @@ function stage2HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 2 · Approval by flexible workflow</h2><span class="chip good">Reviewed</span></div>
-    <p class="sc-lead" style="margin-top:8px">Tavrell approves every requisition with flexible workflow, SAP's recommended approval method for purchasing documents in S/4HANA. Procurement turns the delegation of authority into four rules once. From then on the system sends each requisition to the right approver, who checks it and its attachments in their inbox and releases it.</p>
+    <p class="sc-lead" style="margin-top:8px">Tavrell approves every requisition with flexible workflow, one of the approval methods S/4HANA offers for purchasing documents. Procurement turns the delegation of authority into four rules once. From then on the system sends each requisition to the right approver, who checks it and its attachments in their inbox and releases it.</p>
     <div class="sc-who">
       <div><small>Requisition</small><span><span class="mono">${P.pr}</span> · ${fn(P.value)} AUD</span></div>
-      <div><small>Workflow used</small>1 · Up to 10,000 AUD</div>
-      <div><small>Approver</small>${esc(P.approver)} (limit ${fn(P.limit, 0)} AUD)</div>
+      <div><small>Workflow used</small>1 · Under 10,000 AUD</div>
+      <div><small>Approver</small>${esc(P.approver)} (under ${fn(P.limit, 0)} AUD)</div>
       <div><small>Time to release</small>88 minutes</div>
     </div>
     <div class="sc-apps">${appChip('F2705')}${appChip('F2412')}${appChip('F0401A')}</div>
+    ${labelNote}
   </section>
 
   ${playerHTML('', ['Set up once · procurement', '', '4 workflows cover every requisition'], ['Every requisition after that · approver', 'acc', 'Found by the rules, checked, released'])}
@@ -1336,9 +1345,9 @@ function stage2HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Benefit</th><th>How it shows up in this purchase</th></tr>
       ${row('The approver is found, not chosen', `The team leader of <span class="mono">${P.kostl}</span> comes from ${appChip('F2412')}. The requisitioner never picks a name, so nothing goes to the wrong person.`)}
       ${row('The delegation of authority lives in the system', 'The four workflows are Tavrell\'s approval limits. The same requisition at 12,000 AUD would add the cost centre manager as a second step without anyone deciding to.')}
-      ${row('Rules change in an app', 'Procurement edits, reorders and activates workflows in Manage Workflow for Purchase Requisitions, without programming.')}
-      ${row('Everything to decide in one place', 'The approver sees supplier, contract, cost centre, account and the attached scope in the inbox, on a laptop or phone, and can ask a question instead of rejecting.')}
-      ${row('Absences don\'t stall the queue', 'Substitutes set in My Inbox pick up the work, and the 2-day deadline sends a reminder.')}
+      ${row('Rules change in an app', `Procurement keeps the approval workflows in Manage Workflow for Purchase Requisitions, and approvers act in My Inbox. ${LBL.ok} Procurement edits, reorders and activates them there, without programming.`)}
+      ${row('Everything to decide in one place', 'The approver sees supplier, contract, cost centre, account and the attached scope in the inbox, on a laptop or phone.')}
+      ${row('Absences don\'t stall the queue', 'Substitutes set in My Inbox pick up the work, and Tavrell\'s 2-day deadline sends a reminder.')}
       ${row('Every step is recorded', `The approval history, with the approver\'s note, sits on the requisition ready for audit, and ${appChip('F3980')} shows how long approvals take.`)}
       ${row('Corrections without starting again', `An approver who needs to fix something small can use ${appChip('F4007')} instead of sending it back.`)}
     </table></div>
@@ -1346,7 +1355,7 @@ function stage2HTML(){
 
   <section class="panel">
     <h3>Tavrell's four workflows</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">The limits come from the Tavrell delegation of authority (large version). Value is the requisition total in AUD, excluding GST.</p>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The limits come from the Tavrell delegation of authority (large version). Value is the requisition item's value in AUD, excluding GST. Exactly 10,000 AUD goes to workflow 2, the safer side of the limit.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Order</th><th>Workflow</th><th>Start condition</th><th>Approvers</th></tr>
       ${WF.map(w => `<tr${w.n === '1' ? ' style="background:var(--accent-soft)"' : ''}><td>${w.n}</td><td>${esc(w.t)}</td><td>${esc(w.cond)}</td><td>${esc(w.who)}</td></tr>`).join('')}
     </table></div>
@@ -1354,10 +1363,16 @@ function stage2HTML(){
   </section>
 
   <section class="panel">
+    <h3>Which value gets approved</h3>
+    <p style="margin-top:8px;font-size:.88rem"><b>Item by item.</b> SAP can release a requisition as a whole or item by item, and the document type decides which. Tavrell releases item by item, so the start condition reads each item's value. ${LBL.inf} Several items under 10,000 AUD can add up to more, so the approver looks at the requisition's total as well. ${LBL.set}</p>
+    <p style="margin-top:8px;font-size:.88rem"><b>Limit items.</b> The Kestrel item from stage 1, case C has an expected value of ${fn(R.exp, 0)} AUD and an overall limit of ${fn(R.limit, 0)} AUD. The workflow most likely reads the expected value, so it would stop at the team leader although ${fn(R.limit, 0)} AUD can be spent. ${LBL.inf} If so, that is a gap in the four workflows above. Tavrell's quote rules already go by the overall limit (<a href="lean-services-intake-agent.html#stage6b">intake agent page</a>, stage 6, case B). Test which value your own workflow reads. If it is the expected value, the approval needs a condition on the overall limit, which may take custom logic.</p>
+  </section>
+
+  <section class="panel">
     <h3>Splitting one line across cost centres</h3>
     <p style="margin-top:8px;font-size:.88rem">A requisition line can be split across several cost centres, by quantity, percentage or amount. Flexible workflow still treats the split line as one item, so <b>one approver signs for the whole line</b>, whatever the cost centres. The other cost centres' approvers are not asked.</p>
-    <p style="margin-top:8px;font-size:.88rem">When each cost centre's approver should approve their own share, enter <b>one line per cost centre</b>. Each line then finds its own approver through the workflow, and each approver sees only their part in My Inbox.</p>
-    <p class="muted" style="margin-top:8px;font-size:.84rem">Enhanced limit items take a single account assignment, so they cannot be split. Service entry sheets can also split a visit across cost centres; stage 4 explains how.</p>
+    <p style="margin-top:8px;font-size:.88rem">When each cost centre's approver should approve their own share, enter <b>one line per cost centre</b>. Because Tavrell releases item by item, each line then finds its own approver. Splitting is for sharing a cost, never for getting under an approval limit. ${LBL.set}</p>
+    <p class="muted" style="margin-top:8px;font-size:.84rem">Enhanced limit items take a single account assignment, so they cannot be split. ${LBL.inf} Service entry sheets can also split a visit across cost centres; stage 4 explains how.</p>
   </section>
 
   <section class="panel sc-next">
@@ -1379,7 +1394,9 @@ function stage3HTML(){
       <div><small>Contract</small><span><span class="mono">${P.oa}</span> item ${P.oaItem}</span></div>
     </div>
     <div class="sc-apps"><span class="sc-app" title="SAP GUI transaction, unchanged by lean services"><b>Create Purchase Order</b> <span class="mono">ME21N</span></span>${appChip('F0842A')}</div>
-    <p class="muted" style="margin-top:10px;font-size:.86rem">On the PO a lean service line has a blank item category. An enhanced limit line has item category E, which takes over from the older D (external services) and B (blanket items), and its quantity is 0, so nobody can read the limit as units.</p>
+    ${labelNote}
+    <p class="muted" style="margin-top:10px;font-size:.86rem">On the PO a lean service line has a blank item category; planned services once ordered with item category D (external services) become lines like this. An enhanced limit line has item category E, which does the job that limits on D and B (limit) items did. Its quantity is 0, so nobody can read the limit as units.</p>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">This PO matches an approved requisition and is under ${fn(P.limit, 0)} AUD, so it goes out without a second approval. A later change that raises a PO's value goes to Tavrell's PO workflow. ${LBL.set}</p>
   </section>
 
   ${playerHTML('', ['Free text · no supplier', '', 'PO 6 working days after approval'], ['Catalog item with a contract', 'acc', 'PO 25 minutes after approval, nothing re-keyed'])}
@@ -1393,8 +1410,9 @@ function stage3HTML(){
       ${row('Purchasing group', `<span class="mono">${P.pg}</span> ${esc(P.pgTxt)}`, 'The catalog item')}
       ${row('Quantity and service period', `${P.qty} ${P.unit}, ${esc(P.period)}`, 'Typed by the requisitioner (stage 1)')}
       ${row('Cost centre', `<span class="mono">${P.kostl}</span>`, 'Typed by the requisitioner (stage 1)')}
-      ${row('G/L account', `<span class="mono">${P.gl}</span> ${esc(P.glTxt)}`, 'The material group, through its valuation class')}
-      ${row('Confirmation', 'Service entry sheet', 'Product type Service on the catalog item')}
+      ${row('G/L account', `<span class="mono">${P.gl}</span> ${esc(P.glTxt)}`, 'The service material, through its valuation class')}
+      ${row('Receipt', 'Through a service entry sheet', 'Product type Service on the catalog item')}
+      ${row('Goods receipt based invoice verification', `On ${LBL.set}`, 'Set for the supplier. The invoice is matched to what the entry sheet received')}
     </table></div>
   </section>
 
@@ -1402,8 +1420,9 @@ function stage3HTML(){
     <h3>The buyer's time goes where it is needed</h3>
     <p style="margin-top:6px;font-size:.9rem">A catalog requisition takes the buyer a minute to convert, so the facilities buyers spend their time on the work that needs them: free-text and limit items, services with no contract yet, and contracts that are running low. The contract view tells them when ${esc(P.oa)} needs renewing, months before it runs out.</p>
     <h3 style="margin-top:14px">SAP's next step: automatic purchase orders</h3>
-    <p style="margin-top:6px;font-size:.9rem">S/4HANA can also create the PO by itself as soon as the requisition is released. It needs the item to have a fixed supplier and contract, as this catalog item does, and the supplier's purchasing data to allow automatic purchase orders. The buyer still sees and owns every PO in Manage Purchase Orders. Organisations often start with buyers converting, then switch automatic POs on for trusted catalog suppliers once the catalog data has proved itself.</p>
-    <p style="margin-top:10px;font-size:.88rem">A small business can go straight to one contract per regular supplier with automatic POs switched on for those suppliers. The owner approves once, and the order goes out without anyone typing it again.</p>
+    <p style="margin-top:6px;font-size:.9rem">S/4HANA can also create the PO without a buyer. A scheduled job in ${appChip('F4686')} turns released requisitions into POs. Each item needs a valid, unique source of supply, as this catalog item has, and the automatic PO indicator must be on for both the material and the supplier. ${LBL.ok}</p>
+    <p style="margin-top:6px;font-size:.9rem">The buyer still sees and owns every PO in Manage Purchase Orders. Organisations often start with buyers converting, then switch automatic POs on for trusted catalog suppliers once the catalog data has proved itself.</p>
+    <p style="margin-top:10px;font-size:.88rem">A small business can go straight to one contract per regular supplier with automatic POs switched on for those suppliers and their services. The owner approves once, and the order goes out without anyone typing it again.</p>
   </section>
 
   <section class="panel sc-next">
@@ -1428,6 +1447,7 @@ function stage4HTML(){
       <div><small>Goods receipt</small><span><span class="mono">${E.mdoc}</span>, posted on Accept</span></div>
     </div>
     <div class="sc-apps">${appChip('F2027')}</div>
+    ${labelNote}
     <p style="margin-top:10px;font-size:.88rem">Two cases: a visit on the catalogue PO from stages 1 to 3, and a call-out on the enhanced limit PO from stage 1 case C, where there are no products to receive against.</p>
     ${casesNav(3, [['A', 'Catalogue PO · visit 1 of 3'], ['C', 'Enhanced limit PO · a call-out']])}
   </section>`;
@@ -1439,7 +1459,7 @@ function stage4HTML(){
     <h3>What the requisitioner enters</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Field</th><th>Value</th><th>Where it comes from</th></tr>
       ${row('Service entry sheet name', esc(E.name), 'Typed, free text. A name that says what and when makes the sheet easy to find again.')}
-      ${row('Supplier invoice', `<span class="mono">${E.inv}</span>`, 'Typed from the invoice, which has already arrived. Mandatory.')}
+      ${row('Supplier invoice', `<span class="mono">${E.inv}</span>`, 'Typed from the invoice, which has already arrived. Tavrell makes it mandatory (Tavrell\'s set-up).')}
       ${row('Purchase order', `<span class="mono">${P.po}</span>`, 'Typed or picked from the suggestions. Supplier and items come with it.')}
       ${row('Performance period', `${E.visit}`, 'Typed. Only dates inside the PO period can be picked.')}
       ${row('Quantity', `${E.qty} ${P.unit} of ${P.qty}`, 'Typed. Decimals work too, for example 0.5 of a visit.')}
@@ -1454,6 +1474,7 @@ function stage4HTML(){
       ${row('Automatically Approved', 'Accepted by the requisitioner, with no approval workflow for entry sheets. This is Tavrell\'s normal end state.', 'Goods receipt and journal entry')}
       ${row('In Approval', 'Only where an entry sheet workflow is active: waiting in the approver\'s My Inbox.', 'None until approved')}
       ${row('Approved', 'Approved by the workflow\'s approver, where a workflow is active.', 'Goods receipt and journal entry')}
+      ${row('Rejected', 'Turned down by the workflow\'s approver. It can be corrected and sent again.', 'None')}
       ${row('Revoked', 'Approval taken back from the list of entry sheets, with a posting date. Possible while no invoice follows the receipt.', 'Goods receipt reversed')}
     </table></div>
   </section>
@@ -1463,9 +1484,11 @@ function stage4HTML(){
     <ul class="j-list" style="margin-top:8px">
       <li><b>Invoice first.</b> The entry sheet is entered once the invoice is in, so its number goes on the sheet and accounts payable can match the two.</li>
       <li><b>Dates inside the PO period.</b> A sheet can be entered late, for example in January for work done in December, but its performance period has to fall within the PO dates. If the work ran past them, the purchasing officer extends the PO first.</li>
+      <li><b>Month end.</b> If the work is done but the invoice has not arrived, there is no receipt yet, so finance accrues the cost by hand. ${LBL.set}</li>
+      <li><b>One person orders, records and accepts.</b> That is a risk Tavrell takes for small visits like this one, because the requisitioner is the person who saw the work. The accounts payable check does not replace a second pair of eyes; the approval step below does. ${LBL.set}</li>
       <li><b>Withdraw and revoke.</b> A sheet that should not go ahead can be withdrawn. After it is accepted, it can be revoked from the list of entry sheets, then corrected or deleted. Revoked sheets stay in the PO history.</li>
-      <li><b>Splitting a visit across cost centres.</b> Enter two lines against the same PO item. On the first, type 0.5 and the other required fields, then scroll to Account Assignment and enter the first cost centre. Do the same on the second line for the other 0.5 and the second cost centre, then accept the sheet, which posts both. No workflow runs on the split, so the other cost centre's owner agrees outside the system.</li>
-      <li><b>Adding an approval step.</b> Where the person entering the sheet should not be the only check, ${appChip('F3173')} can send each sheet to the person responsible for the cost centre, who approves in ${appChip('F2446')}. The workflow runs once per sheet, so one approver signs for all its lines.</li>
+      <li><b>Splitting a visit across cost centres.</b> Enter two lines against the same PO item. On the first, type 0.5 and the other required fields, then scroll to Account Assignment and enter the first cost centre. Do the same on the second line for the other 0.5 and the second cost centre, then accept the sheet, which posts both. With no workflow, nothing in the system asks the other cost centre's owner, and stage 2's approver only agreed for the first one. That is a gap. To close it, switch on the approval step and enter one sheet per cost centre.</li>
+      <li><b>Adding an approval step.</b> Where the person entering the sheet should not be the only check, ${appChip('F3173')} can send each sheet to the person responsible for the cost centre, who approves in ${appChip('F2446')}. The workflow runs once per sheet, so all its lines are approved together.</li>
     </ul>
     <p style="margin-top:10px;font-size:.88rem">A small business works the same way: the person who saw the work enters the invoice number and accepts the sheet, and the receipt posts.</p>
   </section>`;
@@ -1476,11 +1499,11 @@ function stage4HTML(){
   <section class="panel">
     <h3>Three ways to fill a sheet on a limit item</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>When</th><th>How the lines are added</th><th>What the PO shows afterwards</th></tr>
-      ${row('The limit item names a contract with a rate card', 'Add, then Item from Purchase Contract. The rate-card lines appear; enter the period and quantity and the price comes from the contract.', 'Spend by rate-card line, at contract prices')}
+      ${row('The limit item names a contract with a rate card', 'Add, then Item from Purchase Contract. The rate-card lines appear; enter the period and quantity and the price comes from the contract (SAP-confirmed).', 'Spend by rate-card line, at contract prices')}
       ${row('No contract, simplest', 'Add one line: 1 activity unit at the invoice total.', 'One amount per invoice')}
       ${row('No contract, with detail', 'Add a line per part of the invoice: hours at the hourly rate, call-out fees, materials.', 'Hours, rates and fees, ready to check against timesheets')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">Every way draws value down from the overall limit, and the PO shows what has been consumed. A sheet that would go past the limit stops with an error, so the limit has to be raised on the PO first. To get the first way, the requisitioner enters the contract in the limit item's Purchase Contract field at stage 1 and leaves the contract item blank, so every line on the rate card can be used.</p>
+    <p style="margin-top:10px;font-size:.88rem">Every way draws value down from the overall limit, and the PO shows what has been consumed. Passing the expected value brings a warning; a sheet that would go past the overall limit stops with an error. ${LBL.ok} The purchasing officer then raises the limit and the expected value together, because a higher overall limit alone does not restart Tavrell's PO workflow. ${LBL.set} To get the first way, the requisitioner enters the contract in the limit item's Purchase Contract field at stage 1, and the contract item stays blank on the PO, so every line on the rate card can be used.</p>
   </section>`;
   return head + (S.case === 2 ? caseC : caseA) + `
 
@@ -1519,9 +1542,9 @@ function stage5HTML(){
       ${row('PP tolerance', `The lower of 2% of the line, <b>${fn(AP.m.tol)}</b>, or AUD ${AP.pp.cap}. ${fn(AP.m.diff)} is above it.`, SET)}
       ${row('Posted, blocked for payment', `Document <span class="mono">${AP.m.doc}</span>. The invoice is in the books, but no payment run picks it up while it is blocked.`, OK)}
       ${row('The buyer checks the contract', `Purchasing group <span class="mono">${P.pg}</span> checks ${P.oa} item ${P.oaItem}: ${fn(P.price)} AUD a visit. The contract is right, so Marrowind is asked for a credit memo. The PO is never changed to fit the invoice.`, '')}
-      ${row('Credit memo', `${AP.m.cm}: ${fn(AP.m.diff)} + GST ${fn(AP.m.cmTax)} = ${fn(AP.m.cmGross)} AUD, posted ${AP.m.cmPosted} against the same PO item as <span class="mono">${AP.m.cmDoc}</span>, with invoice reference <span class="mono">${AP.m.doc}</span>. It falls due with the invoice (SAP-confirmed). It reduces what the payment run pays, and because the invoice is still blocked, the credit memo is blocked too (both Inferred, not tested).`, `${OK} ${INF}`)}
+      ${row('Credit for the overbill', `Marrowind's credit memo ${AP.m.cm}: ${fn(AP.m.diff)} + GST ${fn(AP.m.cmTax)} = ${fn(AP.m.cmGross)} AUD, posted ${AP.m.cmPosted} against the same PO item as subsequent credit <span class="mono">${AP.m.cmDoc}</span>, with invoice reference <span class="mono">${AP.m.doc}</span>. A subsequent credit changes the value and leaves the visit invoiced; SAP's Credit Memo transaction would take back the quantity as well. It falls due with the invoice and reduces what the payment run pays. Because the invoice is still blocked, the credit is blocked too.`, INF)}
       ${row('Block released', `An AP team lead releases it on ${AP.m.released}, without posting the invoice again. Not the officer who posted it: posting an invoice and releasing its block are kept apart.`, `${OK} ${SET}`)}
-      ${row('Credit memo block released', `Releasing the invoice does not free the credit memo, so the AP team lead releases <span class="mono">${AP.m.cmDoc}</span> as well, on ${AP.m.released}. Without it, the run pays the full ${fn(IM.gross)} AUD and the credit memo waits.`, INF)}
+      ${row('Block on the credit released', `Releasing the invoice does not free the credit, so the AP team lead releases <span class="mono">${AP.m.cmDoc}</span> as well, on ${AP.m.released}. Without it, the run pays the full ${fn(IM.gross)} AUD and the credit waits.`, INF)}
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Billed at the contract price, the same invoice posts first time as <span class="mono">${AP.a.doc}</span>: ${fn(IA.net)} + GST ${fn(IA.tax)} = <b>${fn(IA.gross)} AUD</b>, balance 0.00, no block. ${OK}</p>
   </section>`;
@@ -1552,7 +1575,7 @@ function stage6HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 6 · Payment</h2><span class="chip good">Reviewed</span></div>
-    <p class="sc-lead" style="margin-top:8px">Tavrell pays its suppliers in payment runs on Tuesday and Friday, and a run that falls on a public holiday moves to the previous working day (Tavrell's set-up). Payment terms are ${AP.a.terms} days from the invoice date for Marrowind and ${AP.c.terms} days for Kestrel (Tavrell's set-up). Each run pays the invoices that fall due before the next run (Tavrell's set-up), leaving out any that are blocked; accounts payable checks the proposal in Manage Automatic Payments and releases it, and the payment posts (SAP-confirmed).</p>
+    <p class="sc-lead" style="margin-top:8px">Tavrell pays its suppliers in payment runs on Tuesday and Friday, and a run that falls on a public holiday moves to the previous working day (Tavrell's set-up). Payment terms are ${AP.a.terms} days from the invoice date for Marrowind and ${AP.c.terms} days for Kestrel (Tavrell's set-up). Each run pays the invoices that fall due before the next run (Tavrell's set-up), leaving out any that are blocked (SAP-confirmed). Accounts payable checks the proposal in Manage Automatic Payments and releases it, and the payment posts (Inferred, not tested).</p>
     <div class="sc-who">
       <div><small>Who</small>Accounts payable officer, Tavrell Water</div>
       <div><small>Payment run</small><span>Friday ${AP.a.run}, company code 1200, bank transfer</span></div>
@@ -1560,14 +1583,14 @@ function stage6HTML(){
       <div><small>Not due yet</small><span><span class="mono">${AP.c.inv}</span>, Kestrel, due ${AP.c.due}</span></div>
     </div>
     <div class="sc-apps">${appChip('F0770')}</div>
-    <p class="muted" style="margin-top:10px;font-size:.86rem">After release, treasury approves the proposal and two people release the bank file (Tavrell's set-up); the demo does not model this step.</p>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Treasury approves the proposal before accounts payable releases it, and two people release the bank file afterwards (Tavrell's set-up); the demo does not model this step.</p>
   </section>
 
   ${playerHTML('<div class="sc-key"><span><i class="k-cat"></i>Proposed by the system</span></div>',
     [`Blocked invoice, released ${AP.m.released}`, '', 'Joins the run with its credit memo, paid on time'], ['Paid on its due date', 'acc', `Proposal checked and released; Kestrel waits for ${AP.c.run}`])}
 
   <section class="panel">
-    <h3>Three payments, two runs</h3>
+    <h3>Two payments, and the mistake path</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Run</th><th>What it pays</th><th>Payment</th><th>Label</th></tr>
       ${row(`Friday ${AP.a.run}`, `Marrowind's <span class="mono">${AP.a.inv}</span>, document <span class="mono">${AP.a.doc}</span>, due ${AP.a.due}`, `<b>${fn(IA.gross)} AUD</b> as <span class="mono">${AP.a.pay}</span>`, INF)}
       ${row(`Friday ${AP.a.run}, the mistake path`, `<span class="mono">${AP.a.inv}</span> at ${fn(IM.gross)} AUD, released ${AP.m.released}, less credit memo ${AP.m.cm}, ${fn(AP.m.cmGross)} AUD`, `<b>${fn(AP.m.payNet)} AUD</b> as <span class="mono">${AP.m.pay}</span>`, INF)}
@@ -1597,19 +1620,38 @@ const EVIDENCE = [
   ['With a PO reference, the supplier invoice proposes what the entry sheet received, and an invoice whose amounts agree posts with a zero balance and no block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Working with Logistics Invoice Verification (items with a goods receipt not yet settled are proposed with quantity and amount) and Entering Invoices with Variances (within tolerance, not blocked); SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud: an approved entry sheet creates the goods receipt); checked 12 Dec 2026'],
   ['A price difference above the PP tolerance posts the invoice but blocks it for payment', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances; checked 12 Dec 2026'],
   ['A blocked invoice is not paid by the payment run until its block is released', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances (a blocked invoice is released in a separate step before it can be cleared for payment); checked 12 Dec 2026'],
-  ['A credit memo with the invoice as its invoice reference takes the invoice\'s payment terms and falls due with it', 'ok', 'SAP Learning, Customizing Core Settings in Financial Accounting in SAP S/4HANA (Configuring Payment Terms and Cash Discounts: an invoice-related credit memo gets the invoice\'s terms and both are due on the same date); checked 12 Dec 2026'],
+  ['A price-only correction is posted as a subsequent credit: the value goes down and the invoiced quantity stays. SAP\'s Credit Memo transaction takes back quantity as well', 'inf', 'No SAP source read. Two public pages that are not SAP\'s, by ERP Climb and SAP e-mory, describe it this way; checked 31 Dec 2026'],
+  ['The subsequent credit names the invoice as its invoice reference, takes the invoice\'s payment terms and falls due with it', 'inf', 'SAP Learning, Customizing Core Settings in Financial Accounting in SAP S/4HANA (Configuring Payment Terms and Cash Discounts) says this of an invoice-related credit memo. No SAP source read for a subsequent credit; checked 12 Dec 2026'],
   ['The payment run proposal can be edited before it is released', 'ok', 'SAP Learning, Processing Automatic Payments (Manage Automatic Payments) and Running the Payment Program (S/4HANA); checked 12 Dec 2026'],
   ['A price difference within the PP tolerance (for example 795.00 on the 780.00 line) posts without a block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances (the 795.00 example uses Tavrell\'s tolerance); checked 12 Dec 2026'],
   ['A blocked invoice\'s payment block is removed after posting, without posting the invoice again', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Releasing Blocked Invoices (Release Blocked Invoices deletes the payment block from the posted invoice); checked 12 Dec 2026'],
   ['On case C\'s limit line, the invoice proposes what the accepted entry sheet received, and nothing checks the hours or the rate against a contract', 'inf', 'No SAP source found in SAP Learning or SAP KBAs for invoices on a limit item; checked 12 Dec 2026'],
-  ['A credit memo that refers to a blocked invoice is blocked too, and releasing the invoice does not release the credit memo', 'inf', 'SAP KBA 1781064 (SAP ERP and S/4HANA, public preview only); checked 12 Dec 2026'],
-  ['The AP team lead can release the credit memo\'s block as well as the invoice\'s before the run', 'inf', 'No SAP source read: KBA 1781064 gives the fix only in the full note, which needs an SAP login; checked 12 Dec 2026'],
-  ['The payment run clears the invoice and the credit memo that refers to it together and pays the net in one payment', 'inf', 'SAP KBAs read as public previews only: 2873609 (S/4HANA Cloud: a credit memo that refers to the invoice is paid with it by automatic payment); 2490594 (SAP ERP and S/4HANA: supplier items that belong together are offset in one payment document); checked 12 Dec 2026'],
+  ['A credit that refers to a blocked invoice is blocked too, and releasing the invoice does not release the credit', 'inf', 'SAP KBA 1781064 (SAP ERP and S/4HANA, public preview only), which is about credit memos; checked 12 Dec 2026'],
+  ['The AP team lead can release the credit\'s block as well as the invoice\'s before the run', 'inf', 'No SAP source read: KBA 1781064 gives the fix only in the full note, which needs an SAP login; checked 12 Dec 2026'],
+  ['The payment run clears the invoice and the credit that refers to it together and pays the net in one payment', 'inf', 'SAP KBAs read as public previews only: 2873609 (S/4HANA Cloud: a credit memo that refers to the invoice is paid with it by automatic payment); 2490594 (SAP ERP and S/4HANA: supplier items that belong together are offset in one payment document); checked 12 Dec 2026'],
   ['GST is worked out at 10% from the tax code entered on the invoice', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Applying Taxes (Create Supplier Invoice works out tax from the amounts and tax codes; the 10% is the tax code\'s rate); checked 12 Dec 2026'],
   ['The invoice capture tool can read the invoice and match it to the PO and entry sheet (one line on stage 5)', 'inf', 'Not checked: the page names no product; checked 12 Dec 2026'],
   ['With goods receipt based invoice verification on the PO item, an invoice waits until its entry sheet is accepted', 'inf', 'SAP KBA 3740601 (S/4HANA Cloud, public preview only): with goods receipt based invoice verification the invoice needs an accepted entry sheet. SAP Help, Manage Supplier Invoices (on-premise 2025, read 29 Dec 2026), does not say what happens while there is no goods receipt; checked 12 Dec 2026'],
   ['An entry sheet only takes dates inside the PO period', 'inf', 'SAP KBA 3655589 (S/4HANA Cloud, Manage Service Entry Sheets, public preview only); checked 12 Dec 2026'],
-  ['A limit entry sheet stops with an error when it takes the limit past the overall limit', 'ok', 'SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud); checked 12 Dec 2026']
+  ['On a limit item, the entry sheet gives a warning when it passes the expected value and stops with an error when it passes the overall limit', 'ok', 'SAP Help, S/4HANA on-premise 2025, Planned and Unplanned Services in Service Entry Sheets - Lean Services; checked 29 Dec 2026'],
+  ['Releasing the payment proposal posts the payment', 'inf', 'No SAP source read that says the release itself posts it; checked 31 Dec 2026'],
+  ['The PO shows what has been received and invoiced, and a limit item shows what is consumed and what is invoiced', 'inf', 'No SAP source read for these screens; checked 31 Dec 2026'],
+  ['Each step leaves one document of its own, from the requisition to the payment', 'inf', 'No SAP source read; checked 31 Dec 2026'],
+  ['The app IDs named on stages 1 to 4, except F4686', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise (this page\'s app table); checked 29 Nov 2026'],
+  ['Stage 1: a requisition without a source of supply gets one assigned in Manage Purchase Requisition Professional (F2229)', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise; checked 29 Nov 2026'],
+  ['Stage 1: a line whose material has accounting data finds its G/L account through the material\'s valuation class, and a line with no material through the material group\'s', 'inf', 'No SAP source read; checked 31 Dec 2026'],
+  ['Stage 1: the Purchase Contract field on a requisition\'s limit item carries the contract to the PO', 'inf', 'No SAP source read for the requisition; checked 31 Dec 2026'],
+  ['On a PO, a limit item can name a contract and leave the contract item blank', 'ok', 'SAP Help, S/4HANA on-premise 2025, Requirements for the Creation of Service Entry Sheets - Lean Services and New Field: Contract Item for Limit; checked 29 Dec 2026'],
+  ['Stage 2: purchase requisitions can be approved by flexible workflow, set up in F2705 and approved in F0401A', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise; checked 29 Nov 2026'],
+  ['Stage 2: the document type decides whether a requisition is released as a whole or item by item', 'inf', 'SAP Help for S/4HANA on-premise 2025 was read on this without keeping the page title, so the claim stays Inferred until it is read again; checked 30 Nov 2026'],
+  ['Stage 2: for a limit item, the workflow reads the expected value, not the overall limit', 'inf', 'No SAP source read; checked 31 Dec 2026'],
+  ['Stage 2: a line split across cost centres gets one approver, and a limit item takes a single account assignment', 'inf', 'SAP KBA 3647061 (S/4HANA Cloud Public Edition, public preview only) for the split line. No SAP source read for the limit item; checked 30 Nov 2026'],
+  ['Stage 3: a scheduled job can create POs from released requisitions (F4686). It needs a valid, unique source of supply and the automatic PO indicator on both the material and the supplier', 'ok', 'SAP Learning, Creating Purchase Orders from Purchase Requisitions Automatically; checked 9 Dec 2026'],
+  ['Stage 3: a lean service line has a blank item category and a limit line has item category E, which does the job of limits on item categories B and D', 'inf', 'No SAP source read for the comparison with B and D; checked 31 Dec 2026'],
+  ['Stage 4: an approved entry sheet posts the goods receipt', 'ok', 'SAP Help, S/4HANA on-premise 2025, Manage Service Entry Sheets - Lean Services: once the entry sheet is approved, the goods receipt is created; checked 1 Dec 2026'],
+  ['Stage 4: with no entry sheet workflow, Accept approves the sheet and sets the status Automatically Approved', 'inf', 'No SAP source read; checked 31 Dec 2026'],
+  ['Stage 4: Add, then Item from Purchase Contract lists the contract\'s items, and the contract sets the price per unit', 'ok', 'SAP Help, S/4HANA on-premise 2025, Planned and Unplanned Services in Service Entry Sheets - Lean Services; checked 29 Dec 2026'],
+  ['Stage 4: an entry sheet workflow runs once per sheet and can go to the person responsible for the cost centre', 'inf', 'SAP Help for S/4HANA on-premise 2025 was read on this without keeping the page title, so the claim stays Inferred until it is read again; checked 30 Nov 2026']
 ];
 function stage7HTML(){
   const INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>', OK = '<span class="chip good">SAP-confirmed</span>';
@@ -1619,20 +1661,20 @@ function stage7HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 7 · What it adds up to</h2><span class="chip good">Reviewed</span></div>
-    <p class="sc-lead" style="margin-top:8px">One grounds maintenance visit at Northgate, from the catalogue to the bank. The requisitioner picked the service from the Service Catalogue, so the supplier, the contract price and the G/L account came with it. Flexible workflow found the approver, the purchasing officer turned the requisition into PO ${m(P.po)} without re-keying it, and the requisitioner accepted the visit on an entry sheet with Marrowind's invoice number. Accounts payable posted the invoice against that receipt (SAP-confirmed), and the ${AP.a.run} payment run paid ${fn(IA.gross)} AUD on its due date (Inferred, not tested). When Marrowind billed above the contract, the invoice was blocked for price until a credit memo put it right (Inferred, not tested). Kestrel's call-out on the enhanced limit PO was paid in the ${AP.c.run} run (Tavrell's set-up).</p>
+    <p class="sc-lead" style="margin-top:8px">One grounds maintenance visit at Northgate, from the catalogue to the bank. The requisitioner picked the service from the Service Catalogue, so the supplier, the contract price and the G/L account came with it. Flexible workflow found the approver, the purchasing officer turned the requisition into PO ${m(P.po)} without re-keying it, and the requisitioner accepted the visit on an entry sheet with Marrowind's invoice number. Accounts payable posted the invoice against that receipt (SAP-confirmed), and the ${AP.a.run} payment run paid ${fn(IA.gross)} AUD on its due date (Inferred, not tested). When Marrowind billed above the contract, the invoice was blocked for price (SAP-confirmed) until Marrowind's credit was posted and an AP team lead released the block (Tavrell's set-up). Kestrel's call-out on the enhanced limit PO was paid in the ${AP.c.run} run (Tavrell's set-up).</p>
   </section>
 
   <section class="panel">
     <h3>Stage by stage</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Stages 1 to 4 are not relabelled here; the labels and the evidence table below cover stages 5 and 6.</p>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The times are made up for this example. The evidence table below gives the source behind each label.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who</th><th>App</th><th>Document</th><th>What it saved</th></tr>
-      ${r5(`1 · ${STAGES[0].t}`, STAGES[0].who, `${esc(APP.F2229.n)} ${m('F2229')}`, `Requisition ${m(P.pr)}`, '4 fields typed instead of 9 free-text fields, 3 of them guesses; the supplier, contract, price and G/L account came with the catalogue item')}
+      ${r5(`1 · ${STAGES[0].t}`, STAGES[0].who, `${esc(APP.F2229.n)} ${m('F2229')}`, `Requisition ${m(P.pr)}`, '4 fields typed instead of 12 free-text fields, 3 of them guesses; the supplier, contract, price and G/L account came with the catalogue item')}
       ${r5(`2 · ${STAGES[1].t}`, STAGES[1].who, `${esc(APP.F0401A.n)} ${m('F0401A')}`, `Requisition ${m(P.pr)}, released`, 'The rules found the approver from the value and the cost centre; released in 88 minutes')}
       ${r5(`3 · ${STAGES[2].t}`, STAGES[2].who, `Create Purchase Order ${m('ME21N')}`, `PO ${m(P.po)}`, 'The PO 25 minutes after approval with nothing re-keyed, against 6 working days for free text')}
       ${r5(`4 · ${STAGES[3].t}`, STAGES[3].who, `${esc(APP.F2027.n)} ${m('F2027')}`, `Entry sheet ${m(E.ses)}, goods receipt ${m(E.mdoc)}`, 'The person who saw the work accepted it with the invoice number on the sheet, so accounts payable could match the waiting invoice')}
       ${r5(`5 · ${STAGES[4].t}`, STAGES[4].who, `Create Supplier Invoice ${m('F0859')}`, `Invoice ${m(AP.a.doc)}`, `The receipt was proposed and the invoice posted with balance 0.00 and no block ${OK}; an invoice billed above the contract was blocked for price ${OK}`)}
-      ${r5(`6 · ${STAGES[5].t}`, STAGES[5].who, `${esc(APP.F0770.n)} ${m('F0770')}`, `Payment ${m(AP.a.pay)}`, `${fn(IA.gross)} AUD paid in the ${AP.a.run} run, on its due date; the blocked invoice was paid on time, net of the credit memo ${INF}`)}
-      ${r5(`7 · ${STAGES[6].t}`, STAGES[6].who, '—', '—', 'This summary, the triage table, the habits and the evidence behind every SAP claim on stages 5 and 6')}
+      ${r5(`6 · ${STAGES[5].t}`, STAGES[5].who, `${esc(APP.F0770.n)} ${m('F0770')}`, `Payment ${m(AP.a.pay)}`, `${fn(IA.gross)} AUD paid in the ${AP.a.run} run, on its due date; the blocked invoice was paid on time, net of the credit ${INF}`)}
+      ${r5(`7 · ${STAGES[6].t}`, STAGES[6].who, '—', '—', 'This summary, the triage table, the habits and the evidence')}
     </table></div>
   </section>
 
@@ -1640,10 +1682,10 @@ function stage7HTML(){
     <h3>When the flow stops</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">What to do when an invoice, an entry sheet or a limit gets stuck.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Label</th></tr>
-      ${r3('The invoice is blocked for price.', 'The buyer checks the contract price. If the contract is right, ask the supplier for a credit memo. If the contract is out of date, change the contract first, never the PO to fit the invoice. An AP team lead releases the block, never the buyer, and releases the credit memo\'s block too, because releasing the invoice does not free it (stage 5).', `${OK} ${SET} ${INF}`)}
+      ${r3('The invoice is blocked for price.', 'The buyer checks the contract price. If the contract is right, ask the supplier for a credit memo and post it as a subsequent credit. If the contract is out of date, change the contract first, never the PO to fit the invoice. An AP team lead releases the block, never the buyer, and releases the block on the credit too, because releasing the invoice does not free it (stage 5).', `${OK} ${SET} ${INF}`)}
       ${r3('The invoice arrived before the entry sheet.', 'With goods receipt based invoice verification on the PO item, it waits in accounts payable. The requisitioner enters and accepts the sheet with the invoice number (stage 4), then accounts payable posts the invoice.', INF)}
       ${r3('The work ran past the PO period.', 'The purchasing officer extends the PO period first; the entry sheet only takes dates inside it (stage 4).', INF)}
-      ${r3('A limit entry sheet stops with "exceeds the overall limit".', 'Raise the limit on the PO first (stage 4, case C).', OK)}
+      ${r3('A limit entry sheet stops with "exceeds the overall limit".', 'The purchasing officer raises the overall limit and the expected value on the PO, and the increase goes for approval (stage 4, case C).', `${OK} ${SET}`)}
     </table></div>
   </section>
 
@@ -1660,8 +1702,8 @@ function stage7HTML(){
   </section>
 
   <section class="panel">
-    <h3>Evidence behind stages 5 to 7</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Every claim stages 5 to 7 make about SAP, with its label and where and when it was checked.</p>
+    <h3>Evidence</h3>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The main claims this page makes about SAP, with the label, the source and the date checked. Stages 1 to 4 come after stages 5 and 6. A claim missing here is ${INF}.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Claim</th><th>Label</th><th>Source</th></tr>
       ${EVIDENCE.map(([c, l, s]) => `<tr><td>${esc(c)}</td><td>${l === 'ok' ? OK : INF}</td><td>${esc(s)}</td></tr>`).join('')}
     </table></div>
