@@ -736,8 +736,8 @@ const CASES = [
         text:'36 more bags, 4,608.00 AUD: the maximum of 140, less the 41 in stock and the 63 on order. They land 24 Feb, after the late order.'}
     ],
     rec:'Expedite: bring the order back to 12 Feb', depends:'Depends on the supplier agreeing to the date. If it can\'t send all 63, ask for 28 by 12 Feb: that keeps Northgate at or above its safety stock until the rest lands on 22 Feb. If it can\'t send any, sharing Riverbend\'s stock is the last resort: it breaks the rule on what a plant can spare, and leaves both plants with almost nothing by 22 Feb. The buyer tries another supplier at the same time.',
-    why:'It didn\'t: MRP ordered on time. The supplier then moved the date from 12 to 22 Feb. MRP adds the 63 on order to the 41 in stock, whatever the date. That makes 104, above the reorder point of 78, so it proposes nothing new. Exception message 10 can ask for an order sooner, but don\'t count on it here: MRP sees no shortage to bring the order forward for.', whyLabel:INF,
-    fix:'Each morning, look for orders confirmed for a day after stock reaches safety stock, because the reorder point won\'t raise them. Record each supplier confirmation on the PO, so the date is right. The confirmation control key decides which ones count for MRP.', fixLabel:INF,
+    why:'It didn\'t: MRP ordered on time. The supplier then moved the date from 12 to 22 Feb. That is 19 days away, inside the 21-day lead time, so MRP still counts the 63 on order. With the 41 in stock that makes 104, above the reorder point of 78, so it proposes nothing new. Don\'t expect exception message 10 (bring process forward) either: with reorder point planning, an order due inside the lead time gets no rescheduling message.', whyLabel:INF,
+    fix:'Each morning, look for orders confirmed for a day after stock reaches safety stock, because MRP doesn\'t flag them inside the lead time. Record each supplier confirmation on the PO, so the date is right. The confirmation control key decides which ones count for MRP.', fixLabel:INF,
     next:'Buyer W01 asks the supplier for the date and updates the confirmation on the PO.'},
   {id:'turb', mat:'MAT-ROH-0163', title:'Turbidity calibration standards', type:'Can\'t assess', pick:null,
     working:'6 sets, 0.2 a day, safety stock 3. The lead time is blank and there are no receipts to measure it from, so the next supply date can\'t be worked out.',
@@ -757,9 +757,8 @@ const CASES = [
     next:'Maintenance reviews the spare by the review date.'}
 ];
 
-const NO_SOURCE = 'No SAP source read for this page';
 const EVIDENCE = {h:'Evidence behind this page',
-  lead:'Every claim the page makes about SAP, with its label and where and when it was checked, or that no source was read. Tavrell\'s own rules are design rules and carry no label.',
+  lead:'Every claim the page makes about SAP, with its label and where and when it was checked. Tavrell\'s own rules are design rules and carry no label.',
   head:['Claim', 'Label', 'Source'], rows:[
   ['Manage Material Coverage (F0251) can propose different solutions to a shortage, and lets you simulate one before applying it', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
   ['Proposed solutions are rated by how far they resolve the issue: three stars completely, two stars partly', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
@@ -768,13 +767,13 @@ const EVIDENCE = {h:'Evidence behind this page',
   ['You can contact the supplier from the app to ask for a change to a purchase order', OK, 'SAP Help, S/4HANA on-premise 2025.002, Manage Material Coverage (F0251)'],
   ['The transfer proposal leaves the sending plant\'s safety stock out of what is available', INF, 'SAP Help for the older Business Suite 2013 release, solution cards. The 2025 page doesn\'t mention it'],
   ['Reorder point = safety stock + expected daily demand x replenishment lead time', OK, 'SAP Learning, Understanding the Net Requirements Calculation for Reorder Point Planning. An SAP Cloud ERP course; it doesn\'t say which edition', 'https://learning.sap.com/courses/consumption-based-planning-and-forecasting-in-sap-cloud-erp/understanding-the-net-requirements-calculation-for-reorder-point-planning'],
-  ['With reorder point planning, MRP adds fixed receipts to the stock on hand and compares the total with the reorder point', OK, 'SAP Learning, Running Materials Requirements Planning', 'https://learning.sap.com/courses/business-processes-in-sap-s-4hana-sourcing-procurement/running-materials-requirements-planning'],
-  ['With reorder point planning, MRP counts an open order whatever its delivery date', INF, NO_SOURCE],
+  ['With reorder point planning, MRP adds fixed receipts to the stock on hand and compares the total with the reorder point', OK, 'SAP Help, S/4HANA on-premise 2025.002, Reorder Point Planning Procedure', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/5997b6535fe6b74ce10000000a174cb4.html'],
+  ['With reorder point planning, MRP counts an open order due inside the replenishment lead time', INF, 'SAP Community, an answer quoting SAP Note 72267. The note itself wasn\'t read', 'https://community.sap.com/t5/enterprise-resource-planning-q-a/exception-message-reorder-point-planning-not-triggered/qaq-p/12500950'],
   ['Planning data kept for an MRP area is used before the plant\'s', OK, 'SAP Learning, Running Materials Requirements Planning', 'https://learning.sap.com/courses/business-processes-in-sap-s-4hana-sourcing-procurement/running-materials-requirements-planning'],
-  ['Open purchase orders and firmed requisitions are fixed receipts, so MRP doesn\'t order the same stock again', INF, 'SAP Help for the older release 4.6C, Reorder Point Planning Procedure. No newer page read', 'https://help.sap.com/SAPHelp_46c/helpdata/EN/f4/7d257044af11d182b40000e829fbfe/content.htm'],
-  ['Reorder point planning looks at stock on the day of the run, and doesn\'t project daily use', INF, 'SAP Help for the older release 4.6C, Net Requirements Calculation for Reorder Point Planning. No newer page read', 'https://help.sap.com/SAPHelp_46c/helpdata/EN/f4/7d27c444af11d182b40000e829fbfe/content.htm'],
-  ['MRP can flag a purchase order that should come sooner, with exception message 10', OK, 'SAP Help, MRP Exception Monitor 2025.1, an SAP consulting add-on', 'https://help.sap.com/doc/80c6ad471d2d42598c766e3ef5c1fac4/2025.1/en-US/ERM-EN-PUBLIC.pdf'],
-  ['With reorder point planning, a late order may get no exception message 10 while stock and orders together are above the reorder point', INF, NO_SOURCE],
+  ['Open purchase orders and firmed purchase requisitions are fixed receipts', OK, 'SAP Help, S/4HANA on-premise 2025.002, Reorder Point Planning Procedure', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/5997b6535fe6b74ce10000000a174cb4.html'],
+  ['Reorder point planning looks at stock on the day of the run, and doesn\'t project daily use', INF, 'SAP Help, S/4HANA on-premise 2025.002, Reorder Point Planning Procedure. The sum it gives has no daily use in it, but it doesn\'t say so outright', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/5997b6535fe6b74ce10000000a174cb4.html'],
+  ['MRP can flag a purchase order that should come sooner, with exception message 10', OK, 'SAP support content, which SAP doesn\'t count as product documentation, What is rescheduling and how does it work. Also in SAP Help, MRP Exception Monitor 2025.1', 'https://help.sap.com/docs/SUPPORT_CONTENT/mrp/3138697863.html'],
+  ['With reorder point planning, an open order due inside the replenishment lead time gets no rescheduling message, such as exception message 10', INF, 'SAP Community, an answer quoting SAP Note 72267. The note itself wasn\'t read', 'https://community.sap.com/t5/enterprise-resource-planning-q-a/exception-message-reorder-point-planning-not-triggered/qaq-p/12500950'],
   ['MRP raises an exception message once stock has fallen below safety stock', INF, 'SAP Help for the older release 4.6C, Net Requirements Calculation for Reorder Point Planning. No newer page read', 'https://help.sap.com/SAPHelp_46c/helpdata/EN/f4/7d27c444af11d182b40000e829fbfe/content.htm'],
   ['Replenishing to maximum stock orders the maximum less the stock and the fixed receipts', INF, 'SAP Knowledge Base Article 3626431, for Cloud Public Edition only', 'https://userapps.support.sap.com/sap/support/knowledge/en/3626431'],
   ['A planned delivery time in the info record or outline agreement is normally used before the one in the product', OK, 'SAP Learning, Exploring Scheduling. An SAP Cloud ERP course; it doesn\'t say which edition', 'https://learning.sap.com/courses/consumption-based-planning-and-forecasting-in-sap-cloud-erp/exploring-scheduling'],
@@ -930,7 +929,7 @@ function bottomHTML(){
   return `<details class="panel ix-fine"><summary>${esc(T.fine)}</summary><div class="sc-tbl-wrap">${tableHTML(T.fineHead, fine)}</div></details>
   <section class="panel ix-rules"><h2>${esc(RULES.h)}</h2><ul>${RULES.items.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
   <section class="panel ix-ev"><h2>${esc(EVIDENCE.h)}</h2><p>${esc(EVIDENCE.lead)}</p><div class="sc-tbl-wrap">${tableHTML(EVIDENCE.head, EVIDENCE.rows.map(([claim, label, source, url]) =>
-    [esc(claim), chip(label), link(source, url) + (source === NO_SOURCE ? '' : `, checked ${CHECKED}`)]))}</div></section>`;
+    [esc(claim), chip(label), link(source, url) + `, checked ${CHECKED}`]))}</div></section>`;
 }
 
 const H = 270, LEFT = 36, RIGHT = 12, TOP_PAD = 28, BASE = 30;
