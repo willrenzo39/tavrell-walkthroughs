@@ -595,7 +595,7 @@ const APP = {
   F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 2: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
     chk:'App ID from learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), checked 19 Dec 2026'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 2: the PO the job created.', chk:'Checked 9 Dec 2026 (unplanned jobs page)'},
-  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 4: the delivery received into the laboratory store.', chk:'App ID from the title of SAP KBA 2381460, checked 9 Dec 2026'}
+  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 4: the delivery received into the laboratory store.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'}
 };
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk)}">ID checked</span></span>`;
 const nameChip = n => `<span class="sc-app"><b>${esc(n)}</b></span>`;
@@ -1123,7 +1123,7 @@ const EVIDENCE = [
   ['Q2 2026 lists Joule Work approvals, multi-system S/4HANA Cloud Private Edition and the new Joule Studio in Early Adopter Care; Q3 says general availability of Joule Studio is under way in phases', 'ok', `${lk('q2')}; ${lk('q3')}; ${D30}`],
   ['SAP IBP explains recommended safety stock and reorder points for MRO stock in plain language (general availability, Q1 2026)', 'ok', `${lk('q1')}; ${D19}`],
   ['The Store Replenishment Agent, its signals, thresholds and approvals', 'inf', 'Design only, not built.', 'No SAP source'],
-  ['Post Goods Receipt for Purchasing Document is F0843; Manage Purchase Orders is F0842A', 'ok', 'SAP KBA 2381460 title and the unplanned jobs page; checked 9 Dec 2026']
+  ['Post Goods Receipt for Purchasing Document is F0843; Manage Purchase Orders is F0842A', 'ok', 'Fiori apps reference library, listed for S/4HANA 2025 FPS01 on-premise; checked 28 Nov 2026']
 ];
 
 function stage4HTML(){
