@@ -482,10 +482,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const fn = (v, d = 2) => Number(v).toLocaleString('en-AU', {minimumFractionDigits:d, maximumFractionDigits:d});
 
 const P = {
-  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS01', kostlTxt:'Operations, Northgate Water Treatment Plant',
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Treatment Plant', kostl:'1200-OPS01', kostlTxt:'Operations, Northgate Treatment Plant',
   who:'Site operations coordinator, Northgate', need:'Three grounds maintenance visits before the council\'s site inspection in December',
   item:'Grounds maintenance visit', mg:'SRV-GRND', mgTxt:'Grounds maintenance services', sup:'100004', supTxt:'Marrowind Cleaning Pty Ltd',
-  price:780, unit:'VIS', unitTxt:'visit', qty:3, pg:'F01', pgTxt:'Facilities subcontractors', gl:'611000', glTxt:'Cleaning and security',
+  price:780, unit:'VIS', unitTxt:'visit', qty:3, pg:'F01', pgTxt:'Facilities', gl:'611000', glTxt:'Cleaning and security',
   period:'1 Dec 2026 to 18 Dec 2026', pr:'10045120', oa:'TWC-0214', oaItem:'10', oaTxt:'Grounds maintenance, value contract with Marrowind',
   approver:'Team leader, Northgate operations', mat:'SV-40012', emg:'F-FACILITIES', emgTxt:'Facilities services', prTxt:'Site operations 27.11.2026 09:05', limit:10000, att:'Northgate-grounds-scope-and-map.pdf',
   po:'4500018230', oaTarget:60000, oaBefore:21060, oaEnd:'30 Jun 2027',
@@ -717,7 +717,7 @@ const S1B = {
 };
 
 const R = {desc:'Pump station electrical repairs on call', mg:'SRV-ELEC', mgTxt:'Electrical repair services', gl:'612000', glTxt:'Repairs and maintenance, electrical',
-  limit:10000, exp:8000, sup:'100031', supTxt:'Kestrel Electrical Services Pty Ltd', start:'1 Dec 2026', end:'31 Mar 2027', pg:'E02', pgTxt:'Electrical and mechanical',
+  limit:10000, exp:8000, sup:'100031', supTxt:'Kestrel Electrical Services Pty Ltd', start:'1 Dec 2026', end:'31 Mar 2027', pg:'E02', pgTxt:'Electrical trades',
   pr:'10045140', prOld:'10045139', att:'Kestrel-call-out-rates-2026.pdf'};
 const LIM_TABS = ['General Information', 'Requisition Period', 'Document Flow Indicator', 'Account Assignment', 'Contact Information', 'Delivery Address', 'Notes', 'Attachment'];
 const rHead = {t:`10 · ${R.desc}`, sub:'Purchase Requisition / Item 10 · Enhanced limit'};
@@ -776,8 +776,8 @@ const S1C = {
         {t:'Account Assignment (1)', table:{cols:['Serial No.', 'G/L Account', 'Distribution (%)', 'Net Order Value'], rows:[['1', {v:R.gl, s:'cat'}, '100.0', `${fn(R.exp)} AUD`]]}}],
       hit:'s2r0', cap:'The requisition period is the start and end date of the work, not a delivery date. The account assignment line already has the G/L account from the material group.'},
     {v:'op', title:'Account Assignment', head:{t:'1', sub:'Purchase Requisition / Item 10 / Account assignment 1'}, tabs:['General Information'], tab:0, type:1,
-      secs:[{t:'General Information', fields:[fld('Cost center', `${P.kostl} Northgate operations`, 'typed'), fld('G/L account', `${R.gl} ${R.glTxt}`, 'cat'), fld('Profit center', '1200-NG Northgate', 'cat'),
-        fld('Distribution (%)', '100.0'), fld('Net order value', `${fn(R.exp)} AUD`), fld('Controlling area', '1000 Tavrell')]}],
+      secs:[{t:'General Information', fields:[fld('Cost center', `${P.kostl} Northgate operations`, 'typed'), fld('G/L account', `${R.gl} ${R.glTxt}`, 'cat'), fld('Profit center', 'PC-WAT-AU', 'cat'),
+        fld('Distribution (%)', '100.0'), fld('Net order value', `${fn(R.exp)} AUD`), fld('Controlling area', 'TG00 Tavrell')]}],
       foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
       cap:'Opening the line, the requisitioner types the cost centre. The profit centre follows from it.'},
     {v:'op', title:'Purchase Requisition Item', head:rHead, tabs:LIM_TABS, tab:4, type:1,
@@ -1134,7 +1134,7 @@ const S5 = {
     invPage({t:'Supplier Invoice · Subsequent Credit', sub:'New'}, [{fields:[fld('Transaction', 'Subsequent Credit', 'typed'), fld('Invoicing party', `${P.sup} ${P.supTxt}`, 'typed'), fld('Posting date', AP.m.cmPosted, 'typed'),
       fld('Reference', AP.m.cm, 'typed'), fld('Invoice reference', `${AP.m.doc} (${AP.a.inv})`, 'typed'), fld('Gross amount', `${fn(AP.m.cmGross)} AUD`, 'typed'), fld('Tax', `GST 10%: ${fn(AP.m.cmTax)} AUD`, 'cat'), fld('Purchase order', `${P.po} item 10`, 'typed'), fld('Quantity', `${E.qty} ${P.unit}: stays invoiced`, 'cat')]}],
       {type:2, hit:'Post', chip:`Subsequent credit ${AP.m.cmDoc} posted`,
-      cap:`Marrowind's credit memo ${AP.m.cm} takes back the ${fn(AP.m.diff)} overbill and its GST: ${fn(AP.m.cmGross)} AUD. Only the price was wrong, so accounts payable posts it as a subsequent credit, ${AP.m.cmDoc}, on ${AP.m.cmPosted}: the value drops and the visit stays invoiced. It names invoice ${AP.m.doc} as its invoice reference, so it falls due with it and the payment run pays the two together. While the invoice is blocked, it is blocked too (all Inferred, not tested).`}),
+      cap:`Marrowind's credit memo ${AP.m.cm} takes back the ${fn(AP.m.diff)} overbill and its GST: ${fn(AP.m.cmGross)} AUD. Only the price was wrong, so accounts payable posts it as a subsequent credit, ${AP.m.cmDoc}, on ${AP.m.cmPosted}: the value drops and the visit stays invoiced (SAP-confirmed). It names invoice ${AP.m.doc} as its invoice reference, so it falls due with it and the payment run pays the two together. While the invoice is blocked, it is blocked too (the due date, the joint payment and the block are Inferred, not tested).`}),
     {v:'list', title:'Supplier invoices blocked for payment · AP team lead', cols:['Document', 'Reference', 'Gross', 'Block'],
       rows:[[AP.m.doc, AP.a.inv, `${fn(IM.gross)} AUD`, '<span class="ms-pill">Released</span>'], [AP.m.cmDoc, AP.m.cm, `-${fn(AP.m.cmGross)} AUD`, `<span class="ms-pill">Released</span><br><small>Subsequent credit, invoice reference ${AP.m.doc}</small>`]], hit:'r1',
       chip:`Payment blocks released: ${AP.m.doc} and ${AP.m.cmDoc}`,
@@ -1345,11 +1345,11 @@ function stage2HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Benefit</th><th>How it shows up in this purchase</th></tr>
       ${row('The approver is found, not chosen', `The team leader of <span class="mono">${P.kostl}</span> comes from ${appChip('F2412')}. The requisitioner never picks a name, so nothing goes to the wrong person.`)}
       ${row('The delegation of authority lives in the system', 'The four workflows are Tavrell\'s approval limits. The same requisition at 12,000 AUD would add the cost centre manager as a second step without anyone deciding to.')}
-      ${row('Rules change in an app', `Procurement keeps the approval workflows in Manage Workflow for Purchase Requisitions, and approvers act in My Inbox. ${LBL.ok} Procurement edits, reorders and activates them there, without programming.`)}
+      ${row('Rules change in an app', `Procurement keeps the approval workflows in Manage Workflow for Purchase Requisitions, and approvers act in My Inbox. ${LBL.ok} Procurement copies, reorders and activates them there. An active workflow can't be changed: it is deactivated and a new one takes its place. ${LBL.ok}`)}
       ${row('Everything to decide in one place', 'The approver sees supplier, contract, cost centre, account and the attached scope in the inbox, on a laptop or phone.')}
       ${row('Absences don\'t stall the queue', 'Substitutes set in My Inbox pick up the work, and Tavrell\'s 2-day deadline sends a reminder.')}
       ${row('Every step is recorded', `The approval history, with the approver\'s note, sits on the requisition ready for audit, and ${appChip('F3980')} shows how long approvals take.`)}
-      ${row('Corrections without starting again', `An approver who needs to fix something small can use ${appChip('F4007')} instead of sending it back.`)}
+      ${row('Corrections without starting again', `An approver who needs to fix something small can use ${appChip('F4007')} instead of rejecting it. ${LBL.inf} SAP also has a step type that adds a Request Rework button for some requisitions. ${LBL.ok} Tavrell doesn't use it. ${LBL.set}`)}
     </table></div>
   </section>
 
@@ -1364,7 +1364,7 @@ function stage2HTML(){
 
   <section class="panel">
     <h3>Which value gets approved</h3>
-    <p style="margin-top:8px;font-size:.88rem"><b>Item by item.</b> SAP can release a requisition as a whole or item by item, and the document type decides which. Tavrell releases item by item, so the start condition reads each item's value. ${LBL.inf} Several items under 10,000 AUD can add up to more, so the approver looks at the requisition's total as well. ${LBL.set}</p>
+    <p style="margin-top:8px;font-size:.88rem"><b>Item by item.</b> SAP can release a requisition as a whole or item by item, and the document type decides which. Type NB is delivered for item by item. ${LBL.ok} Tavrell uses NB. ${LBL.set} So its start conditions read each item's value. ${LBL.inf} Several items under 10,000 AUD can add up to more, so the approver looks at the requisition's total as well. ${LBL.set}</p>
     <p style="margin-top:8px;font-size:.88rem"><b>Limit items.</b> The Kestrel item from stage 1, case C has an expected value of ${fn(R.exp, 0)} AUD and an overall limit of ${fn(R.limit, 0)} AUD. The workflow most likely reads the expected value, so it would stop at the team leader although ${fn(R.limit, 0)} AUD can be spent. ${LBL.inf} If so, that is a gap in the four workflows above. Tavrell's quote rules already go by the overall limit (<a href="lean-services-intake-agent.html#stage6b">intake agent page</a>, stage 6, case B). Test which value your own workflow reads. If it is the expected value, the approval needs a condition on the overall limit, which may take custom logic.</p>
   </section>
 
@@ -1542,7 +1542,7 @@ function stage5HTML(){
       ${row('PP tolerance', `The lower of 2% of the line, <b>${fn(AP.m.tol)}</b>, or AUD ${AP.pp.cap}. ${fn(AP.m.diff)} is above it.`, SET)}
       ${row('Posted, blocked for payment', `Document <span class="mono">${AP.m.doc}</span>. The invoice is in the books, but no payment run picks it up while it is blocked.`, OK)}
       ${row('The buyer checks the contract', `Purchasing group <span class="mono">${P.pg}</span> checks ${P.oa} item ${P.oaItem}: ${fn(P.price)} AUD a visit. The contract is right, so Marrowind is asked for a credit memo. The PO is never changed to fit the invoice.`, '')}
-      ${row('Credit for the overbill', `Marrowind's credit memo ${AP.m.cm}: ${fn(AP.m.diff)} + GST ${fn(AP.m.cmTax)} = ${fn(AP.m.cmGross)} AUD, posted ${AP.m.cmPosted} against the same PO item as subsequent credit <span class="mono">${AP.m.cmDoc}</span>, with invoice reference <span class="mono">${AP.m.doc}</span>. A subsequent credit changes the value and leaves the visit invoiced; SAP's Credit Memo transaction would take back the quantity as well. It falls due with the invoice and reduces what the payment run pays. Because the invoice is still blocked, the credit is blocked too.`, INF)}
+      ${row('Credit for the overbill', `Marrowind's credit memo ${AP.m.cm}: ${fn(AP.m.diff)} + GST ${fn(AP.m.cmTax)} = ${fn(AP.m.cmGross)} AUD, posted ${AP.m.cmPosted} against the same PO item as subsequent credit <span class="mono">${AP.m.cmDoc}</span>. A subsequent credit changes the value and leaves the visit invoiced; SAP's Credit Memo transaction would take back the quantity as well. ${OK} It names invoice <span class="mono">${AP.m.doc}</span> as its invoice reference, falls due with it and reduces what the payment run pays. Because the invoice is still blocked, the credit is blocked too. ${INF}`, `${OK} ${INF}`)}
       ${row('Block released', `An AP team lead releases it on ${AP.m.released}, without posting the invoice again. Not the officer who posted it: posting an invoice and releasing its block are kept apart.`, `${OK} ${SET}`)}
       ${row('Block on the credit released', `Releasing the invoice does not free the credit, so the AP team lead releases <span class="mono">${AP.m.cmDoc}</span> as well, on ${AP.m.released}. Without it, the run pays the full ${fn(IM.gross)} AUD and the credit waits.`, INF)}
     </table></div>
@@ -1620,8 +1620,8 @@ const EVIDENCE = [
   ['With a PO reference, the supplier invoice proposes what the entry sheet received, and an invoice whose amounts agree posts with a zero balance and no block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Working with Logistics Invoice Verification (items with a goods receipt not yet settled are proposed with quantity and amount) and Entering Invoices with Variances (within tolerance, not blocked); SAP Learning, Carrying out Procurement of Services Process Steps (S/4HANA Cloud: an approved entry sheet creates the goods receipt); checked 12 Dec 2026'],
   ['A price difference above the PP tolerance posts the invoice but blocks it for payment', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances; checked 12 Dec 2026'],
   ['A blocked invoice is not paid by the payment run until its block is released', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances (a blocked invoice is released in a separate step before it can be cleared for payment); checked 12 Dec 2026'],
-  ['A price-only correction is posted as a subsequent credit: the value goes down and the invoiced quantity stays. SAP\'s Credit Memo transaction takes back quantity as well', 'inf', 'No SAP source read. Two public pages that are not SAP\'s, by ERP Climb and SAP e-mory, describe it this way; checked 31 Dec 2026'],
-  ['The subsequent credit names the invoice as its invoice reference, takes the invoice\'s payment terms and falls due with it', 'inf', 'SAP Learning, Customizing Core Settings in Financial Accounting in SAP S/4HANA (Configuring Payment Terms and Cash Discounts) says this of an invoice-related credit memo. No SAP source read for a subsequent credit; checked 12 Dec 2026'],
+  ['An overbilled price is posted as a subsequent credit: the value goes down and the invoiced quantity stays. Posted with SAP\'s Credit Memo transaction, it would take the quantity back as well', 'ok', 'SAP Help, S/4HANA on-premise 2025 (version 2025.002), Subsequent Debits/Credits and its Examples page. SAP\'s examples are materials; services are not mentioned; checked 31 Dec 2026'],
+  ['The subsequent credit names the invoice as its invoice reference, takes the invoice\'s payment terms and falls due with it', 'inf', 'SAP Learning, Customizing Core Settings in Financial Accounting in SAP S/4HANA (Configuring Payment Terms and Cash Discounts) says this of an invoice-related credit memo. SAP Help\'s subsequent credit pages do not cover it; checked 31 Dec 2026'],
   ['The payment run proposal can be edited before it is released', 'ok', 'SAP Learning, Processing Automatic Payments (Manage Automatic Payments) and Running the Payment Program (S/4HANA); checked 12 Dec 2026'],
   ['A price difference within the PP tolerance (for example 795.00 on the 780.00 line) posts without a block', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Entering Invoices with Variances (the 795.00 example uses Tavrell\'s tolerance); checked 12 Dec 2026'],
   ['A blocked invoice\'s payment block is removed after posting, without posting the invoice again', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Releasing Blocked Invoices (Release Blocked Invoices deletes the payment block from the posted invoice); checked 12 Dec 2026'],
@@ -1639,12 +1639,14 @@ const EVIDENCE = [
   ['Each step leaves one document of its own, from the requisition to the payment', 'inf', 'No SAP source read; checked 31 Dec 2026'],
   ['The app IDs named on stages 1 to 4, except F4686', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise (this page\'s app table); checked 29 Nov 2026'],
   ['Stage 1: a requisition without a source of supply gets one assigned in Manage Purchase Requisition Professional (F2229)', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise; checked 29 Nov 2026'],
-  ['Stage 1: a line whose material has accounting data finds its G/L account through the material\'s valuation class, and a line with no material through the material group\'s', 'inf', 'No SAP source read; checked 31 Dec 2026'],
+  ['Stage 1: a line whose material has accounting data finds its G/L account through the material\'s valuation class, and a line with no material through the material group\'s', 'inf', 'Not found in the SAP Help and SAP Learning pages read; checked 31 Dec 2026'],
   ['Stage 1: the Purchase Contract field on a requisition\'s limit item carries the contract to the PO', 'inf', 'No SAP source read for the requisition; checked 31 Dec 2026'],
   ['On a PO, a limit item can name a contract and leave the contract item blank', 'ok', 'SAP Help, S/4HANA on-premise 2025, Requirements for the Creation of Service Entry Sheets - Lean Services and New Field: Contract Item for Limit; checked 29 Dec 2026'],
   ['Stage 2: purchase requisitions can be approved by flexible workflow, set up in F2705 and approved in F0401A', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise; checked 29 Nov 2026'],
-  ['Stage 2: the document type decides whether a requisition is released as a whole or item by item', 'inf', 'SAP Help for S/4HANA on-premise 2025 was read on this without keeping the page title, so the claim stays Inferred until it is read again; checked 30 Nov 2026'],
-  ['Stage 2: for a limit item, the workflow reads the expected value, not the overall limit', 'inf', 'No SAP source read; checked 31 Dec 2026'],
+  ['Stage 2: the document type decides whether a requisition is released as a whole or item by item, and type NB is delivered for item by item', 'ok', 'SAP Help, S/4HANA on-premise 2025 (version 2025.002), Perform Customizing for the Flexible Workflow for Purchase Requisitions and Manage Workflows for Purchase Requisitions; checked 31 Dec 2026'],
+  ['Stage 2: a requisition approver can approve or reject in My Inbox, and a separate step type adds Request Rework for requisitions of origin S or R', 'ok', 'SAP Help, S/4HANA on-premise 2025 (version 2025.002), Flexible Workflow for Purchase Requisitions, Perform Customizing for the Flexible Workflow for Purchase Requisitions and Manage Workflows for Purchase Requisitions; checked 31 Dec 2026'],
+  ['Stage 2: approval workflows are copied, put in order and activated in the app, and an active one can\'t be changed: it is deactivated and a new one created', 'ok', 'SAP Help, S/4HANA on-premise 2025 (version 2025.002), Manage Workflows for Purchase Requisitions; checked 31 Dec 2026'],
+  ['Stage 2: for a limit item, the workflow reads the expected value, not the overall limit', 'inf', 'The SAP Help pages on flexible workflow for purchase requisitions (version 2025.002) do not mention limit items; checked 31 Dec 2026'],
   ['Stage 2: a line split across cost centres gets one approver, and a limit item takes a single account assignment', 'inf', 'SAP KBA 3647061 (S/4HANA Cloud Public Edition, public preview only) for the split line. No SAP source read for the limit item; checked 30 Nov 2026'],
   ['Stage 3: a scheduled job can create POs from released requisitions (F4686). It needs a valid, unique source of supply and the automatic PO indicator on both the material and the supplier', 'ok', 'SAP Learning, Creating Purchase Orders from Purchase Requisitions Automatically; checked 9 Dec 2026'],
   ['Stage 3: a lean service line has a blank item category and a limit line has item category E, which does the job of limits on item categories B and D', 'inf', 'No SAP source read for the comparison with B and D; checked 31 Dec 2026'],
@@ -1695,7 +1697,7 @@ function stage7HTML(){
       <li>Buy from the catalogue so the price is on the PO.</li>
       <li>Put the invoice number on every entry sheet.</li>
       <li>Enter limit work by hours and rate, not one lump sum.</li>
-      <li>Clear blocks with a credit memo or a contract change, never by changing the PO to match the invoice.</li>
+      <li>Clear price blocks with the supplier's credit memo, posted as a subsequent credit, or a contract change, never by changing the PO to match the invoice.</li>
     </ul>
     <h3 style="margin-top:14px">In a small business</h3>
     <p style="margin-top:6px;font-size:.88rem">The same flow in a small business: one company code, two approval levels. Up to 50,000 AUD the cost centre owner approves; above 50,000 AUD the cost centre owner approves first, then the managing director.</p>

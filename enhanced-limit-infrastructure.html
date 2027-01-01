@@ -483,20 +483,21 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 "use strict";
 
 const P = {
-  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', who:'Contracts officer, capital projects',
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Treatment Plant', who:'Contracts officer, capital projects',
   proj:'C-1200-NG-UV', projTxt:'Northgate UV disinfection upgrade', wbs:'C-1200-NG-UV.02', wbsTxt:'Civil and structural works',
-  sup:'100061', supTxt:'Brindlewood Civil Pty Ltd', oa:'TWC-0251', oaTxt:'UV building civil works, lump sum by milestone',
-  signed:'14 Dec 2026', from:'1 Feb 2027', to:'30 Nov 2027', mg:'SRV-CIVL', mgTxt:'Civil works services', gl:'160000', glTxt:'Assets under construction',
+  sup:'100061', supTxt:'Brindlewood Civil Pty Ltd', oa:'TWC-0251', oaTxt:'UV building civil works, lump sum',
+  signed:'14 Dec 2026', from:'1 Feb 2027', to:'30 Nov 2027', mg:'SRV-CIVL', mgTxt:'Civil works services', gl:'614000', glTxt:'Capital works, contractors', aucGl:'160000',
   pg:'C01', porg:'P110', pr:'10045170', po:'4500018290', budget:1150000
 };
 const M = [
-  {i:'10', t:'M1 Site establishment and set-out', v:85000, due:'28 Feb 2027'},
+  {i:'10', t:'M1 Site establishment and set-out', v:85000, due:'26 Feb 2027'},
   {i:'20', t:'M2 Excavation and foundations', v:265000, due:'30 Apr 2027'},
-  {i:'30', t:'M3 UV building structure and slab', v:410000, due:'31 Jul 2027'},
+  {i:'30', t:'M3 UV building structure and slab', v:410000, due:'30 Jul 2027'},
   {i:'40', t:'M4 Pipework tie-ins and reinstatement', v:190000, due:'30 Sep 2027'},
   {i:'50', t:'M5 Practical completion', v:50000, due:'30 Nov 2027'}
 ];
 const TOTAL = M.reduce((s, m) => s + m.v, 0);
+const VALID = `${P.signed} to ${P.to}`;
 
 const APP = {
   F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the signed contract and its milestone items. Checked on help.sap.com (2025 FPS02) on 2 Dec 2026.'},
@@ -510,7 +511,7 @@ const APP = {
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="The app ID and name were checked on help.sap.com or in the Fiori apps reference library, 29 Nov to 2 Dec 2026">ID checked</span></span>`;
 const rel = v => `<span class="chip" title="First available in S/4HANA ${v}">From ${v}</span>`;
 const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>';
-const READ_29DEC = 'read 29 Dec 2026', PREVIEW = 'public preview only, full article not read';
+const READ_29DEC = 'read 29 Dec 2026', READ_31DEC = 'read 31 Dec 2026', PREVIEW = 'public preview only, full article not read';
 const tcode = (code, name) => `<span class="sc-app"><b>${esc(name)}</b> <span class="mono">${code}</span></span>`;
 
 const STAGES = [
@@ -666,15 +667,15 @@ const CT_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
 const ctHead = {t:`Purchase Contract ${P.oa}`, sub:`${P.oaTxt} · Status Released`, btns:['Edit', 'Copy']};
 const ct = (tab, secs, extra) => Object.assign({v:'op', title:'Manage Purchase Contracts', head:ctHead, tabs:CT_TABS, tab, secs}, extra);
 const ctGen = [fld('Supplier', `${P.sup} ${P.supTxt}`, 'cat'), fld('Purchasing org. and group', `${P.porg} · ${P.pg} Capital projects`, 'cat'),
-  fld('Validity', `${P.from} to ${P.to}`, 'cat'), fld('Target value (header)', `${fn(TOTAL)} AUD`, 'cat'), fld('Company code', P.cc, 'cat'), fld('Signed', P.signed, 'cat')];
-const ctItems = sel => ({cols:['Item', 'Short text', 'Product type', 'Material group', 'Target value'],
-  rows:M.map(m => [m.i, esc(m.t), '2 Service', P.mg, `${fn(m.v)} AUD`]), sel});
+  fld('Contract type', 'Value Contract (WK)', 'cat'), fld('Validity', VALID, 'cat'), fld('Target value (header)', `${fn(TOTAL)} AUD`, 'cat'), fld('Company code', P.cc, 'cat'), fld('Signed', P.signed, 'cat')];
+const ctItems = sel => ({cols:['Item', 'Short text', 'Product type', 'Material group', 'Target qty', 'Net price (AUD)'],
+  rows:M.map(m => [m.i, esc(m.t), '2 Service', P.mg, '1 EA', fn(m.v)]), sel});
 const PB = `Budget, actual and commitment report (S_ALR_87013558)`;
 const pbRows = c => [[P.proj, esc(P.projTxt), `${fn(1480000)} AUD`, c, `${fn(96500)} AUD`], [`${P.proj}.01`, 'Design and approvals', `${fn(140000)} AUD`, `${fn(21500)} AUD`, `${fn(96500)} AUD`],
   [P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, '0.00 AUD', '0.00 AUD'], [`${P.proj}.03`, 'UV reactors and controls', `${fn(190000)} AUD`, '0.00 AUD', '0.00 AUD']];
 const S1 = {
   b:[
-    ct(1, [{t:'Items (1)', table:{cols:['Item', 'Short text', 'Material group', 'Target value'], rows:[['10', {v:'Civil works, lump sum', s:'typed'}, {v:'General services', s:'guess'}, `${fn(TOTAL)} AUD`]]}},
+    ct(1, [{t:'Items (1)', table:{cols:['Item', 'Short text', 'Material group', 'Net price'], rows:[['10', {v:'Civil works, lump sum', s:'typed'}, {v:'General services', s:'guess'}, `${fn(TOTAL)} AUD`]]}},
       {t:'Header note', fields:[fld('Note', 'Milestones and values: see the signed contract PDF', 'typed')]}], {hit:'s0r0',
       cap:'The contract is in SAP as one line for the whole job. The five milestones and their values live only in the signed PDF.'}),
     {v:'list', title:'UV civil works · milestone tracker.xlsx', cols:['Milestone', 'Value', 'Claimed', 'Left'],
@@ -684,17 +685,17 @@ const S1 = {
   ],
   a:[
     {v:'lr', title:'Manage Purchase Contracts', filters:[{label:'Supplier', value:`${P.sup} ${P.supTxt}`, s:'typed'}, {label:'Purchasing group', value:P.pg, s:'cat'}, {label:'Status', value:'Released', s:'cat'}],
-      table:{title:'Purchase Contracts (1)', cols:['Contract', 'Description', 'Validity', 'Target value', 'Status'], rows:[[P.oa, esc(P.oaTxt), `${P.from} to ${P.to}`, `${fn(TOTAL)} AUD`, 'Released']]}, type:1, hit:'tr0',
-      cap:`The contracts officer finds the contract signed with ${P.supTxt} on ${P.signed}. It was created in Manage Purchase Contracts when the tender was awarded.`},
+      table:{title:'Purchase Contracts (1)', cols:['Contract', 'Description', 'Validity', 'Target value', 'Status'], rows:[[P.oa, esc(P.oaTxt), VALID, `${fn(TOTAL)} AUD`, 'Released']]}, type:1, hit:'tr0',
+      cap:`The contracts officer finds the contract signed with ${P.supTxt} on ${P.signed}. It was created in Manage Purchase Contracts when the tender was awarded, and approved there before anyone signed.`},
     ct(0, [{t:'General Information', fields:ctGen}], {hit:'s0f3',
-      cap:`The header carries the whole price: ${fn(TOTAL, 0)} AUD, valid from ${P.from} to ${P.to}. Nothing about it needs pricing again on the PO.`}),
+      cap:`A value contract: the header caps it at ${fn(TOTAL, 0)} AUD. It is valid from the day it was signed, so the PO can name it in December; the work starts on ${P.from}.`}),
     ct(1, [{t:`Items (${M.length})`, table:ctItems(-1)}], {hit:'s0r2',
-      cap:'Each milestone is its own contract item: product type Service, material group SRV-CIVL and a target value. These are the items the limit lines will point to.'}),
+      cap:'Each milestone is its own contract item: product type Service, material group SRV-CIVL, a quantity of 1 and the milestone price as net price. The entry sheet takes its price from here.'}),
     ct(3, [{t:'Attachments (2)', files:[{n:`${P.oa} signed contract.pdf`, meta:`Signed ${P.signed} · GOS attachment`}, {n:`${P.oa} schedule of milestones.pdf`, meta:`Signed ${P.signed} · GOS attachment`}]}], {hit:'s0file1',
       cap:'The signed contract and its milestone schedule stay attached, so anyone looking at the contract sees the source of each item.'}),
     {v:'list', title:`${PB} · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
       rows:pbRows(`${fn(21500)} AUD`), hit:'r2', chip:`Budget ${fn(P.budget, 0)} AUD on ${P.wbs}, nothing committed yet`,
-      note:`The civil works are charged to WBS element ${P.wbs} and capitalised through G/L ${P.gl} ${P.glTxt}.`,
+      note:`The civil works are charged to WBS element ${P.wbs} on G/L ${P.gl} ${P.glTxt}. Month-end settlement moves the cost on to assets under construction, G/L ${P.aucGl}.`,
       cap:'The contract does not commit budget. The purchase order in stage 3 does, milestone by milestone, and so does the requisition if Controlling is set up that way.'}
   ]
 };
@@ -703,23 +704,24 @@ const S1 = {
 function casesNav(st, CASES){
   return `<nav class="sc-cases" aria-label="Cases">${CASES.map(c => { const j = 'abc'.indexOf(c[0].toLowerCase()); return `<button type="button" class="sc-case" data-st="${st}" data-case="${j}"${j === S.case ? ' aria-current="true"' : ''}><small>Case ${c[0]}</small><b>${esc(c[1])}</b></button>`; }).join('')}</nav>`;
 }
+const APPROVERS = 'The project manager agrees first, then the department head and the Chief Financial Officer approve in My Inbox: at this value Tavrell\'s limits go all the way up.';
 const CASES = [['A', 'One limit line per milestone'], ['B', 'One limit line for the contract']];
 const PR_TABS = ['General Information', 'Notes', 'Items', 'Limit Items', 'Attachment', 'Approval Details'];
 const LIM_TABS = ['General Information', 'Requisition Period', 'Document Flow Indicator', 'Account Assignment', 'Contact Information', 'Delivery Address', 'Notes', 'Attachment'];
 const PR_DESC = `UV building civil works, ${P.oa}`;
-const prNew = {t:'New Purchase Requisition', sub:`${PR_DESC} · Purchase Requisition (NB)`};
+const prNew = {t:'New Purchase Requisition', sub:`${PR_DESC} · Document type NBS`};
 const prTile = cap => ({v:'home', title:'Home · project engineer', items:[{k:'prof', label:'Manage Purchase Requisition Professional'}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'pb', label:'Project Builder'}], hit:'prof', cap});
 const prHdr = (lim, extra) => Object.assign({v:'op', title:'Manage Purchase Requisition Professional', head:prNew, tabs:PR_TABS, tab:0,
-  secs:[{fields:[fld('Purchase requisition description', PR_DESC, 'typed'), fld('Document type', 'Purchase Requisition (NB)', 'cat'), fld('Automatic source determination', 'No', 'cat')]},
+  secs:[{fields:[fld('Purchase requisition description', PR_DESC, 'typed'), fld('Document type', 'NBS, released as a whole', 'typed'), fld('Automatic source determination', 'No', 'cat')]},
     {t:'Limit Items (0)', btns:['Create'], empty:'No items available.'}], foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', type:1}, extra);
 const limGen = (desc, v, st) => [fld('Product type group', 'Service (2)', 'cat'), fld('Item category', 'Enhanced Limits', 'cat'), fld('Plant *', '1201', st),
   fld('Account assignment category', 'Project (P)', st), fld('Item description', desc, st), fld('Overall limit', `${fn(v)} AUD`, st), fld('Expected value', `${fn(v)} AUD`, st),
-  fld('Material group', `${P.mg} ${P.mgTxt}`, st), fld('Desired vendor', `${P.sup} ${P.supTxt}`, st), fld('Purchase contract', P.oa, st)];
+  fld('Material group', `${P.mg} ${P.mgTxt}`, st), fld('Purchase contract', P.oa, st), fld('Fixed supplier', `${P.sup} ${P.supTxt}`, 'cat')];
 const limItem = (no, desc, v, extra) => Object.assign({v:'op', title:'Purchase Requisition Item', head:{t:`${no} · ${desc}`, sub:`Purchase Requisition / Item ${no} · Enhanced limit`}, tabs:LIM_TABS, tab:0,
   secs:[{t:'General Information', fields:limGen(desc, v, 'typed')}], type:1, hit:'s0f6'}, extra);
 const limAcct = (no, desc, v, extra) => Object.assign({v:'op', title:'Account Assignment', head:{t:'1', sub:`Purchase Requisition / Item ${no} / Account assignment 1`}, tabs:['General Information'], tab:0,
-  secs:[{t:'General Information', fields:[fld('WBS element', `${P.wbs} ${P.wbsTxt}`, 'typed'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat'), fld('Profit center', 'PC-WATER-AU', 'cat'),
-    fld('Distribution (%)', '100.0', 'cat'), fld('Net order value', `${fn(v)} AUD`, 'cat'), fld('Controlling area', '1000 Tavrell', 'cat')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply', type:1}, extra);
+  secs:[{t:'General Information', fields:[fld('WBS element', `${P.wbs} ${P.wbsTxt}`, 'typed'), fld('G/L account', `${P.gl} ${P.glTxt}`, 'cat'), fld('Profit center', 'PC-WAT-AU', 'cat'),
+    fld('Distribution (%)', '100.0', 'cat'), fld('Net order value', `${fn(v)} AUD`, 'cat'), fld('Controlling area', 'TG00 Tavrell', 'cat')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply', type:1}, extra);
 const limPeriod = (no, desc, extra) => Object.assign({v:'op', title:'Purchase Requisition Item', head:{t:`${no} · ${desc}`, sub:`Purchase Requisition / Item ${no} · Enhanced limit`}, tabs:LIM_TABS, tab:1,
   secs:[{t:'Requisition Period', fields:[fld('Start date', P.from, 'typed'), fld('End date', P.to, 'typed')]},
     {t:'Document Flow Indicator', fields:[fld('Goods receipt is expected', 'Yes', 'cat'), fld('Invoice receipt is expected', 'Yes', 'cat')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply', type:1}, extra);
@@ -727,21 +729,21 @@ const limTable = rows => ({cols:['Item', 'Description', 'Material group', 'Expec
 const prDone = (rows, extra) => Object.assign({v:'op', title:'Manage Purchase Requisition Professional', head:prNew, tabs:PR_TABS, tab:3,
   secs:[{t:`Limit Items (${rows.length})`, table:limTable(rows)}], foot:{note:'Draft updated', btns:['Create', 'Discard Draft']}, hit:'Create', chip:`Purchase requisition ${P.pr} created`}, extra);
 const mRow = m => [m.i, esc(m.t), P.mg, `${fn(m.v)} AUD`, `${fn(m.v)} AUD`, P.wbs];
-const B_DESC = `${P.oaTxt}, M1 to M${M.length}`;
+const B_DESC = `UV building civil works, M1 to M${M.length}`;
 
 const OLD = {pr:'10043802', po:'4500016915', lines:146};
 const oldRows = [['10', 'Civil works stage 1', '250,000 AU', '1.00 AUD'], ['20', 'Survey and set-out', '18,400 AU', '1.00 AUD'], ['30', 'Variation 1, rock excavation', '36,000 AU', '1.00 AUD'],
   ['…', '…', '…', '…'], ['1450', 'Traffic control, March', '22,250 AU', '1.00 AUD'], ['1460', 'Civil works stage 3', '410,000 AU', '1.00 AUD']];
 const S2L = [
-  {v:'op', title:'Manage Purchase Requisition Professional', head:{t:`Purchase Requisition ${OLD.pr}`, sub:'Northgate UV upgrade, all works · Purchase Requisition (NB)', btns:['Edit']}, tabs:PR_TABS, tab:2,
+  {v:'op', title:'Manage Purchase Requisition Professional', head:{t:`Purchase Requisition ${OLD.pr}`, sub:'Northgate UV upgrade, all Brindlewood jobs · Document type NB', btns:['Edit']}, tabs:PR_TABS, tab:2,
     secs:[{t:`Items (${OLD.lines})`, btns:['Create'], table:{cols:['Item', 'Description', 'Quantity', 'Valuation price'], rows:oldRows}}], hit:'Create',
-    cap:`The habit: one requisition for the whole project, opened again whenever a new piece of work comes up. It already holds ${OLD.lines} lines, each a quantity of dollars at 1.00 AUD.`},
+    cap:`The habit: one requisition for everything Brindlewood does on the project, opened again whenever a new job comes up. It already holds ${OLD.lines} lines, each a quantity of dollars at 1.00 AUD.`},
   {v:'op', title:'Purchase Requisition Item', head:{t:'1470 · Civil works stage 4', sub:`Purchase Requisition ${OLD.pr} / Item 1470`}, tabs:['General Information', 'Quantity and Date', 'Valuation', 'Account Assignment'], tab:0, type:1,
     secs:[{t:'General Information', fields:[fld('Item description', 'Civil works stage 4, see contract', 'typed'), fld('Material group', 'General services', 'guess'), fld('Quantity', '190,000 AU', 'guess'),
       fld('Valuation price', '1.00 AUD per AU', 'guess'), fld('WBS element', P.wbs, 'typed'), fld('Delivery date', '30 Sep 2027', 'typed')]}], foot:{note:'Draft updated', btns:['Apply', 'Cancel']}, hit:'Apply',
     cap:'Line 1470 is the next milestone, typed as 190,000 units at 1.00 AUD. Nothing on it links to the contract or says which milestone it is, apart from the description.'},
   {v:'list', title:`Requisition ${OLD.pr} and PO ${OLD.po} · what the line count does`, cols:['', 'Then', 'Now'],
-    rows:[['Lines on the requisition', '1', String(OLD.lines + 1)], ['Lines on the PO', '1', String(OLD.lines)], ['Approvals of the PO', '1', 'Can restart with each change'], ['Contract the PO belongs to', 'One', 'Several, mixed']],
+    rows:[['Lines on the requisition', '1', String(OLD.lines + 1)], ['Lines on the PO', '1', String(OLD.lines)], ['Approvals of the PO', '1', 'Can restart with each change'], ['Contracts and jobs its lines belong to', 'One', 'Several, mixed']],
     note:'The purchasing officer adds each new requisition line to the same PO. SAP advice for S/4HANA Cloud Public Edition is to avoid documents with a high number of items (KBAs 3627886 and 3651263), and a long PO history slows invoice entry (KBA 2558275). Both Inferred, not tested, for this system.', hit:'r1', bad:1, chip:`${OLD.lines + 1} lines and growing`,
     cap:'Every addition is another line on the same PO, another round of approval, and a longer PO history for accounts payable to read through.'}
 ];
@@ -749,25 +751,25 @@ const S2A = {
   b:S2L,
   a:[
     prTile(`When the contract is signed on ${P.signed}, the project engineer raises one requisition for it, in Manage Purchase Requisition Professional.`),
-    prHdr(0, {cap:`The header says what the requisition is for: the contract ${P.oa}. Lines go in the Limit Items tab, where Create opens an enhanced limit item.`}),
-    limItem('10', M[0].t, M[0].v, {cap:`Line 10 is milestone 1. Expected value and overall limit are both the milestone value, ${fn(M[0].v, 0)} AUD: the price is agreed, so there is no contingency to hold back. Purchase contract ${P.oa} and the contractor are typed in.`}),
-    limAcct('10', M[0].t, M[0].v, {cap:`Account assignment P: WBS element ${P.wbs}. The G/L account ${P.gl}, assets under construction, comes from the material group, as Tavrell has it set up.`}),
-    limPeriod('10', M[0].t, {cap:`The requisition period runs for the whole contract, ${P.from} to ${P.to}, so a late claim on an early milestone still fits inside it.`}),
+    prHdr(0, {cap:`The header says what the requisition is for: the contract ${P.oa}. Document type NBS is released as a whole, so the approver sees one figure for the contract, not five smaller ones. Lines go in the Limit Items tab.`}),
+    limItem('10', M[0].t, M[0].v, {cap:`Line 10 is milestone 1. Expected value and overall limit are both the milestone value, ${fn(M[0].v, 0)} AUD: the price is agreed, so there is no contingency to hold back. Purchase contract ${P.oa} is typed in, and the contractor follows from it.`}),
+    limAcct('10', M[0].t, M[0].v, {cap:`Account assignment P: WBS element ${P.wbs}. The G/L account ${P.gl}, a cost account for capital works, comes from the material group, as Tavrell has it set up.`}),
+    limPeriod('10', M[0].t, {cap:`The requisition period runs for the whole contract, ${P.from} to ${P.to}, so a late claim on an early milestone still fits inside it. Work after that date needs the period extended first (stage 8).`}),
     prDone(M.map(mRow), {cap:`The other four milestones go in the same way; only the description and the value change. Five lines, ${fn(TOTAL, 0)} AUD in all, raised once. A later variation goes on the contract first, then on the PO as its own line (stage 5).`}),
     {v:'list', title:`Requisition ${P.pr} · ${PR_DESC}`, cols:['Line', 'Milestone', 'Value', 'Contract'], rows:M.map(m => [m.i, esc(m.t), `${fn(m.v)} AUD`, P.oa]),
       note:`One requisition, one contract, ${M.length} lines that match the contract's milestone items. Nothing gets added to it later.`, hit:'r4', chip:'Off to approval',
-      cap:'Each line can be approved, and later claimed and tracked, as its own milestone.'},
+      cap:'Each line can later be claimed and tracked as its own milestone.'},
     {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
       items:[fld('Requested by', 'Project engineer'), fld('Items', '5 limit lines'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
       btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
-      cap:`The program manager for capital works, the approver for this WBS, approves in My Inbox. Requisitions can be approved line by line, so an approver could hold back a single milestone.`}
+      cap:`${APPROVERS} The requisition is released as a whole, so the ${fn(TOTAL, 0)} AUD is approved as one figure, however many lines it has.`}
   ]
 };
 const S2B = {
   b:S2L,
   a:[
     prTile(`When the contract is signed on ${P.signed}, the project engineer raises one requisition for it, in Manage Purchase Requisition Professional.`),
-    prHdr(0, {cap:`The header names the contract ${P.oa}. Create in the Limit Items tab opens an enhanced limit item.`}),
+    prHdr(0, {cap:`The header names the contract ${P.oa}. Document type NBS is released as a whole. Create in the Limit Items tab opens an enhanced limit item.`}),
     limItem('10', B_DESC, TOTAL, {cap:`One line for the whole contract: expected value and overall limit are both ${fn(TOTAL, 0)} AUD. The milestones stay on the contract, so the line only needs to name it.`}),
     limAcct('10', B_DESC, TOTAL, {cap:`Account assignment P: WBS element ${P.wbs}, with G/L ${P.gl} from the material group.`}),
     limPeriod('10', B_DESC, {cap:`The requisition period is the contract's: ${P.from} to ${P.to}.`}),
@@ -778,7 +780,7 @@ const S2B = {
     {v:'inbox', title:'My Inbox · Purchase requisitions (1)', list:[{label:`Purchase requisition ${P.pr}`, sub:`${PR_DESC} · ${fn(TOTAL)} AUD`}],
       items:[fld('Requested by', 'Project engineer'), fld('Items', '1 limit line'), fld('Value', `${fn(TOTAL)} AUD`), fld('Account assignment', `WBS ${P.wbs}`), fld('Contract', P.oa)],
       btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
-      cap:`The program manager for capital works, the approver for this WBS, approves in My Inbox. One line, one decision, for the whole contract value.`}
+      cap:`${APPROVERS} One line, one figure, for the whole contract value.`}
   ]
 };
 
@@ -786,9 +788,9 @@ const PO_DATE = '16 Dec 2026';
 const tv = (v, st) => `<span class="ms-v ${st}">${esc(v)}</span>`;
 const meOverview = (rows, cap) => ({v:'list', title:`Create Purchase Order - Advanced (ME21N) · document overview · requisitions for ${P.pg}`, cols:['Requisition', 'Item', 'Description', 'Value'],
   rows, hit:'r0', cap});
-const poItemCols = ['Item', 'I', 'Short text', 'Qty', 'Expected value', 'Overall limit', 'Contract item'];
+const poItemCols = ['Item', 'I', 'Short text', 'Expected value', 'Overall limit', 'Contract item'];
 const poItems = (lines, ci, extra) => Object.assign({v:'list', title:`Create Purchase Order - Advanced (ME21N) · Standard PO · ${P.supTxt} · item overview`, cols:poItemCols,
-  rows:lines.map((l, j) => [l.i, 'E', esc(l.t), '0', fn(l.v), fn(l.v), ci ? ci(l, j) : '']), hit:'r0'}, extra);
+  rows:lines.map((l, j) => [l.i, 'E', esc(l.t), fn(l.v), fn(l.v), ci ? ci(l, j) : '']), hit:'r0'}, extra);
 const limTab = (l, ciVal, st) => ({v:'form', two:1, title:`Create Purchase Order - Advanced (ME21N) · Item ${l.i} · tab Enhanced Limits`, items:[
   fld('Overall limit', `${fn(l.v)} AUD`, 'cat'), fld('Expected value', `${fn(l.v)} AUD`, 'cat'), fld('Consumption value', '0.00 AUD', 'cat'),
   fld('Contract for Limit', P.oa, 'cat'), fld('Contract Item for Limit', ciVal, ciVal ? st : ''), fld('Material group', `${P.mg} ${P.mgTxt}`, 'cat'),
@@ -804,30 +806,30 @@ const pbCommit = cap => ({v:'list', title:`${PB} · ${P.proj} ${P.projTxt}`, col
 
 const S3L = [
   {v:'lr', title:'Manage Purchase Orders', filters:[{label:'Purchase order', value:OLD.po, s:'typed'}], table:{title:'Purchase Orders (1)', cols:['Purchase order', 'Supplier', 'Items', 'Status'],
-    rows:[[OLD.po, 'Several contractors', String(OLD.lines), 'Sent']]}, type:1, hit:'tr0',
-    cap:`Requisition line 1470 lands with the purchasing officer, who opens the project's one PO, ${OLD.po}. It already has ${OLD.lines} items, some for other contractors.`},
+    rows:[[OLD.po, `${P.sup} ${P.supTxt}`, String(OLD.lines), 'Sent']]}, type:1, hit:'tr0',
+    cap:`Requisition line 1470 lands with the purchasing officer, who opens Brindlewood's one PO for the project, ${OLD.po}. It already has ${OLD.lines} items, for several contracts and odd jobs.`},
   {v:'list', title:`Change Purchase Order (ME22N) · ${OLD.po} · item overview`, cols:['Item', 'I', 'Short text', 'Qty', 'Net price'],
     rows:[['1450', '', 'Traffic control, March', '22,250 AU', '1.00'], ['1460', '', 'Civil works stage 3', '410,000 AU', '1.00'], [tv('1470', 'typed'), '', tv('Civil works stage 4, see contract', 'typed'), tv('190,000 AU', 'guess'), tv('1.00', 'guess')]],
     hit:'r2', bad:1, chip:'Saved. Purchase order back in approval',
     cap:'Item 1470 is adopted from the requisition: 190,000 units at 1.00 AUD. On save the whole PO, all 147 items, can go back into approval, depending on which changes the workflow treats as critical.'},
   {v:'doc', title:`Purchase order ${OLD.po} · change output`, checksT:'What the contractor has to work out',
-    doc:{t:`Purchase order ${OLD.po}, change 23`, lines:['147 items across 9 pages', 'Item 1460: Civil works stage 3 · 410,000 AU', 'Item 1470: Civil works stage 4, see contract · 190,000 AU', 'Items for other contractors on pages 2 to 8']},
-      checks:['Which items are theirs, and which are new', 'Which milestone a line is, from its description', 'What 190,000 "AU" means'], hit:'c2', bad:1, chip:'147 items, 1 relevant',
-    cap:'Every change re-sends a long PO. Units of 1.00 AUD say nothing about the milestone or the contract item, so the contractor reads descriptions.'}
+    doc:{t:`Purchase order ${OLD.po}, change 23`, lines:[`${OLD.lines + 1} items across 9 pages`, 'Item 1460: Civil works stage 3 · 410,000 AU', 'Item 1470: Civil works stage 4, see contract · 190,000 AU', 'Items for other jobs on pages 2 to 8']},
+      checks:['Which items are new, and which have changed', 'Which milestone a line is, from its description', 'What 190,000 "AU" means'], hit:'c2', bad:1, chip:'147 items, 1 relevant',
+    cap:'Tavrell\'s form prints the whole PO on every change. Units of 1.00 AUD say nothing about the milestone or the contract item, so the contractor reads descriptions.'}
 ];
 const S3A = {
   b:S3L,
   a:[
     meOverview(M.map(m => [P.pr, m.i, esc(m.t), `${fn(m.v)} AUD`]),
       `The purchasing officer opens Create Purchase Order - Advanced. The document overview lists requisition ${P.pr} with its ${M.length} lines, and the whole requisition is adopted at once.`),
-    poItems(M, null, {cap:`${M.length} items with item category E: quantity 0, expected value and overall limit copied from the requisition. There is no price to type, because the contract has settled it.`}),
+    poItems(M, null, {cap:`${M.length} items with item category E: expected value and overall limit copied from the requisition. There is no quantity and no price to type, because the contract has settled them.`}),
     Object.assign(limTab(M[0], '10', 'typed'), {hit:'f4', cap:`On item 10's Enhanced Limits tab, Contract for Limit already reads ${P.oa}, from the requisition. The purchasing officer adds Contract Item for Limit 10, milestone 1. The material group is the same as on the contract item.`}),
     poItems(M, l => tv(l.i, 'typed'), {hit:'r4', chip:`Purchase order ${P.po} created, sent for approval`,
       cap:`Items 20 to 50 get contract items 20 to 50 in the same way. Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
-      items:[fld('Supplier', P.supTxt), fld('Items', '5 limit items'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Budget check', `Passed, ${Math.round(TOTAL / P.budget * 100)}%`)],
+      items:[fld('Supplier', P.supTxt), fld('Items', '5 limit items'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Account assignment', `WBS ${P.wbs}`)],
       btns:['Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
-      cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, under the warning level. The approver sees the whole contract once and approves.`},
+      cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, ${Math.round(TOTAL / P.budget * 100)}%, under the warning level. The same approvers as on the requisition see the whole contract once.`},
     opHome(`Approved on ${PO_DATE}. Before it is sent, the purchasing officer uses Output Preview in Manage Purchase Orders to see what Brindlewood will receive.`),
     outDoc(M.map(m => `Item ${m.i}: ${m.t} · contract item ${m.i}`),
       `Tavrell's form prints one line per milestone with its contract item, and no values. The supplier already has the prices in the signed contract.`),
@@ -839,14 +841,14 @@ const S3B = {
   a:[
     meOverview([[P.pr, '10', esc(B_DESC), `${fn(TOTAL)} AUD`]],
       `The purchasing officer opens Create Purchase Order - Advanced and adopts requisition ${P.pr}: one line.`),
-    poItems([B_LINE], null, {cap:`One item with item category E: quantity 0, expected value and overall limit ${fn(TOTAL, 0)} AUD. No price to type.`}),
+    poItems([B_LINE], null, {cap:`One item with item category E, expected value and overall limit ${fn(TOTAL, 0)} AUD. No quantity and no price to type.`}),
     Object.assign(limTab(B_LINE, '', ''), {hit:'f3', cap:`Contract for Limit reads ${P.oa}. Contract Item for Limit stays empty on purpose: the entry sheet picks the milestone's contract item at each claim.`}),
     poItems([B_LINE], () => '(empty)', {hit:'r0', chip:`Purchase order ${P.po} created, sent for approval`,
       cap:`Saved, the PO goes through approval once, for ${fn(TOTAL, 0)} AUD in one figure.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po}`, sub:`${P.supTxt} · ${fn(TOTAL)} AUD`}],
-      items:[fld('Supplier', P.supTxt), fld('Items', '1 limit item'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Budget check', `Passed, ${Math.round(TOTAL / P.budget * 100)}%`)],
+      items:[fld('Supplier', P.supTxt), fld('Items', '1 limit item'), fld('Net value', `${fn(TOTAL)} AUD`), fld('Contract', P.oa), fld('Account assignment', `WBS ${P.wbs}`)],
       btns:['Reject', 'Approve'], hit:'Approve', chip:`Approved on ${PO_DATE}`,
-      cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, under the warning level. The approver sees the whole contract once and approves.`},
+      cap:`Before the PO could be saved, budget availability control checked ${P.wbs}: ${fn(TOTAL, 0)} of ${fn(P.budget, 0)} AUD, ${Math.round(TOTAL / P.budget * 100)}%, under the warning level. The same approvers as on the requisition see the whole contract once.`},
     opHome(`Approved on ${PO_DATE}. Output Preview in Manage Purchase Orders shows what Brindlewood will receive.`),
     outDoc([`Item 10: ${B_DESC}`],
       'One line naming the contract and the milestones it covers, and no value. The milestones and their prices are in the signed contract.'),
@@ -873,10 +875,10 @@ const sesSaved = (c, po, row, cap) => ({v:'op', title:SES_T, head:{t:`Service En
   hit:'Accept', chip:`Accepted: goods receipt ${c.mdoc} posted · Automatically Approved`, cap});
 const C1A = {txt:C1.m.t, po:P.po, poi:'10', period:C1.period, qty:'1 EA', price:`${fn(C1.m.v)} AUD, from contract item 10`, value:`${fn(C1.m.v)} AUD`, ci:`${P.oa} / 10`};
 const S4L = [
-  sesHome(`Brindlewood sends claim ${CL.inv} for "civil works stage 4", ${fn(CL.v + CL.rock, 0)} AUD: ${fn(CL.v, 0)} for the milestone and ${fn(CL.rock, 0)} for extra rock. The project engineer records it against the project's one PO.`),
-  sesNew(CL.name, CL.inv, OLD.po, {cap:`Name, invoice number and PO ${OLD.po}, the same PO every contractor on the project is on.`}),
-  sesAdd(`Add > Item from Purchase Order · ${OLD.po} · ${OLD.lines + 1} items`, [['1440', 'Electrical tie-in, Voltreach · 0 AU open'], ['1450', 'Traffic control, March · 22,250 AU open'], ['1460', 'Civil works stage 3 · 0 AU open'], ['1470', 'Civil works stage 4, see contract · 190,000 AU open']], 3,
-    {cap:`The engineer scrolls through ${OLD.lines + 1} items, several contractors', and finds 1470 by its description.`}),
+  sesHome(`Brindlewood sends claim ${CL.inv} for "civil works stage 4", ${fn(CL.v + CL.rock, 0)} AUD: ${fn(CL.v, 0)} for the milestone and ${fn(CL.rock, 0)} for extra rock. The project engineer records it against Brindlewood's one PO.`),
+  sesNew(CL.name, CL.inv, OLD.po, {cap:`Name, invoice number and PO ${OLD.po}, the same PO as every other Brindlewood job on the project.`}),
+  sesAdd(`Add > Item from Purchase Order · ${OLD.po} · ${OLD.lines + 1} items`, [['1440', 'Crane hire, pump lift · 0 AU open'], ['1450', 'Traffic control, March · 22,250 AU open'], ['1460', 'Civil works stage 3 · 0 AU open'], ['1470', 'Civil works stage 4, see contract · 190,000 AU open']], 3,
+    {cap:`The engineer scrolls through ${OLD.lines + 1} items from several jobs and finds 1470 by its description.`}),
   sesItemE({txt:'Civil works stage 4, see contract', po:OLD.po, poi:'1470', period:CL.period, qty:'190,000 AU', qs:'guess', price:'1.00 AUD', ps:'guess', value:`${fn(CL.v)} AUD`},
     {cap:'Quantity is the dollar amount: 190,000 units at 1.00 AUD. A part claim would be another number of units, and nothing on the line says which milestone or contract item it is.'}),
   Object.assign(sesSaved(CL, OLD.po, ['10', '1470', '', '190,000 AU', `${fn(CL.v)} AUD`], `Item 1470 has no room for the ${fn(CL.rock, 0)} AUD of rock, so it goes on item 1450, traffic control, which still has units left. Create, then Accept.`), {
@@ -898,11 +900,11 @@ const S4A = {
       {cap:`Add > Item from Purchase Order lists the ${M.length} milestone items. The engineer picks item 10, milestone 1.`}),
     sesItemE(Object.assign({info:`Contract item 10 sets the price. Overall limit of PO item 10: ${fn(C1.m.v)} AUD.`}, C1A),
       {cap:`The contract item comes from PO item 10, and with it the price: one milestone, ${fn(C1.m.v, 0)} AUD. The engineer types the dates and a quantity of 1. The WBS element comes from the PO.`}),
-    sesSaved(C1, P.po, ['10', '10', `${P.oa} / 10`, '1 EA', `${fn(C1.m.v)} AUD`], 'Create, then Accept. Tavrell has no approval workflow on entry sheets, so the goods receipt posts to the WBS element straight away.'),
+    sesSaved(C1, P.po, ['10', '10', `${P.oa} / 10`, '1 EA', `${fn(C1.m.v)} AUD`], 'Create, then Accept. Tavrell has no approval workflow on entry sheets, so the goods receipt posts to the WBS element straight away. Nobody else checks it: see the note on control below.'),
     consA([C1.m.v], `On the PO, item 10 is now fully consumed and items 20 to 50 are untouched. The PO itself shows what is left of each milestone.`),
     sesItemE({txt:C2.m.t, po:P.po, poi:'20', period:'1 Mar 2027 to 28 Apr 2027', qty:'1 EA', price:`${fn(C2.claim)} AUD`, ps:'typed', value:`${fn(C2.claim)} AUD`, ci:`${P.oa} / 20`, info:'Only if the PO item allows price changes on the entry sheet (2025 FPS01).', warn:1},
       {bad:1, chip:`Error: value exceeds the overall limit of item 20 (${fn(C2.m.v)} AUD)`,
-      cap:`In April Brindlewood claims ${fn(C2.claim, 0)} AUD for milestone 2, worth ${fn(C2.m.v, 0)}. Without Price Change in SES the contract price holds; with it, the overall limit of item 20 stops the claim. Expected value equals the limit, so there is no headroom: the extra ${fn(C2.claim - C2.m.v, 0)} AUD is a variation, which stage 5 deals with.`})
+      cap:`In April Brindlewood claims ${fn(C2.claim, 0)} AUD for milestone 2, worth ${fn(C2.m.v, 0)}. Without Price Change in SES the contract price holds; with it, the overall limit of item 20 stops the claim. Expected value equals the limit, so there is no headroom: the extra ${fn(C2.claim - C2.m.v, 0)} AUD is a variation. Tavrell keeps one entry sheet per invoice, so the whole claim waits for it (stage 5).`})
   ]
 };
 const S4B = {
@@ -930,9 +932,9 @@ const S5_SES = {name:'M2 excavation and foundations, Apr 2027', inv:C2.inv, ses:
 const pbSpend = (bud, cap, extra) => Object.assign({v:'list', title:`${PB} · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
   rows:[[P.proj, esc(P.projTxt), `${fn(1480000)} AUD`, `${fn(118000 - 96500 + bud - SPENT)} AUD`, `${fn(96500 + SPENT)} AUD`], [`${P.proj}.01`, 'Design and approvals', `${fn(140000)} AUD`, `${fn(118000 - 96500)} AUD`, `${fn(96500)} AUD`],
     [P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv(`${fn(bud - SPENT)} AUD`, 'cat'), tv(`${fn(SPENT)} AUD`, 'cat')]], hit:'r2', cap}, extra);
-const ctVar = (rows, hdr, cap, extra) => ct(1, [{t:`Items (${rows.length})`, table:{cols:['Item', 'Short text', 'Material group', 'Target value'], rows}},
-  {t:'Header', fields:[fld('Target value (header)', `${fn(hdr)} AUD`, 'typed'), fld('Variation reference', V.ref, 'typed')]}], Object.assign({head:Object.assign({}, ctHead, {btns:['Save', 'Cancel']}), hit:'Save', chip:`Contract ${P.oa} saved, version 2`, cap}, extra));
-const ctRowsBase = M.map(m => [m.i, esc(m.t), P.mg, `${fn(m.v)} AUD`]);
+const ctVar = (rows, hdr, cap, extra) => ct(1, [{t:`Items (${rows.length})`, table:{cols:['Item', 'Short text', 'Target qty', 'Net price (AUD)'], rows}},
+  {t:'Header', fields:[fld('Target value (header)', `${fn(hdr)} AUD`, 'typed'), fld('Our reference', V.ref, 'typed')]}], Object.assign({head:Object.assign({}, ctHead, {btns:['Save', 'Cancel']}), hit:'Save', chip:`Contract ${P.oa} saved, sent for approval`, cap}, extra));
+const ctRowsBase = M.map(m => [m.i, esc(m.t), '1 EA', fn(m.v)]);
 const me22 = (items, extra) => Object.assign({v:'form', two:1, title:`Change Purchase Order (ME22N) · ${P.po} · tab Enhanced Limits`, items, type:1}, extra);
 const consA5 = (rows, cap, extra) => Object.assign({v:'list', title:`Display Purchase Order (ME23N) · ${P.po} · enhanced limit values per item`, cols:['Item', 'Short text', 'Overall limit', 'Consumed', 'Remaining'], rows, hit:'r1', cap}, extra);
 const aRows = withV => [...M.map((m, j) => { const u = j === 0 || (j === 1 && withV) ? m.v : 0; return [m.i, esc(m.t), fn(m.v), u ? fn(u) : '0.00', fn(m.v - u)]; }),
@@ -954,18 +956,18 @@ const S5L = [
 const S5A = {
   b:S5L,
   a:[
-    consA5(aRows(false), `In May the project manager opens PO ${P.po}. Item 10 is used up. Item 20 still shows nothing consumed: the limit stopped the whole ${fn(C2.claim, 0)} AUD claim in stage 4, because it is ${fn(V.v, 0)} AUD over the milestone.`,
+    consA5(aRows(false), `In May the project manager opens PO ${P.po}. Item 10 is used up. Item 20 still shows nothing consumed: the ${fn(C2.claim, 0)} AUD claim stopped in stage 4, because it is ${fn(V.v, 0)} AUD over the milestone. The engineer has passed it to the contracts officer as a variation.`,
       {chip:`Claim of ${fn(C2.claim, 0)} AUD waiting on a variation`}),
-    ctVar([...ctRowsBase, [{v:V.i, s:'typed'}, {v:V.t, s:'typed'}, P.mg, {v:`${fn(V.v)} AUD`, s:'typed'}]], TOTAL + V.v,
-      `Brindlewood's variation for extra rock is agreed on ${V.date}. The contracts officer adds contract item 60, ${fn(V.v, 0)} AUD, and raises the header target to ${fn(TOTAL + V.v, 0)}. The contract stays the source of truth.`, {hit:'s0r5'}),
+    ctVar([...ctRowsBase, [{v:V.i, s:'typed'}, {v:V.t, s:'typed'}, {v:'1 EA', s:'typed'}, {v:fn(V.v), s:'typed'}]], TOTAL + V.v,
+      `The project manager agrees Brindlewood's variation for extra rock on ${V.date}. The contracts officer adds contract item 60, ${fn(V.v, 0)} AUD, and raises the header target to ${fn(TOTAL + V.v, 0)}. The changed contract goes through Tavrell's contract approval, so nobody can change a price alone.`, {hit:'s0r5'}),
     me22([fld('Item', `${V.i} (new, item category E)`, 'typed'), fld('Short text', V.t, 'typed'), fld('Overall limit', `${fn(V.v)} AUD`, 'typed'), fld('Expected value', `${fn(V.v)} AUD`, 'typed'),
-      fld('Contract for Limit', P.oa, 'cat'), fld('Contract Item for Limit', V.i, 'typed'), fld('Account assignment', `Project (P) · ${P.wbs}`, 'cat'), fld('Material group', `${P.mg} ${P.mgTxt}`, 'cat')],
+      fld('Contract for Limit', P.oa, 'typed'), fld('Contract Item for Limit', V.i, 'typed'), fld('Account assignment', `Project (P) · ${P.wbs}`, 'typed'), fld('Performance period', `${P.from} to ${P.to}`, 'typed'), fld('Material group', `${P.mg} ${P.mgTxt}`, 'typed')],
       {hit:'f5', chip:`Saved. Purchase order ${P.po} sent for approval (+${fn(V.v, 0)} AUD)`,
-      cap:`The purchasing officer adds PO item 60 for the variation, pointing to contract item 60. The PO value goes up by ${fn(V.v, 0)} AUD, so the approver sees the variation before it is paid.`}),
+      cap:`The purchasing officer adds PO item 60 for the variation, pointing to contract item 60. The period goes back to ${P.from}, because the rock was dug in March and April. The PO value goes up by ${fn(V.v, 0)} AUD, so the approver sees the variation before it is paid.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po} · change`, sub:`${P.supTxt} · +${fn(V.v)} AUD`}],
-      items:[fld('Variation', V.ref), fld('Change', `+${fn(V.v)} AUD`), fld('New net value', `${fn(TOTAL + V.v)} AUD`), fld('Budget check', `Passed, ${Math.round((TOTAL + V.v) / P.budget * 100)}%`)],
+      items:[fld('Supplier', P.supTxt), fld('Items', `6 limit items, new: ${V.i} ${V.t}`), fld('Net value', `${fn(TOTAL + V.v)} AUD (+${fn(V.v)})`), fld('Contract', P.oa)],
       btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
-      cap:`The approver sees the variation as a change of +${fn(V.v, 0)} AUD. Availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
+      cap:`The same approvers see the variation as a change of +${fn(V.v, 0)} AUD. When the change was saved, availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
     Object.assign(sesSaved(S5_SES, P.po, ['20', '20', `${P.oa} / 20`, '1 EA', `${fn(C2.m.v)} AUD`], ''), {
       secs:[{fields:[fld('Supplier invoice', S5_SES.inv), fld('Purchase order', P.po), fld('Supplier', `${P.sup} ${P.supTxt}`)]},
         {t:'Items (2)', table:{cols:['Item', 'PO item', 'Contract item', 'Quantity', 'Value'], rows:[['10', '20', `${P.oa} / 20`, '1 EA', `${fn(C2.m.v)} AUD`], ['20', V.i, `${P.oa} / ${V.i}`, '1 EA', `${fn(V.v)} AUD`]]}}],
@@ -981,27 +983,27 @@ const S5B = {
       table:{title:'Service Entry Sheets (2)', cols:['Entry sheet', 'Contract item', 'Contract value', 'Claimed'], rows:[[C1.ses, `${P.oa} / 10`, fn(C1.m.v), fn(C1.m.v)], [S5_SES.ses, `${P.oa} / 20`, fn(C2.m.v), {v:fn(C2.claim), s:'guess'}]]}, type:1, hit:'tr1', bad:1,
       chip:`Milestone 2 is ${fn(V.v, 0)} AUD over, and nothing stopped it`,
       cap:`In May the project manager checks the entry sheets by contract item. With Price Change in SES on, milestone 2 went through at ${fn(C2.claim, 0)} in stage 4. The PO only shows ${fn(SPENT, 0)} of ${fn(TOTAL, 0)} used.`},
-    ctVar([...ctRowsBase.map((r, j) => j === 1 ? [r[0], r[1], r[2], {v:`${fn(C2.claim)} AUD`, s:'typed'}] : r)], TOTAL + V.v,
-      `The rock variation is agreed on ${V.date}. Because the money is already on contract item 20, the contracts officer raises that item to ${fn(C2.claim, 0)} AUD, and the header to ${fn(TOTAL + V.v, 0)}.`, {hit:'s0r1'}),
+    ctVar([...ctRowsBase.map((r, j) => j === 1 ? [r[0], r[1], r[2], {v:fn(C2.claim), s:'typed'}] : r)], TOTAL + V.v,
+      `The rock variation is agreed on ${V.date}. Because the money is already on contract item 20, the contracts officer raises that item's net price to ${fn(C2.claim, 0)} AUD, and the header to ${fn(TOTAL + V.v, 0)}. The changed contract goes through contract approval, but the claim is already posted, so this only brings the contract into line.`, {hit:'s0r1'}),
     me22([fld('Item', '10', 'cat'), fld('Short text', B_DESC, 'cat'), fld('Overall limit', `${fn(TOTAL + V.v)} AUD (was ${fn(TOTAL, 0)})`, 'typed'), fld('Expected value', `${fn(TOTAL)} AUD`, 'cat'),
       fld('Consumption value', `${fn(SPENT)} AUD`, 'cat'), fld('Contract for Limit', P.oa, 'cat')],
       {hit:'f2', bad:1, chip:'Saved. No new approval: only the overall limit changed',
-      cap:`The purchasing officer raises the overall limit of the single item. Tavrell's workflow does not restart when only the overall limit changes, so nobody approves the ${fn(V.v, 0)} AUD.`}),
+      cap:`The purchasing officer raises the overall limit of the single item. Tavrell's workflow does not restart when only the overall limit changes, so nobody approves the ${fn(V.v, 0)} AUD on the PO.`}),
     me22([fld('Item', '10', 'cat'), fld('Short text', B_DESC, 'cat'), fld('Overall limit', `${fn(TOTAL + V.v)} AUD`, 'typed'), fld('Expected value', `${fn(TOTAL + V.v)} AUD (was ${fn(TOTAL, 0)})`, 'typed'),
       fld('Consumption value', `${fn(SPENT)} AUD`, 'cat'), fld('Contract for Limit', P.oa, 'cat')],
       {hit:'f3', chip:`Saved. Purchase order ${P.po} sent for approval (+${fn(V.v, 0)} AUD)`,
-      cap:`The fix is to raise the expected value as well. The expected value sets the item's net price, so the PO value goes up by ${fn(V.v, 0)} AUD. Tavrell's workflow restarts on a value increase, so the approver sees it.`}),
+      cap:`The fix is to raise the expected value as well. The expected value sets the item's net price, so the PO value goes up by ${fn(V.v, 0)} AUD. Tavrell's workflow restarts on a rise of this size, so the approvers see it.`}),
     {v:'inbox', title:'My Inbox · Purchase orders (1)', list:[{label:`Purchase order ${P.po} · change`, sub:`${P.supTxt} · +${fn(V.v)} AUD`}],
-      items:[fld('Variation', V.ref), fld('Change', `+${fn(V.v)} AUD`), fld('New net value', `${fn(TOTAL + V.v)} AUD`), fld('Budget check', `Passed, ${Math.round((TOTAL + V.v) / P.budget * 100)}%`)],
+      items:[fld('Supplier', P.supTxt), fld('Items', '1 limit item, value raised'), fld('Net value', `${fn(TOTAL + V.v)} AUD (+${fn(V.v)})`), fld('Contract', P.oa)],
       btns:['Reject', 'Approve'], hit:'Approve', chip:'Approved',
-      cap:`The approver sees the variation as a change of +${fn(V.v, 0)} AUD. Availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
-    pbSpend(TOTAL + V.v, `On ${P.wbs}, ${fn(SPENT, 0)} AUD is actual and ${fn(TOTAL + V.v - SPENT, 0)} still committed. The figures match case A, but the variation is approved after it was claimed, not before.`)
+      cap:`The same approvers see the variation as a change of +${fn(V.v, 0)} AUD. When the change was saved, availability control checked the WBS again: ${Math.round((TOTAL + V.v) / P.budget * 100)}% of the budget is now assigned, close to the 90% warning.`},
+    pbSpend(TOTAL + V.v, `On ${P.wbs}, ${fn(SPENT, 0)} AUD is actual and ${fn(TOTAL + V.v - SPENT, 0)} still committed. The figures match case A, but here the variation is approved after its value was received and invoiced, not before.`)
   ]
 };
 
 const GST = .10;
 const TERMS = 21;
-const I1 = {inv:C1.inv, date:'26 Feb 2027', recv:'27 Feb 2027', post:'1 Mar 2027', net:C1.m.v, dp:'481203', doc:'5105600231', due:'19 Mar 2027', run:'19 Mar 2027', pay:'2000006115'};
+const I1 = {inv:C1.inv, date:'26 Feb 2027', recv:'26 Feb 2027', post:'1 Mar 2027', net:C1.m.v, dp:'481203', doc:'5105600231', due:'19 Mar 2027', run:'19 Mar 2027', pay:'2000006115'};
 const I2 = {inv:C2.inv, date:'28 Apr 2027', net:C2.claim, dp:'481380', docA:'5105600297', postA:'10 May 2027', docB:'5105600266', postB:'30 Apr 2027', due:'19 May 2027', run:'18 May 2027'};
 const IL = {inv:CL.inv, date:'24 Sep 2027', net:CL.v + CL.rock, dp:'481457', due:'15 Oct 2027'};
 const gross = n => n * (1 + GST);
@@ -1029,7 +1031,7 @@ const capM1 = [
 ];
 
 const S6L = [
-  capHead(IL, OLD.po, `Brindlewood's invoice ${IL.inv} bills "civil works stage 4": ${fn(IL.net, 0)} AUD plus GST, against the project's one PO, ${OLD.po}. The capture tool reads it.`),
+  capHead(IL, OLD.po, `Brindlewood's invoice ${IL.inv} bills "civil works stage 4": ${fn(IL.net, 0)} AUD plus GST, against Brindlewood's one PO, ${OLD.po}. The capture tool reads it.`),
   capExc(IL, `Amount difference: invoice ${fn(IL.net)} AUD, received on PO item 1470 ${fn(CL.v)} AUD. ${OLD.lines + 1} other items on the PO.`, 'Accounts payable processor',
     `The capture tool cannot tell which of ${OLD.lines + 2} items the invoice belongs to. Item 1470 covers 190,000; the other 15,000 was received on a line called traffic control. The exception goes to an accounts payable processor.`, {chip:'Exception: amount difference'}),
   capExc(IL, 'Forwarded: which PO items does this invoice belong to?', 'Project engineer, by the capture tool\'s workflow',
@@ -1042,9 +1044,9 @@ const S6A = {
     capMatch(I2, [['20', S5_SES.ses, `${P.oa} / 20`, fn(C2.m.v)], [V.i, S5_SES.ses, `${P.oa} / ${V.i}`, fn(V.v)]], I2.docA, I2.postA,
       `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD sat in a goods receipt missing exception until the variation was approved. Once the entry sheet split it across items 20 and 60 on 10 May, the capture tool matched it line for line and posted it.`),
     payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} picks up invoice ${I1.doc} on its due date, net ${TERMS} days, and pays ${fn(payable(I1))} AUD as payment ${I1.pay}: the invoice less ${fn(I1.net * RET)} AUD retention, which stays blocked until close-out. Invoice ${I2.docA}, due ${I2.due}, is paid in the ${I2.run} run.`),
-    poHist([['10', C1.ses, 'Service entry sheet', '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['20', S5_SES.ses, 'Service entry sheet', '10 May 2027', fn(C2.m.v)], ['20', I2.docA, 'Invoice', I2.postA, fn(C2.m.v)],
-      [V.i, S5_SES.ses, 'Service entry sheet', '10 May 2027', fn(V.v)], [V.i, I2.docA, 'Invoice', I2.postA, fn(V.v)]],
-      'Each PO item carries its own short history: one entry sheet and one invoice per milestone or variation.')
+    poHist([['10', C1.mdoc, `Goods receipt, entry sheet ${C1.ses}`, '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['20', S5_SES.mdoc, `Goods receipt, entry sheet ${S5_SES.ses}`, '10 May 2027', fn(C2.m.v)], ['20', I2.docA, 'Invoice', I2.postA, fn(C2.m.v)],
+      [V.i, S5_SES.mdoc, `Goods receipt, entry sheet ${S5_SES.ses}`, '10 May 2027', fn(V.v)], [V.i, I2.docA, 'Invoice', I2.postA, fn(V.v)]],
+      'Each PO item carries its own short history: one goods receipt, from its entry sheet, and one invoice per milestone or variation.')
   ]
 };
 const S6B = {
@@ -1054,37 +1056,37 @@ const S6B = {
     capMatch(I2, [['10', S5_SES.ses, `${P.oa} / 20`, fn(I2.net)]], I2.docB, I2.postB,
       `Invoice ${I2.inv} for ${fn(I2.net, 0)} AUD matches the entry sheet accepted in April, so the capture tool posts it straight through on ${I2.postB}, before the variation is agreed. Nothing raises an exception about the 15,000 over the milestone.`,
       {bad:1, chip:`Invoice ${I2.docB} posted, variation not yet agreed`}),
-    payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} pays invoice ${I1.doc} less 5% retention on its due date, net ${TERMS} days. Invoice ${I2.docB}, due ${I2.due}, is paid in the ${I2.run} run whatever happens to the variation approval.`),
-    poHist([['10', C1.ses, 'Service entry sheet', '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['10', S5_SES.ses, 'Service entry sheet', '30 Apr 2027', fn(I2.net)], ['10', I2.docB, 'Invoice', I2.postB, fn(I2.net)]],
+    payRun([[I1.run, esc(P.supTxt), I1.doc, fn(payable(I1)), I1.pay]], `The payment run on ${I1.run} pays invoice ${I1.doc} less 5% retention on its due date, net ${TERMS} days. Invoice ${I2.docB}, due ${I2.due}, is paid in the ${I2.run} run whatever happens to the variation approval. If the variation is refused, the ${fn(V.v, 0)} AUD has to come back as a supplier credit.`),
+    poHist([['10', C1.mdoc, `Goods receipt, entry sheet ${C1.ses}`, '1 Mar 2027', fn(C1.m.v)], ['10', I1.doc, 'Invoice', I1.post, fn(C1.m.v)], ['10', S5_SES.mdoc, `Goods receipt, entry sheet ${S5_SES.ses}`, '30 Apr 2027', fn(I2.net)], ['10', I2.docB, 'Invoice', I2.postB, fn(I2.net)]],
       'All history sits on item 10. The milestone each line belongs to is on the entry sheet, as its contract item, not on the PO.')
   ]
 };
 
 const RET_TOTAL = (TOTAL + V.v) * RET, RET_HALF = RET_TOTAL / 2;
 const PCOMP = '30 Nov 2027';
-const C5 = {name:'M5 practical completion, Nov 2027', inv:'BWC-INV-1098', ses:'1000004587', mdoc:'5000017803', m:M[4]};
+const C5 = {doc:'5105600472', name:'M5 practical completion, Nov 2027', inv:'BWC-INV-1098', ses:'1000004587', mdoc:'5000017803', m:M[4]};
 const DLP = '30 Nov 2028';
 const AUC = '4000187-0', FA = '1000932-0';
-const closeForm = (items, extra) => Object.assign({v:'form', two:1, title:`Change Purchase Order (ME22N) · ${P.po} · item detail, tab Delivery`, items, type:1}, extra);
+const closeForm = (items, extra) => Object.assign({v:'form', two:1, title:`Change Purchase Order (ME22N) · ${P.po} · item detail, tabs Delivery and Invoice`, items, type:1}, extra);
 const retList = (rows, cap, extra) => Object.assign({v:'lr', title:'Manage Supplier Line Items', filters:[{label:'Supplier', value:`${P.sup} ${P.supTxt}`, s:'typed'}, {label:'Item text', value:'Retention', s:'cat'}],
   table:{title:`Retention by invoice (${rows.length})`, cols:['Invoice', 'Reference', 'Released at completion', 'Still blocked'], rows}, type:1, hit:`tr${rows.length - 1}`, cap}, extra);
-const retRows = docM2 => [[I1.doc, I1.inv, I1.net], [docM2, I2.inv, I2.net], ['5105600364', 'BWC-INV-1067', M[2].v], ['5105600411', 'BWC-INV-1084', M[3].v], ['5105600472', C5.inv, C5.m.v]]
+const retRows = docM2 => [[I1.doc, I1.inv, I1.net], [docM2, I2.inv, I2.net], ['5105600364', 'BWC-INV-1067', M[2].v], ['5105600411', 'BWC-INV-1084', M[3].v], [C5.doc, C5.inv, C5.m.v]]
   .map(([d, inv, net]) => [d, inv, fn(net * RET / 2), {v:fn(net * RET / 2), s:'cat'}]);
-const settle = (cap, extra) => Object.assign({v:'list', title:`Settle Project (CJ88) · WBS ${P.wbs} · settlement history`, cols:['Period', 'Receiver', 'Amount', 'Note'],
-  rows:[['03/2027 to 11/2027', `AUC ${AUC}`, fn(TOTAL + V.v), 'Monthly, as costs post'], [tv('12/2027', 'cat'), tv(`Asset ${FA}`, 'cat'), tv(fn(TOTAL + V.v), 'cat'), 'AUC to the final asset, UV building']], hit:'r1', cap}, extra);
+const settle = (cap, extra) => Object.assign({v:'list', title:`Settle Projects and Networks (CJ88) · WBS ${P.wbs} · what has been settled`, cols:['Fiscal period', 'Receiver', 'Amount', 'Note'],
+  rows:[['009/2027 to 005/2028 (Mar to Nov 2027)', `AUC ${AUC}`, fn(TOTAL + V.v), 'Monthly, as costs post'], [tv('006/2028 (Dec 2027)', 'cat'), tv(`Asset ${FA}`, 'cat'), tv(fn(TOTAL + V.v), 'cat'), 'AUC to the final asset, UV building']], hit:'r1', cap}, extra);
 const pbClose = (cap, extra) => Object.assign({v:'list', title:`${PB} · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
   rows:[[P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv('0.00 AUD', 'cat'), tv(`${fn(TOTAL + V.v)} AUD`, 'cat')]], hit:'r0', chip:`Nothing left committed; ${fn(P.budget - TOTAL - V.v, 0)} AUD of budget can be returned`, cap}, extra);
 const sesM5 = (row, cap) => sesSaved(C5, P.po, row, cap);
 
 const S7L = [
-  {v:'list', title:`Display Purchase Order (ME23N) · ${OLD.po} · items with open quantity`, cols:['Item', 'Short text', 'Ordered', 'Received', 'Open'],
-    rows:[['1180', 'Survey, stage 2', '22,000 AU', '19,850 AU', tv('2,150 AU', 'guess')], ['1450', 'Traffic control, March', '22,250 AU', '22,250 AU', tv('0 AU', 'guess')], ['1460', 'Civil works stage 3', '410,000 AU', '410,000 AU', '0 AU'], ['1490', 'Practical completion', '50,000 AU', '38,600 AU', tv('11,400 AU', 'guess')]],
-    note:'23 items still show units open. Some are real money still owed, some are leftovers, and traffic control has none left because 15,000 AU of rock was received on it.', hit:'r3', bad:1, chip:'23 items open, about 61,400 AU',
-    cap:`At practical completion the project's one PO, now ${OLD.lines + 3} items, has units open on 23 lines. Nobody can say from the PO which of them Brindlewood is still owed.`},
+  {v:'list', title:`Display Purchase Order (ME23N) · ${OLD.po} · ordered against received`, cols:['Item', 'Short text', 'Ordered', 'Received', 'Open'],
+    rows:[['1180', 'Survey, stage 2', '22,000 AU', '19,850 AU', tv('2,150 AU', 'guess')], ['1450', 'Traffic control, March', '22,250 AU', '22,250 AU', tv('0 AU', 'guess')], ['1480', 'Variation 2, rock excavation', '15,000 AU', '0 AU', tv('15,000 AU', 'guess')], ['1490', 'Practical completion', '50,000 AU', '38,600 AU', tv('11,400 AU', 'guess')]],
+    note:'23 items still show units open. Some are real money still owed, some are leftovers, and item 1480 is still open because its 15,000 AU of rock was received on traffic control.', hit:'r3', bad:1, chip:'23 items open, about 61,400 AU',
+    cap:`At practical completion Brindlewood's one PO, now ${OLD.lines + 3} items, has units open on 23 lines. Nobody can say from the PO which of them Brindlewood is still owed.`},
   closeForm([fld('Item', '1490 Practical completion', 'cat'), fld('Delivery completed', 'Ticked', 'guess'), fld('Next item', '1180, then 21 more', 'guess')],
     {hit:'f1', bad:1, chip:'One item at a time, after checking each with the project', cap:'The purchasing officer closes the lines one by one, checking each with the project engineer first, so commitment is not released on money still owed.'}),
   {v:'list', title:`${PB} · ${P.proj} ${P.projTxt}`, cols:['WBS element', 'Description', 'Budget', 'Committed', 'Actual'],
-    rows:[[P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv('61,400.00 AUD', 'guess'), `${fn(TOTAL + V.v)} AUD`]], hit:'r0', bad:1, chip:'Commitment left on a finished project',
+    rows:[[P.wbs, esc(P.wbsTxt), `${fn(P.budget)} AUD`, tv('61,400.00 AUD', 'guess'), `${fn(TOTAL + V.v - 11400)} AUD`]], hit:'r0', bad:1, chip:'Commitment left on a finished project',
     cap:'Until every line is closed, the finished project still shows open commitment, the budget cannot be returned, and the WBS element cannot be closed.'}
 ];
 const S7A = {
@@ -1094,10 +1096,10 @@ const S7A = {
     consA5([...M.map(m => [m.i, esc(m.t), fn(m.v), fn(m.v), tv('0.00', 'cat')]), [V.i, esc(V.t), fn(V.v), fn(V.v), tv('0.00', 'cat')]],
       'Every item is used exactly: five milestones and the variation. There is nothing left over to argue about.', {hit:'r5', chip:'All limits consumed, nothing open'}),
     closeForm([fld('Items', `10 to 50 and ${V.i}`, 'cat'), fld('Delivery completed', 'Ticked on all six', 'typed'), fld('Final invoice', 'Ticked on all six', 'typed'), fld('Open commitment after save', '0.00 AUD', 'cat')],
-      {hit:'f1', chip:`Purchase order ${P.po} closed`, cap:'The purchasing officer ticks Delivery Completed and Final Invoice on the six items. If a milestone had come in under its value, this is the tick that releases the leftover commitment from the WBS.'}),
-    pbClose(`On ${P.wbs}: ${fn(TOTAL + V.v, 0)} AUD actual and nothing committed. The project manager can return the unused budget and close the WBS element.`),
-    retList(retRows(I2.docA), `Tavrell held 5% of each progress claim, ${fn(RET_TOTAL)} AUD in all. Half, ${fn(RET_HALF)}, is released at practical completion. The other half stays blocked until the 12-month defects liability period ends on ${DLP} with no defects outstanding; then accounts payable removes the block and the next run pays it.`),
-    settle(`During the project, month-end settlement moved the WBS costs to the asset under construction ${AUC}. When the project is technically complete, the final settlement capitalises ${fn(TOTAL + V.v, 0)} AUD to the UV building, asset ${FA}.`)
+      {hit:'f1', chip:`Purchase order ${P.po} closed`, cap:`Once Brindlewood's last invoice, ${C5.doc}, has posted, the purchasing officer ticks Delivery Completed and Final Invoice on the six items. If a milestone had come in under its value, this is the step that releases the leftover commitment from the WBS.`}),
+    pbClose(`On ${P.wbs}: ${fn(TOTAL + V.v, 0)} AUD actual and nothing committed. The project manager can return the unused budget and set the WBS element to technically complete. It is closed after the final settlement.`),
+    retList(retRows(I2.docA), `Tavrell held 5% of each progress claim, ${fn(RET_TOTAL)} AUD in all. Half, ${fn(RET_HALF)}, is released at practical completion and paid in the next run. The other half stays blocked until the 12-month defects liability period ends on ${DLP} with no defects outstanding; then the project manager confirms it, an accounts payable team lead removes the block and the next run pays it.`),
+    settle(`During the project, the project accountant's month-end settlement moved the WBS costs from the cost account to the asset under construction ${AUC}, on G/L ${P.aucGl}. When the project is technically complete, the final settlement capitalises ${fn(TOTAL + V.v, 0)} AUD to the UV building, asset ${FA}.`)
   ]
 };
 const S7B = {
@@ -1109,10 +1111,10 @@ const S7B = {
       note:`Had the overall limit stayed at ${fn(TOTAL, 0)}, only ${fn(TOTAL - (TOTAL + V.v - C5.m.v), 0)} AUD would have been left for milestone 5, and its claim would have stopped with the overall limit error.`,
       cap:`The line ends exactly used up, but only because the limit was raised in stage 5. The ${fn(V.v, 0)} AUD over-claim on milestone 2 used room that belonged to milestone 5.`},
     closeForm([fld('Item', '10', 'cat'), fld('Delivery completed', 'Ticked', 'typed'), fld('Final invoice', 'Ticked', 'typed'), fld('Open commitment after save', '0.00 AUD', 'cat')],
-      {hit:'f1', chip:`Purchase order ${P.po} closed`, cap:'One tick closes the single item. Any leftover would be released from the WBS here.'}),
+      {hit:'f1', chip:`Purchase order ${P.po} closed`, cap:`Once the last invoice, ${C5.doc}, has posted, the purchasing officer closes the single item. Any leftover would be released from the WBS here.`}),
     pbClose(`On ${P.wbs}: ${fn(TOTAL + V.v, 0)} AUD actual and nothing committed. The unused budget can be returned.`),
     retList(retRows(I2.docB), `The same 5% retention, ${fn(RET_TOTAL)} AUD: half released at practical completion, and half, ${fn(RET_HALF)}, after the defects liability period ends on ${DLP}.`),
-    settle(`The WBS settles to the asset under construction ${AUC} during the project, then to the UV building, asset ${FA}, when it is technically complete.`)
+    settle(`The project accountant settles the WBS to the asset under construction ${AUC}, on G/L ${P.aucGl}, during the project, then to the UV building, asset ${FA}, when it is technically complete.`)
   ]
 };
 
@@ -1127,6 +1129,7 @@ const who = () => `<div class="sc-who">
     </div>`;
 const nextBox = (n, t, p) => `<section class="panel sc-next"><div class="sc-soon"><b>Next: stage ${n}, ${esc(t)}</b><span class="muted" style="font-size:.86rem">${p}</span></div><a class="btn primary" href="#stage${n}">Go to stage ${n}</a></section>`;
 const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+const PR_WF = 'SAP Help, "Perform Customizing for the Flexible Workflow for Purchase Requisitions" (S/4HANA on-premise 2025)';
 const H = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/';
 const SRC = {
   ctItem: src('New Field: Contract Item for Limit (2025)', H + 'f5d3e1005efd4e86acf9a65abf428082/4fcc8b6c568f42ed9459808eb765722e.html?version=2025.000'),
@@ -1136,13 +1139,14 @@ const SRC = {
   managePO: src('Manage Purchase Orders', H + 'af9ef57f504840d2b81be8667206d485/ecc316567879bf45e10000000a4450e5.html?version=2025.002'),
   supInv: src('Manage Supplier Invoices', H + 'af9ef57f504840d2b81be8667206d485/4e246b54f94c8f4ce10000000a4450e5.html?version=2025.002'),
   priceSES: src('Allow Price Changes in SES for Limit Items with Contract (2025 FPS01)', H + 'f5d3e1005efd4e86acf9a65abf428082/a3e7cac77f9f4eae943a4c0881aa84bc.html?version=2025.001'),
+  gstRet: src('GST attribution rules for retention payments (2017)', 'https://www.legislation.gov.au/F2017L00344/latest/text'),
   nswPay: src('Security of payment, NSW Government', 'https://www.nsw.gov.au/housing-and-construction/compliance-and-regulation/security-of-payment/about'),
   nswRet: src('Retention money, NSW Government', 'https://www.nsw.gov.au/housing-and-construction/compliance-and-regulation/security-of-payment/retention-money')
 };
 
 function stage1HTML(){
   const row = m => `<tr><td>${esc(m.t)}</td><td>${P.oa} / ${m.i}</td><td>${fn(m.v)} AUD</td><td>${m.due}</td></tr>`;
-  return `${lead(1, 'The signed contract and the project', '', `Tavrell Water has signed a lump-sum contract with ${esc(P.supTxt)} for the civil works of the ${esc(P.projTxt)}: ${fn(TOTAL, 0)} AUD in ${M.length} milestones. The price is settled, so nothing needs pricing on the purchase order. What the project needs from SAP is a commitment for each milestone and a running total of what has been claimed against it, without using quantity as a stand-in for dollars.`)}
+  return `${lead(1, 'The signed contract and the project', '', `Tavrell Water has signed a lump-sum contract with ${esc(P.supTxt)} for the civil works of the ${esc(P.projTxt)}: ${fn(TOTAL, 0)} AUD in ${M.length} milestones. The price is settled, so nothing needs pricing on the purchase order. What the project needs from SAP is a commitment for each milestone and a running total of what has been claimed against it, without using quantity as a stand-in for dollars. SAP's ordinary way to order agreed services is a standard service line, and further down this stage says when to prefer it.`)}
     ${who()}
     <div class="sc-apps">${appChip('F1600A')} ${tcode('S_ALR_87013558', 'Budget, actual and commitment report')}</div>
     <p class="muted" style="margin-top:10px;font-size:.86rem">The page shows S/4HANA 2025. Two fields it leans on are new in 2025: Contract Item for Limit ${rel('2025 FPS00')} and Price Change in SES ${rel('2025 FPS01')}, which also needs Customizing (stage 4). Stage 8 says what changes on an older release.</p>
@@ -1158,11 +1162,26 @@ function stage1HTML(){
     <p style="margin-top:10px;font-size:.88rem">From stage 2 the page shows two ways to carry these milestones on enhanced limit lines (item category E), both charged to WBS element ${P.wbs} and both raised once. <b>Case A</b>: one line per milestone, each pointing to its contract item through the <b>Contract for Limit</b> and <b>Contract Item for Limit</b> fields, so the PO shows what is left of each milestone. <b>Case B</b>: one line for the whole contract with Contract for Limit only, and each claim picks its milestone's contract item on the service entry sheet.</p>
   </section>
   <section class="panel">
+    <h3>Why not a standard service line?</h3>
+    <p style="margin-top:6px;font-size:.92rem">An SAP practitioner will ask. The ordinary way to order an agreed milestone is a standard lean service line: quantity 1, linked to the contract item, with the price copied from the contract. SAP's help uses standard items for planned services and limit items for unplanned ones (${SRC.sesLimit}, ${READ_29DEC}) ${OK}. A milestone with a fixed scope and price is a planned service.</p>
+    <div class="sc-tbl-wrap" style="margin-top:10px"><table class="sc-tbl"><tr><th></th><th>Standard service line, quantity 1</th><th>Enhanced limit line (this page)</th></tr>
+      <tr><td><b>Price</b></td><td>Copied to the PO, and has to be kept in step with the contract after a variation</td><td>Stays on the contract; the PO holds an expected value and a limit</td></tr>
+      <tr><td><b>Claiming too much</b></td><td>Stopped by the quantity and the price on the line</td><td>Stopped by the overall limit</td></tr>
+      <tr><td><b>Leaving the value off the PO</b></td><td>A standard setting on the line, Print Price</td><td>Needs a changed form (stage 3)</td></tr>
+      <tr><td><b>Work not known when ordering</b></td><td>Needs another line</td><td>Fits, up to the limit</td></tr>
+    </table></div>
+    <p style="margin-top:10px;font-size:.88rem">The table is ${INF}. <b>If every milestone is fixed and variations are rare, use the standard line.</b> Tavrell uses limit lines on its civil contracts because ground conditions change the work, and it wants one way of ordering for lump sums and rates (${SET}). The habit this page argues against, dollars typed as a quantity, is wrong either way.</p>
+  </section>
+  <section class="panel">
     <h3>What SAP confirms, and what is Tavrell's choice</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
       <tr><td>An enhanced limit line can reference a purchase contract as its source of supply in the Contract for Limit field. The service entry sheet derives the contract from the PO.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>The Contract Item for Limit field is available in Manage Purchase Orders and Create Purchase Order - Advanced, and is printed on PO outputs for the SOAP and EDI channels. It can be left empty, as in case B.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>For enhanced limit lines with a contract, the PO generally holds only an expected value and an overall limit. As of 2025 FPS01 a Price Change in SES box on the PO lets the entry sheet override the price.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>The contract is a value contract. Each milestone item has a quantity of 1 and a net price, and the net price is what the entry sheet uses; a target value alone would give it no price.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
+      <tr><td>The contract is valid from the day it is signed, so a purchase order dated before the work starts still falls inside it.</td><td>That SAP checks the order date against the contract's dates: no source read</td><td>${INF}</td></tr>
+      <tr><td>A line charged to a WBS element posts to a cost account. The cost reaches assets under construction when the project is settled (stage 7); the line cannot post to that account directly.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
+      <tr><td>Tavrell's formal tender, and approval of the contract by the Chief Financial Officer, both come before signing.</td><td>Tavrell's sourcing and approval rules</td><td>${SET}</td></tr>
       <tr><td>One contract item, and later one PO line, per milestone.</td><td>How Tavrell splits its contracts</td><td>${SET}</td></tr>
       <tr><td>A contract commits no budget; a PO does. A requisition does too if Controlling is set up that way.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
     </table></div>
@@ -1177,7 +1196,7 @@ function stage2HTML(){
       : `The project engineer raises one requisition for contract ${P.oa} with a single enhanced limit line for the whole ${fn(TOTAL, 0)} AUD. The milestones stay on the contract as its items; each claim will pick its milestone on the service entry sheet. The requisition is raised once, at award, and never added to.`)}
     ${casesNav(1, CASES)}
     <div class="sc-apps">${appChip('F2229')}</div>
-    <p class="muted" style="margin-top:10px;font-size:.86rem">Both cases leave the left side the same: one requisition for the whole project that gets a new line for every new piece of work, each a quantity of dollars at 1.00 AUD, and a PO that grows with it.</p>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Both cases leave the left side the same: one requisition for all of Brindlewood's work on the project that gets a new line for every new piece of work, each a quantity of dollars at 1.00 AUD, and a PO that grows with it. The PO is Brindlewood's alone, since a PO has one supplier, but its lines mix several contracts and jobs.</p>
   </section>
   ${playerHTML(KEY, ['One requisition that keeps growing', '', `${OLD.lines + 1} lines and counting, all on one PO`], caseA ? ['One line per milestone, raised once', 'acc', `${M.length} lines, one per contract item`] : ['One line for the contract, raised once', 'acc', '1 line; the milestone is picked at the claim'])}
   <section class="panel">
@@ -1185,13 +1204,24 @@ function stage2HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing requisition</th><th>Case A · line per milestone</th><th>Case B · line for the contract</th></tr>
       ${r('Lines on the requisition', `${OLD.lines + 1} and counting`, String(M.length), '1')}
       ${r('Raised', 'Whenever new work comes up', 'Once, at award', 'Once, at award')}
+      ${r('Approved as', 'Item by item, as each line is added', 'One figure for the contract', 'One figure for the contract')}
       ${r('Link to the contract', 'In the description', `Purchase contract on each line; contract item added on the PO`, 'Purchase contract on the line; contract item picked on each claim')}
       ${r('Budget per milestone', 'Read from the description', 'Each line is a milestone', 'One figure for the contract')}
-      ${r('Approval', 'Each new line, and the PO can restart', `${M.length} lines, once`, '1 line, once')}
       ${r('Variations', 'Another line on the same documents', 'A new contract item, then a new PO item (stage 5)', 'Raise the contract item, then the expected value and the overall limit on the PO (stage 5)')}
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">SAP's lean services help allows a limit line with no contract; if there is a contract, the contract item can be entered on the service entry sheet (${SRC.sesReq}, ${READ_29DEC}) ${OK}. SAP also has a help page on value limits for unplanned services (${SRC.valueLimits}, ${READ_29DEC}). It never mentions enhanced limits or lean services, and some of its rules differ from theirs, so nothing on this page relies on it. Case A keeps the milestone split on the documents; case B keeps it on the contract.</p>
-    <p style="margin-top:10px;font-size:.88rem">${INF} Whether the requisition itself commits budget on the WBS element depends on how commitments are set up in Controlling. The PO in stage 3 does. The G/L account comes from the material group only where that default is configured.</p>
+  </section>
+  <section class="panel">
+    <h3>What SAP confirms, and what is inferred</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
+      <tr><td>The document type decides whether a requisition is approved as a whole or item by item. SAP delivers type NB for item by item and NBS for the whole; Customizing can change it.</td><td>${PR_WF}, ${READ_31DEC}</td><td>${OK}</td></tr>
+      <tr><td>Tavrell raises contract requisitions as NBS, so five milestones are approved as ${fn(TOTAL, 0)} AUD and not as five smaller amounts, some of which would stop at a lower approver.</td><td>Tavrell's approval rules: the whole commitment counts</td><td>${SET}</td></tr>
+      <tr><td>The project manager agrees first, then the department head and the Chief Financial Officer approve. For capital work the project manager stands in for the team leader and cost centre manager, and spend above 150,000 AUD goes to the Chief Financial Officer. Contract requisitions are the exception to the item by item release on the catalog page.</td><td>Tavrell's approval rules for capital spend</td><td>${SET}</td></tr>
+      <tr><td>Expected value and overall limit are equal here, so it makes no difference which of the two the approval workflow reads. Where they differ, test it.</td><td>The SAP workflow help read does not mention limit items</td><td>${INF}</td></tr>
+      <tr><td>The Purchase Contract field on the requisition's limit item fills the supplier and carries the contract to the PO. The contract item is added on the PO.</td><td>No SAP source read for the requisition</td><td>${INF}</td></tr>
+      <tr><td>The G/L account comes from the material group only where that default is configured.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
+      <tr><td>Whether the requisition itself commits budget on the WBS element depends on how commitments are set up in Controlling. The PO in stage 3 does.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
+    </table></div>
   </section>
   ${nextBox(3, 'the purchase order, without a price', `The purchasing officer turns the requisition into PO ${P.po}. In case A each item gets its contract item; in case B the item names the contract only. Tavrell's PO form prints no values.`)}`;
 }
@@ -1219,22 +1249,23 @@ function stage3HTML(){
       <tr><td>Output Preview in Manage Purchase Orders works while a PO is in draft, in approval, not yet sent or in output error, if the latest BRF+ rules for PO output are in use. The EDI channel cannot be previewed.</td><td>${SRC.managePO}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>Tavrell's PO form leaves the values out and prints the contract item, because the contract already holds the prices.</td><td>A change Tavrell made to its form</td><td>${SET}</td></tr>
       <tr><td>Leaving the values out needs a changed form; there is no standard setting for it.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
+      <tr><td>A limit item commits its expected value on the WBS element, not its overall limit. Here the two are equal.</td><td>No SAP source read for enhanced limit items</td><td>${INF}</td></tr>
       <tr><td>Budget availability control checks the WBS element's budget when the PO commits spend, and warns or stops at set tolerance levels.</td><td>General SAP project system behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
       <tr><td>The warning is at 90% and the stop at 100%.</td><td>Tolerance levels are a configuration choice</td><td>${SET}</td></tr>
-      <tr><td>The approver is the program manager for capital works, responsible for the WBS, and acts in My Inbox.</td><td>Set by the start conditions of Tavrell's PO workflow</td><td>${SET}</td></tr>
+      <tr><td>The PO goes to the same approvers as the requisition: project manager, department head, Chief Financial Officer. They act in My Inbox. Tavrell releases a PO without a second approval only when it matches a contract price, and a limit item carries no price to match.</td><td>Set by Tavrell's PO workflow and approval limits</td><td>${SET}</td></tr>
     </table></div>
   </section>
   <section class="panel">
     <h3>Three ways at the purchase order</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
-      ${r('Items', `${OLD.lines + 1}, several contractors`, String(M.length), '1')}
+      ${r('Items', `${OLD.lines + 1}, several contracts and jobs`, String(M.length), '1')}
       ${r('Price typed', '1.00 per unit, on every line', 'None', 'None')}
       ${r('Contract on the PO', 'In the description', `${P.oa} and the item, on each line`, `${P.oa}, item left to the claim`)}
       ${r('Approval', 'Can restart with each new line', 'Once', 'Once')}
       ${r('Commitment on the WBS', 'Per line, read as units', 'Per milestone', 'One figure')}
       ${r('What the supplier receives', 'A long PO, re-sent on each change', 'Milestones and contract items, no values', 'One line naming the contract, no value')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">Approval of a PO covers the whole document; requisitions can also be approved line by line. Raising an item's overall limit after approval may not start the PO approval again, which stage 5 comes back to.</p>
+    <p style="margin-top:10px;font-size:.88rem">Approval of a PO covers the whole document; a requisition can be approved as a whole or line by line, depending on its document type (stage 2). Raising an item's overall limit after approval may not start the PO approval again, which stage 5 comes back to.</p>
   </section>
   ${nextBox(4, 'claiming a milestone', caseA ? `Brindlewood claims milestone 1. The project engineer records it on a lean service entry sheet against item 10.` : `Brindlewood claims milestone 1. The entry sheet goes against the single item, and Add > Item from Purchase Contract picks contract item 10.`)}`;
 }
@@ -1254,6 +1285,7 @@ function stage4HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
       <tr><td>Every lean service entry sheet references one purchase order. A limit item can be created in a PO with no contract; if there is a contract, its contract item can be entered in the item details of the entry sheet.</td><td>${SRC.sesReq}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>SAP describes case B's route: the contract defines the possible items, the limit item names the contract, and the entry sheet derives the contract from the PO. Add > Item from Purchase Contract lists the contract items of the PO's limit items to pick from.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>In case A, adding the limit item from the PO brings its contract item and that item's price with it. If it doesn't, the engineer picks the contract item as in case B.</td><td>SAP's page covers picking the item; not tried in a system</td><td>${INF}</td></tr>
       <tr><td>For an entry sheet, SAP asks for these on the limit item: product type group Service (2), an account assignment, a performance period that the recorded work falls in, goods receipt expected and valuated, goods receipt based invoice verification, and invoice receipt expected.</td><td>${SRC.sesReq}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>In SAP's wording, standard PO items are for planned services and limit items for unplanned ones.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>For a contract item picked on the entry sheet, the contract determines the price per unit.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
@@ -1262,10 +1294,14 @@ function stage4HTML(){
       <tr><td>Without that set-up, the contract's price cannot be changed on the entry sheet.</td><td>Neither SAP page says this in so many words</td><td>${INF}</td></tr>
       <tr><td>For a limit item, the entry sheet gives a warning if the expected value is exceeded, and an error if the aggregated amount exceeds the overall limit.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>The error is message MM_PUR_SES 190.</td><td>KBA 3579514; ${PREVIEW}</td><td>${INF}</td></tr>
-      <tr><td>Tavrell ticks Price Change in SES on limit items with a contract, and keeps a price tolerance wide enough for this claim.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
+      <tr><td>Tavrell ticks Price Change in SES on every limit item with a contract, because some of its contracts have prices that move with an index, and keeps a price tolerance wide enough for this claim. A lump sum doesn't need it: stage 8 recommends leaving it off there.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
       <tr><td>With that set-up, a claim above the contract item's value goes through in case B while the PO item has room.</td><td>The release note does not say what happens past the tolerance; not tried in a system</td><td>${INF}</td></tr>
-      <tr><td>In case B the overall limit only checks the contract total. Whether going over one contract item's target value raises a message depends on message settings.</td><td>No SAP source found for lean services</td><td>${INF}</td></tr>
-      <tr><td>The per-item consumed and remaining view, and the quantity of 1 EA per milestone, are simplified for the page.</td><td>Mock screens, not copied from a system</td><td>${SET}</td></tr>
+      <tr><td>In case B the overall limit only checks the contract total. Whether going over one contract item's quantity or value raises a message depends on message settings.</td><td>No SAP source found for lean services</td><td>${INF}</td></tr>
+      <tr><td>With Price Change in SES off, the contract price holds, but in case B a quantity above 1, or a second sheet for the same milestone, may still go through while the contract total has room. In case A the item's limit stops both.</td><td>Follows from the limit check; not tried in a system</td><td>${INF}</td></tr>
+      <tr><td>With no entry sheet workflow, Accept approves the sheet, sets Automatically Approved and posts the goods receipt.</td><td>No SAP source read for the case with no workflow</td><td>${INF}</td></tr>
+      <tr><td>The contract keeps its own record of what has been called off, which may also show case B's split by milestone.</td><td>Not checked for entry sheets against limit items</td><td>${INF}</td></tr>
+      <tr><td>Work finished but not yet recorded at month end is accrued by finance by hand, from the project manager's list.</td><td>Tavrell's month-end routine</td><td>${SET}</td></tr>
+      <tr><td>The per-item consumed and remaining view, the entry sheet list with its contract item column, and the quantity of 1 EA per milestone are simplified for the page.</td><td>Mock screens, not copied from a system</td><td>${SET}</td></tr>
     </table></div>
   </section>
   <section class="panel">
@@ -1274,10 +1310,15 @@ function stage4HTML(){
       ${r('Finding the line', `Search ${OLD.lines + 1} items by description`, `Pick from ${M.length} milestone items`, `One PO item, then pick from ${M.length} contract items`)}
       ${r('What is typed', 'Dollars as a quantity', 'Dates and a quantity of 1', 'Dates and a quantity of 1')}
       ${r('Price', '1.00 per unit', 'From the contract item', 'From the contract item')}
-      ${r('Over-claim on one milestone', 'Passes while units are left', 'Error at the item\'s limit', 'Passes while the contract total has room, if prices can be changed')}
+      ${r('Over-claim on one milestone', 'Passes while units are left', 'Error at the item\'s limit', 'Passes while the contract total has room, if prices can be changed or a second sheet is entered')}
       ${r('What is left per milestone', 'In a spreadsheet', 'On the PO, item by item', 'From the entry sheets, by contract item')}
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Case A puts a hard stop on each milestone, which suits a lump-sum contract where every milestone has a fixed price. Case B is lighter on the PO and leans on the contract price, so it is only as safe as the Price Change in SES setting. With the box on and a wide price tolerance, as Tavrell has it, nothing stops one milestone eating into the next. A tighter tolerance may catch it, so test that in your own system.</p>
+  </section>
+  <section class="panel">
+    <h3>Who checks the claim, and what if it is for part of a milestone</h3>
+    <p style="margin-top:6px;font-size:.92rem"><b>Control.</b> On this page the project engineer raises the requisition, records the claim and accepts it, and the invoice then posts by itself. Tavrell takes that risk on small services. With milestones of up to ${fn(M[2].v, 0)} AUD it should not: an engineer could accept unfinished work, or book the extra ${fn(V.v, 0)} AUD on another milestone's item, and no limit would notice. For contracts like this one, switch on the approval step for entry sheets, so the project manager approves what the engineer records. SAP offers a flexible workflow for it. ${INF}</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>Part of a milestone.</b> Tavrell's contract pays a milestone only when it is complete, so half of milestone 3 is not payable and is not recorded; the payment schedule says so (stage 6). ${SET} If your contract allows part claims, give the contract items a unit that takes decimals and claim 0.5 of a milestone; EA normally takes whole numbers only. In case A the item's limit still caps the milestone. In case B only the contract total does. ${INF}</p>
   </section>
   ${nextBox(5, 'tracking spend and variations', `The project manager reads the claimed and remaining value for each milestone, and the ${fn(C2.claim - C2.m.v, 0)} AUD over-claim on milestone 2 becomes a variation: a higher limit, and the catch that raising it may not restart the PO approval.`)}`;
 }
@@ -1286,20 +1327,23 @@ function stage5HTML(){
   const caseA = S.case === 0;
   return `${lead(5, 'Tracking spend and variations', '', caseA
       ? `By May Brindlewood has claimed milestones 1 and 2, and it wants ${fn(V.v, 0)} AUD more for extra rock under the foundations. In case A the item limit stopped the milestone 2 claim in stage 4, so the whole claim waits for a variation: the contract gets a new item, the PO gets a new line pointing to it, and the PO goes back through approval for the added value before anything is paid.`
-      : `By May milestones 1 and 2 are claimed. In case B the ${fn(V.v, 0)} AUD extra for rock already went through in stage 4, because Price Change in SES is on, the price tolerance allows it and the only other limit is the contract total. The project manager finds it on the entry sheets, and the variation is agreed after the fact. On the PO, how the limit is raised decides whether anyone approves it.`)}
+      : `By May milestones 1 and 2 are claimed. In case B the ${fn(V.v, 0)} AUD extra for rock already went through in stage 4, because Price Change in SES is on, the price tolerance allows it and the only other limit is the contract total. The project manager finds it on the entry sheets, and the variation is agreed after the fact. On the PO, how the limit is raised decides whether anyone approves it there.`)}
     ${casesNav(4, CASES)}
     <div class="sc-apps">${tcode('ME22N', 'Change Purchase Order')} ${tcode('S_ALR_87013558', 'Budget, actual and commitment report')} ${appChip('F1600A')}</div>
   </section>
-  ${playerHTML(KEY, ['Another line on the growing documents', '', 'Found late, added after it was received'], caseA ? ['A variation item, approved before it is paid', 'acc', 'The PO shows every milestone and variation'] : ['A higher limit on the contract line', 'acc', 'Approved only if the expected value moves'])}
+  ${playerHTML(KEY, ['Another line on the growing documents', '', 'Found late, added after it was received'], caseA ? ['A variation item, approved before it is paid', 'acc', 'The PO shows every milestone and variation'] : ['A higher limit on the contract line', 'acc', 'Approved on the PO only if the expected value moves'])}
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
-      <tr><td>Raising only the overall limit of an approved PO item does not restart Tavrell's PO workflow; a higher expected value or a new item does.</td><td>The restart conditions in Tavrell's workflow</td><td>${SET}</td></tr>
+      <tr><td>Raising only the overall limit of an approved PO item does not restart Tavrell's PO workflow. A rise in the PO's value does, above a set amount that ${fn(V.v, 0)} AUD is over. A smaller variation could pass without approval on the PO, so it relies on the contract approval.</td><td>The restart conditions in Tavrell's workflow</td><td>${SET}</td></tr>
       <tr><td>Standard flexible workflow can behave the same way: a change to the overall limit alone does not restart it. Which changes do is set in configuration, so test it in your own system.</td><td>KBA 3460681; ${PREVIEW}</td><td>${INF}</td></tr>
       <tr><td>Changing the expected value updates the item's net price, so the PO's value changes with it.</td><td>KBA 3613670; ${PREVIEW}</td><td>${INF}</td></tr>
       <tr><td>An enhanced limit item can point to a contract item through Contract Item for Limit.</td><td>${SRC.ctItem}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>In case A a variation gets its own contract item and its own PO item.</td><td>How Tavrell handles variations</td><td>${SET}</td></tr>
-      <tr><td>Tavrell ticks Price Change in SES on limit items with a contract, and keeps a price tolerance wide enough for this claim.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
+      <tr><td>The project manager agrees a variation, and every change to a contract goes through contract approval before anyone can call off against it.</td><td>Tavrell's approval rules</td><td>${SET}</td></tr>
+      <tr><td>The engineer could record the agreed ${fn(C2.m.v, 0)} AUD at once and hold back only the extra. Tavrell holds the whole claim, to keep one entry sheet per invoice.</td><td>A choice Tavrell made</td><td>${SET}</td></tr>
+      <tr><td>While a changed PO waits for approval, claims on its other milestones may have to wait too.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
+      <tr><td>Tavrell ticks Price Change in SES on every limit item with a contract, because some of its contracts have prices that move with an index, and keeps a price tolerance wide enough for this claim. A lump sum doesn't need it: stage 8 recommends leaving it off there.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
       <tr><td>Manage Purchase Orders lists the commitments of limit items if the account assignment is commitment-relevant. Once a goods receipt or an invoice has reduced a commitment, it shows what is left.</td><td>${SRC.managePO}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>Accepted entry sheets move the amount from committed to actual on the WBS element.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
       <tr><td>A higher expected value, or a new PO item, raises the commitment, so budget availability control checks the WBS again. Raising the overall limit alone may not, which would be another reason it goes unnoticed.</td><td>General SAP behaviour; no SAP source read for enhanced limit items</td><td>${INF}</td></tr>
@@ -1311,10 +1355,10 @@ function stage5HTML(){
       ${r('Over-claim found', 'Weeks later, in the spreadsheet', 'At the claim, by the item limit', 'On the entry sheets, after it is posted')}
       ${r('Contract', 'Unchanged; the PDF is amended', 'New contract item 60', 'Contract item 20 raised')}
       ${r('PO change', 'Another line on a long PO', 'New item 60, linked to contract item 60', 'Raise the overall limit and the expected value')}
-      ${r('Approval', 'The whole PO, again', 'For the added value, before payment', 'Only if the expected value is raised too')}
+      ${r('Approval on the PO', 'The whole PO, again', 'For the added value, before payment', 'Only if the expected value is raised too')}
       ${r('Spend per milestone', 'In the spreadsheet', 'On the PO, item by item', 'From the entry sheets, by contract item')}
     </table></div>
-    <p style="margin-top:10px;font-size:.88rem">The trap in both cases is the same: raising the overall limit on its own can be quiet. Variations should change the expected value, or add an item, so the PO value moves and the approver sees it.</p>
+    <p style="margin-top:10px;font-size:.88rem">The trap in both cases is the same: raising the overall limit on its own can be quiet. Variations should change the expected value, or add an item, so the PO value moves and the approver sees it. In both cases here the rock was dug before anyone agreed to pay for it. The better order is a written instruction first, then the contract and the PO, then the work.</p>
   </section>
   ${nextBox(6, 'invoice and payment', `Accounts payable posts Brindlewood's invoices against the accepted entry sheets, and the payment run pays them on Brindlewood's terms.`)}`;
 }
@@ -1344,6 +1388,7 @@ function stage6HTML(){
       <tr><td>With that setting on, an invoice waits until its entry sheet is accepted. On this page it is the capture tool that holds it.</td><td>KBA 3740601 (S/4HANA Cloud); ${PREVIEW}. The Manage Supplier Invoices help does not say what happens while there is no goods receipt</td><td>${INF}</td></tr>
       <tr><td>Brindlewood is paid net ${TERMS} days from the invoice date, in the run on or before the due date. Runs are on Tuesdays and Fridays. GST is 10% input tax.</td><td>Contract terms</td><td>${SET}</td></tr>
       <tr><td>Tavrell holds 5% of each claim as retention: the invoice posts in full, and the retention stays behind as two blocked items of 2.5% each (stage 7).</td><td>Contract terms</td><td>${SET}</td></tr>
+      <tr><td>GST is posted with the invoice, on the full claim. Australian GST has its own timing rules for retention (${SRC.gstRet}), so Tavrell's tax adviser decides when the credit on the 5% is claimed.</td><td>Simplified for the page; not tax advice</td><td>${SET}</td></tr>
       <tr><td>The capture tool splits the retention into those items on its own.</td><td>Third-party add-on; not checked in a system</td><td>${INF}</td></tr>
       <tr><td>In case B nothing links paying the invoice to approving the variation.</td><td>Follows from stage 5; not tried in a system</td><td>${INF}</td></tr>
     </table></div>
@@ -1362,7 +1407,7 @@ function stage6HTML(){
   <section class="panel">
     <h3>Why net ${TERMS} days</h3>
     <p style="margin-top:6px;font-size:.92rem">Tavrell is in New South Wales on this page. There, a principal has to pay a head contractor within 15 business days after a payment claim is made. If it will pay less than the claim, it has to say so within 10 business days, in a payment schedule that gives the reasons (${SRC.nswPay}). ${TERMS} days covers 15 weekdays, so a due date on net ${TERMS} terms is not later than the law allows.</p>
-    <p style="margin-top:8px;font-size:.92rem">Holding back retention from a claim for the full amount also means paying less than the claim, so Tavrell sends Brindlewood a payment schedule with every claim. ${caseA ? `For ${I2.inv}, claimed on ${I2.date}, that schedule was due by 12 May 2027. The variation was approved and the claim recorded on ${I2.postA}, inside that time.` : `For ${I2.inv}, claimed on ${I2.date}, that schedule was due by 12 May 2027. Case B gives nobody a reason to question the ${fn(V.v, 0)} AUD before then.`}</p>
+    <p style="margin-top:8px;font-size:.92rem">Holding back retention from a claim for the full amount also means paying less than the claim, so Tavrell's contracts officer sends Brindlewood a payment schedule for every claim. ${caseA ? `For ${I2.inv}, claimed on ${I2.date}, that schedule was due by 12 May 2027. The variation was approved and the claim recorded on ${I2.postA}, inside that time.` : `For ${I2.inv}, claimed on ${I2.date}, that schedule was due by 12 May 2027. In case B nothing in SAP flags the ${fn(V.v, 0)} AUD, and the invoice had already posted on ${I2.postB}. It came to light only because the project manager read the entry sheets.`}</p>
     <p class="muted" style="margin-top:8px;font-size:.86rem">Other states set different times. This is general information, not legal advice.</p>
   </section>
   ${nextBox(7, 'close-out and settlement', 'The last milestone is claimed, the PO items are closed so nothing stays committed, retention is released in two halves, and the WBS settles to the new asset.')}`;
@@ -1371,16 +1416,18 @@ function stage7HTML(){
   const r = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
   const caseA = S.case === 0;
   return `${lead(7, 'Close-out and settlement', '', caseA
-      ? `At practical completion the last milestone is claimed, every PO item is used exactly, and closing the PO is a tick per item. Nothing is left committed on the WBS, so the budget that was not needed can be returned. Half the retention is released at completion and half when the defects liability period ends, and the WBS settles to the new asset.`
+      ? `At practical completion the last milestone is claimed, every PO item is used exactly, and closing the PO takes two ticks per item. Nothing is left committed on the WBS, so the budget that was not needed can be returned. The purchasing officer closes the PO, an accounts payable team lead releases half the retention at completion and half when the defects liability period ends, and the project accountant settles the WBS to the new asset.`
       : `At practical completion the last milestone is claimed against the single item. The line ends exactly used up, but only because the limit was raised for the variation in stage 5: otherwise milestone 5 would have run short. Closing, retention and settlement then work as in case A.`)}
     ${casesNav(6, CASES)}
-    <div class="sc-apps">${appChip('F2027')} ${tcode('ME22N', 'Change Purchase Order')} ${appChip('F0712')} ${tcode('CJ88', 'Settle Project')}</div>
+    <div class="sc-apps">${appChip('F2027')} ${tcode('ME22N', 'Change Purchase Order')} ${appChip('F0712')} ${tcode('CJ88', 'Settle Projects and Networks')}</div>
   </section>
   ${playerHTML(KEY, ['Closing the growing PO', '', 'Open units on 23 items, closed one by one'], caseA ? ['Closing milestone items', 'acc', 'All used exactly, closed in one go'] : ['Closing the contract line', 'acc', 'Used exactly, thanks to the raised limit'])}
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Source</th><th></th></tr>
       <tr><td>Delivery Completed and Final Invoice on a PO item tell SAP that no more receipts or invoices are expected, and release what is still committed. Whether a late one is refused depends on message settings.</td><td>General SAP behaviour, no SAP source read for limit items</td><td>${INF}</td></tr>
+      <tr><td>Tavrell closes the PO items only after the last invoice has posted, and the WBS element only after the final settlement.</td><td>The order Tavrell works in</td><td>${SET}</td></tr>
+      <tr><td>Tavrell's fiscal year runs from July to June, so March 2027 is period 9 of 2027 and December 2027 is period 6 of 2028.</td><td>Tavrell's company code settings</td><td>${SET}</td></tr>
       <tr><td>A WBS element with an investment profile settles to an asset under construction during the project, and to the final asset when it is complete. Some set-ups use another transaction than CJ88 for the final step.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
       <tr><td>Retention of 5% on each progress claim, held as two blocked items: half released at practical completion, half after a 12-month defects liability period.</td><td>Contract terms</td><td>${SET}</td></tr>
       <tr><td>Manage Supplier Line Items shows the blocked retention items and lets accounts payable release them.</td><td>The app ID F0712 was checked for the main demo; this use of it was not. The Manage Supplier Invoices help says only that the app can display an invoice's journal entries, and it releases a blocked invoice from Supplier Invoices List</td><td>${INF}</td></tr>
@@ -1390,7 +1437,7 @@ function stage7HTML(){
     <h3>Three ways to finish</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>One growing PO</th><th>Case A · item per milestone</th><th>Case B · item for the contract</th></tr>
       ${r('Open at the end', 'Units on 23 items, some owed, some not', 'Nothing', 'Nothing, because the limit was raised')}
-      ${r('Closing the PO', 'Item by item, after asking the project', 'One tick per item', 'One tick')}
+      ${r('Closing the PO', 'Item by item, after asking the project', 'Two ticks on each of six items', 'Two ticks on one item')}
       ${r('Commitment on the WBS', 'Left behind until every line is closed', 'Zero at completion', 'Zero at completion')}
       ${r('Retention', 'Tracked against a long list of invoices', `${fn(RET_TOTAL, 0)} AUD held; half released at completion, half after the defects period`, `${fn(RET_TOTAL, 0)} AUD held; half released at completion, half after the defects period`)}
     </table></div>
@@ -1412,22 +1459,24 @@ function stage8HTML(){
       ${r5('2 · Requisition', 'Project engineer', 'A new line on the same requisition each time', `${M.length} limit lines, raised once`, '1 limit line, raised once')}
       ${r5('3 · Purchase order', 'Purchasing officer', '1.00 AUD per unit; the whole PO can go back to approval', 'No price; Contract Item for Limit on each item; approved once', 'No price; contract only; approved once')}
       ${r5('4 · Claim', 'Project engineer', 'Dollars typed as quantity; tracker updated by hand', 'Pick the milestone item; over-claim stopped by its limit', 'Pick the contract item; over-claim passes')}
-      ${r5('5 · Variation', 'Project manager', 'Found late; another line after the work is received', 'New contract item and PO item, approved before payment', 'Approved only if the expected value is raised')}
+      ${r5('5 · Variation', 'Project manager, contracts officer', 'Found late; another line after the work is received', 'New contract item and PO item, approved before the claim is recorded', 'Approved on the PO only if the expected value is raised')}
       ${r5('6 · Invoice', 'Accounts payable, through the capture tool', 'Amount difference exception, routed to the project', 'Posted by the capture tool once the entry sheet is accepted; 5% retention blocked', 'Posted by the capture tool, over-claim included; 5% retention blocked')}
-      ${r5('7 · Close-out', 'Project manager, accounts payable', 'Units left on 23 items, closed one by one; commitment lingers', 'Every item used exactly; closed in one go; half the retention released at completion, half after the defects period', 'Used exactly only because the limit was raised; closed in one tick')}
+      ${r5('7 · Close-out', 'Purchasing officer, accounts payable, project accountant', 'Units left on 23 items, closed one by one; commitment lingers', 'Every item used exactly; closed in one go; half the retention released at completion, half after the defects period', 'Used exactly only because the limit was raised; one item to close')}
     </table></div>
     <div class="sc-tbl-wrap" style="margin-top:12px"><table class="sc-tbl"><tr><th>For this contract (${M.length} milestones, one variation)</th><th>One growing PO</th><th>Case A</th><th>Case B</th></tr>
       ${r4('Dollars typed as a quantity', 'Every line and every claim', 'Never', 'Never')}
       ${r4('PO approvals', 'Each change, across all items', '2: award and variation', '1 or 2, depending on how the limit is raised')}
       ${r4('Where spend per milestone is read', 'A spreadsheet', 'The PO', 'The entry sheets')}
-      ${r4('Over-claim on a milestone', 'Not stopped', 'Stopped at the claim', 'Not stopped while Price Change in SES is on and the price tolerance allows it')}
+      ${r4('Over-claim on a milestone', 'Not stopped', 'Stopped at the claim', 'Not stopped while Price Change in SES is on and the price tolerance allows it; with it off, a second sheet may still pass')}
       ${r4('Invoices a person had to touch', 'Each one with a difference', 'None after the entry sheet', 'None after the entry sheet')}
       ${r4('Commitment left at the end', 'About 61,400 AUD on 23 items, until someone closes them', 'None', 'None')}
     </table></div>
   </section>
   <section class="panel">
     <h3>Which case to use</h3>
-    <p style="margin-top:6px;font-size:.92rem"><span class="chip good">Recommended</span> <b>Case A for lump-sum milestone contracts.</b> Every milestone has a fixed price, so a hard stop per milestone is what the business wants, and the PO tells the whole story without a spreadsheet. With Price Change in SES switched on, as Tavrell has it, case A is the only one of the two that catches an over-claim before it is paid.</p>
+    <p style="margin-top:6px;font-size:.92rem"><b>First, ask whether you need a limit line at all.</b> If every milestone is fixed and variations are rare, a standard service line at quantity 1 is SAP's ordinary route, and simpler than either case (stage 1). Tavrell expects variations on civil works, so it orders on limit lines.</p>
+    <p style="margin-top:8px;font-size:.92rem"><span class="chip good">Recommended</span> <b>On limit lines, case A for lump-sum milestone contracts.</b> Every milestone has an agreed price, so a hard stop per milestone is what the business wants, and the PO tells the whole story without a spreadsheet. With Price Change in SES switched on, as Tavrell has it, case A is the only one of the two that catches an over-claim before it is paid.</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>Leave Price Change in SES off for a lump sum, in either case.</b> The page has it on because that is where the two cases part. With it off, the contract price holds, and case A still stops a second claim for the same milestone. ${INF}</p>
     <p style="margin-top:8px;font-size:.92rem"><b>Case B</b> suits schedules of rates and panel contracts, where the split between contract items is not known up front and one limit for the whole contract is the honest figure. It works best with Price Change in SES switched off, so the contract price holds on every claim.</p>
   </section>
   <section class="panel">
@@ -1437,15 +1486,19 @@ function stage8HTML(){
       ${r3('The entry sheet stops with "exceeds the overall limit" (MM_PUR_SES 190)', 'The milestone item is used up. With expected value equal to the limit there is no headroom by design.', 'Is the extra a variation? Raise it on the contract and add a PO item. KBA 3579514.')}
       ${r3('The entry sheet warns about the expected value', 'The overall limit is above the expected value, and the claim is in the headroom.', 'Expected if the headroom was intended; otherwise check the claim against the contract item.')}
       ${r3('The claim amount cannot be changed on the entry sheet', 'The price comes from the contract item, and Price Change in SES is not fully set up: the box on the PO, the field in Customizing or the price tolerance (key PE).', 'For a lump sum, leave it: a different amount is a variation. Otherwise check those three against the 2025 FPS01 release note.')}
+      ${r3('The contractor claims part of a milestone', 'Tavrell\'s contract pays complete milestones only. In case A and case B the contract item has a quantity of 1.', 'The contract terms. If part claims are allowed, the contract item needs a unit that takes decimals (stage 4).')}
+      ${r3('The work runs past the end date and the entry sheet refuses the period', `The performance period on the PO item, and the contract's validity, end on ${P.to}.`, 'The project manager agrees the extra time; the contracts officer extends the contract, the purchasing officer extends the PO items, then the claim is recorded.')}
+      ${r3('A claim was recorded on the wrong milestone', 'The wrong PO item or contract item was picked, and nobody else checked the sheet.', 'If the invoice has not posted, cancel the entry sheet, which reverses the receipt, and record it again. If it has, accounts payable reverses the invoice first.')}
+      ${r3('A variation is refused after the claim was paid (case B)', 'The entry sheet and the invoice went through before anyone agreed the extra.', 'Ask the supplier for a credit for the extra amount, or take it off the next claim in the payment schedule. The contract item keeps its agreed price.')}
       ${r3('The contract item cannot be picked, or is rejected', `The PO item already names a different contract item (case A), or the material group does not fit the contract item. ${INF}`, 'Contract Item for Limit on the PO item; use Add > Item from Purchase Contract only when it is empty.')}
-      ${r3('The overall limit was raised but nobody approved it', 'Tavrell\'s PO workflow does not restart when only the overall limit changes.', 'The restart conditions of the workflow. Raise the expected value too, or add an item. KBA 3460681.')}
+      ${r3('The overall limit was raised but nobody approved it on the PO', 'Tavrell\'s PO workflow does not restart when only the overall limit changes.', 'The restart conditions of the workflow. Raise the expected value too, or add an item. KBA 3460681.')}
       ${r3('The supplier says the PO has no value', 'Tavrell\'s PO form leaves values out; enhanced limit items have no Print Price switch.', 'Output Preview in Manage Purchase Orders. KBA 3531788.')}
       ${r3('A captured invoice sits in a goods receipt missing exception', 'The claim is not recorded, or the entry sheet is not accepted.', 'The project engineer records and accepts the entry sheet; the capture tool then matches it on its own.')}
       ${r3('A captured invoice has an amount difference on a long PO', 'The invoice spans lines that were received under other descriptions.', 'The entry sheets for the claim. A long PO history also slows invoice entry (KBA 2558275). Next time, one PO per contract.')}
       ${r3('The PO is slow to open, change or save', 'Too many items on one document.', 'Keep documents under about 200 items. KBAs 3627886 and 3651263, written for S/4HANA Cloud Public Edition.')}
       ${r3('The PO or a variation will not save: budget exceeded', 'Budget availability control on the WBS element has reached its stop level.', 'The budget, actual and commitment report (S_ALR_87013558). A budget supplement is approved first; then save again.')}
       ${r3('A finished project still shows committed spend', 'PO items are still open, with value left that will never be claimed.', 'Open items on the PO. Once the project confirms nothing more is owed, set Delivery Completed and Final Invoice.')}
-      ${r3('The supplier says retention was not paid', 'The retention items are still blocked for payment. Half is due at practical completion, half after the defects period.', `${appChip('F0712')}, filtered by supplier and retention. The project confirms completion, or that the defects period has ended, then accounts payable releases that half.`)}
+      ${r3('The supplier says retention was not paid', 'The retention items are still blocked for payment. Half is due at practical completion, half after the defects period.', `${appChip('F0712')}, filtered by supplier and retention. The project confirms completion, or that the defects period has ended, then an accounts payable team lead releases that half.`)}
     </table></div>
   </section>
   <section class="panel">
@@ -1453,29 +1506,29 @@ function stage8HTML(){
     <p class="muted" style="margin-top:6px;font-size:.86rem">Tavrell's set-up on this page compared with SAP's standard for S/4HANA 2025 (FPS00 to FPS02). Linked pages were read on help.sap.com on 2 Dec 2026 and again on 29 Dec 2026. Points that rest on a knowledge base article were read only as a public preview, so they are ${INF}. Each row says whether Tavrell follows the standard, picked one of its options, or does it differently.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Topic</th><th>Tavrell on this page</th><th>SAP standard</th><th>Verdict</th></tr>
       ${r4('Milestones', 'One contract item per milestone; case A links each PO item with Contract Item for Limit.', `Contract for Limit and Contract Item for Limit on enhanced limit items, printed on SOAP and EDI outputs. ${SRC.ctItem} ${rel('2025 FPS00')}`, '<span class="chip good">Standard</span>')}
-      ${r4('What limit items are for', 'Milestones whose scope and price are agreed, to keep the price on the contract.', `Services that cannot be specified in detail when ordering, and low-value services. ${SRC.managePO}`, '<span class="chip watch">Differs</span>')}
+      ${r4('What limit items are for', 'Milestones whose scope and price are agreed, to keep the price on the contract. A standard service line would also do it (stage 1).', `Services that cannot be specified in detail when ordering, and low-value services. ${SRC.managePO}`, '<span class="chip watch">Differs</span>')}
       ${r4('Contract item picked at the claim (case B)', 'The PO item names the contract only; the entry sheet picks the item.', `A limit item can be created with no contract; if there is one, the contract item can be entered on the entry sheet. ${SRC.sesReq} and ${SRC.sesLimit}`, '<span class="chip good">Standard</span>')}
       ${r4('Headroom', 'Expected value equals the overall limit.', `The expected value must not exceed the overall limit (${SRC.managePO}). Whether the two can be equal is not clear from SAP's page ${INF}.`, '<span class="chip">Option chosen</span>')}
       ${r4('Price on the entry sheet', 'Price Change in SES switched on, with a price tolerance wide enough for the claims shown.', `The contract determines the price per unit (${SRC.sesLimit}). Changing it on the entry sheet is available from 2025 FPS01, only for limit items with a contract. It needs the box on the PO, the field in Customizing and a price tolerance (key PE). ${SRC.priceSES} ${rel('2025 FPS01')}`, '<span class="chip">Option chosen</span>')}
       ${r4('What the supplier sees on the PO', 'No values printed.', `Only the expected value is visible to the supplier; the overall limit stays internal (${SRC.managePO}). There is no Print Price switch for these items (KBA 3531788) ${INF}.`, '<span class="chip watch">Differs</span>')}
-      ${r4('Approving entry sheets', 'No workflow: Accept posts the receipt, status Automatically Approved.', 'A flexible workflow for lean service entry sheets is available and optional.', '<span class="chip">Option chosen</span>')}
+      ${r4('Approving entry sheets', 'No workflow: Accept posts the receipt, status Automatically Approved. For contracts of this size the approval step should be on (stage 4).', `A flexible workflow for lean service entry sheets is available and optional. ${INF}`, '<span class="chip">Option chosen</span>')}
       ${r4('Invoice entry', 'A third-party invoice capture tool captures, matches and posts PO invoices.', `SAP's own app is Manage Supplier Invoices; the capture tool is an add-on. ${SRC.supInv}`, '<span class="chip">Add-on</span>')}
-      ${r4('One requisition and PO per project, growing', 'Shown on the left as the habit to move away from.', `No SAP source read for this page rules it out. For S/4HANA Cloud Public Edition, SAP advises keeping documents under about 200 items (KBAs 3627886 and 3651263) ${INF}.`, '<span class="chip">Option chosen</span>')}
-      ${r4('Retention', 'Two blocked items per claim, created by the capture tool: half released at completion, half after the defects period.', `Retention can be defined on a PO "for warehouse and consumption" and taken into account on the invoice (${SRC.supInv}). Whether that works for limit items, or can be released in two halves, is not covered there ${INF}.`, '<span class="chip watch">Differs</span>')}
+      ${r4('One requisition and PO per contractor, growing', 'Shown on the left as the habit to move away from.', `No SAP source read for this page rules it out. For S/4HANA Cloud Public Edition, SAP advises keeping documents under about 200 items (KBAs 3627886 and 3651263) ${INF}.`, '<span class="chip">Option chosen</span>')}
+      ${r4('Retention', 'Two blocked items per claim, created by the capture tool: half released at completion, half after the defects period.', `Retention can be defined on a PO "for warehouse and consumption" and taken into account on the invoice (${SRC.supInv}). Whether that works for limit items, or can be released in two halves, is not covered there ${INF}. That is why Tavrell leaves the split to the capture tool.`, '<span class="chip watch">Differs</span>')}
     </table></div>
   </section>
   <section class="panel">
     <h3>Who does what: SAP business roles</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">SAP ships business role templates, and most companies copy them into their own roles. The IDs below are from SAP Learning's S/4HANA procurement and project courses. Which template fits each step on this page is inferred, not taken from SAP.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who on this page</th><th>SAP role template</th></tr>
-      ${r3('1 · Contract', 'Contracts officer', 'Purchaser (SAP_BR_PURCHASER), or Purchasing Manager (SAP_BR_PURCHASING_MANAGER) for larger contracts')}
-      ${r3('2 · Requisition', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT)')}
-      ${r3('2, 3, 5 · Approvals', 'Program manager, approver', 'Manager (SAP_BR_MANAGER), acting in My Inbox')}
+      ${r3('1 · Contract', 'Contracts officer', 'Purchaser (SAP_BR_PURCHASER), or Purchasing Manager (SAP_BR_PURCHASING_MANAGER) for larger contracts. Tavrell splits contract upkeep and PO creation into two company roles, so one person never holds both')}
+      ${r3('2 · Requisition', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT), with Manage Purchase Requisition Professional added')}
+      ${r3('2, 3, 5 · Approvals', 'Project manager, department head, Chief Financial Officer', 'Manager (SAP_BR_MANAGER), acting in My Inbox')}
       ${r3('3 · Purchase order', 'Purchasing officer', 'Purchaser (SAP_BR_PURCHASER)')}
       ${r3('4 · Claim', 'Project engineer', 'Employee - Procurement (SAP_BR_EMPLOYEE_PROCUREMENT), with the lean entry sheet app added')}
       ${r3('5 · Variation and budget', 'Project manager', 'SAP\'s project manager templates (SAP_BR_PROJECT_MANAGER_PROF, SAP_BR_PROJ_MANAGE_COMM) are built for professional services and commercial projects, so a capital project usually gets a company role')}
       ${r3('6 · Invoice and payment', 'Accounts payable', 'Accounts Payable Accountant (SAP_BR_AP_ACCOUNTANT), with the capture tool\'s own roles on top')}
-      ${r3('7 · Close-out', 'Project manager, accounts payable, project accountant', 'Accounts Payable Accountant for retention; Cost Accountant - Overhead (SAP_BR_OVERHEAD_ACCOUNTANT) or General Ledger Accountant (SAP_BR_GL_ACCOUNTANT) for settlement')}
+      ${r3('7 · Close-out', 'Purchasing officer, accounts payable, project accountant', 'Purchaser for closing the PO; Accounts Payable Accountant for retention; Cost Accountant - Overhead (SAP_BR_OVERHEAD_ACCOUNTANT) or General Ledger Accountant (SAP_BR_GL_ACCOUNTANT) for settlement')}
     </table></div>
   </section>
   <section class="panel">
@@ -1493,9 +1546,9 @@ function stage8HTML(){
     <ul class="j-list">
       <li>Put the milestones on the contract as items. Every later document can then say which milestone it is.</li>
       <li>Raise the requisition and PO once, at award, for the contract. New work for a new contract gets a new PO.</li>
-      <li>Use enhanced limit items for priced contracts: no quantity standing in for dollars, no token 1.00 AUD price.</li>
-      <li>Record each claim against its milestone, by the person who saw the work, before the invoice is due.</li>
-      <li>Handle a variation on the contract first, then on the PO with a new item or a higher expected value, never by raising the overall limit alone.</li>
+      <li>Never type dollars as a quantity at a token 1.00 AUD price. Use a standard service line for fixed work, and an enhanced limit line where the work may change.</li>
+      <li>Record each claim against its milestone, by the person who saw the work, before the invoice is due, and have a second person approve it when the amounts are this large.</li>
+      <li>Agree a variation in writing before the work is done. Handle it on the contract first, then on the PO with a new item or a higher expected value, never by raising the overall limit alone.</li>
       <li>Close each PO item when its milestone is finished, and release retention on time, half at completion and half when the defects period ends, so a finished project carries no commitment and no forgotten payments.</li>
     </ul>
     <p style="margin-top:10px;font-size:.88rem">A small business runs the same set-up with less of it: one contract with a handful of milestones, one PO with a line each, and the owner recording claims. The gain is the same: the PO says what has been claimed and what is left, without a spreadsheet beside it.</p>
