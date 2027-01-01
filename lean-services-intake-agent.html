@@ -1097,7 +1097,7 @@ const NEVER = [
   ['Create a maintenance notification', 'It has no tool for this.'],
   ['Clear or hide a framework flag', 'The rules service works out the flags by fixed rules, from what the tools return and what the requester gives, and puts them in the create call itself.'],
   ['Ask more than two clarifying questions', 'An instruction only. Tested with sample requests (stage 7, item 12).'],
-  ['Offer a proposal card for work already done', 'An instruction only: the language model has to notice it in the request. So Retrospective is the one flag the fixed rules can\'t work out. The approver and the monthly spend reports are the backstop.']
+  ['Offer a proposal card for work already done', 'An instruction only: the language model has to notice it in the request. So Retrospective is the one flag the fixed rules can\'t work out. The approver is the backstop, and so are the monthly reports, one of which looks for invoices dated before their PO.']
 ];
 const FAILS = [
   ['S/4HANA refuses the requisition (a locked cost centre, a missing authorisation)', 'Shows S/4HANA\'s own message, word for word. The card stays open, and nothing has been created.', INF],
@@ -1148,14 +1148,16 @@ const CREATED_FC = `${CREATED}, with the framework check as its header note`;
 const FLAG_RULES = [['FR-RETRO', 'Retrospective'], ['FR-CONTRACT', 'Contract first'], ['FR-DUP', 'Duplicate request'], ['FR-TIER', 'Quote tier'],
   ['FR-SOLE', 'Single-source justification'], ['FR-SPLIT', 'Split order'], ['FR-DOCS', 'Paperwork'], ['FR-COI', 'Conflict of interest'],
   ['FR-SUPPLIER', 'Supplier valid'], ['FR-NEWSUP', 'New supplier'], ['FR-LIMIT', 'Limit sanity']];
+const FC_NAMES = {'FR-RETRO':'Work not started', 'FR-DUP':'Duplicate check', 'FR-SPLIT':'Split check', 'FR-COI':'Conflict declaration', 'FR-NEWSUP':'Supplier on file'};
 const flagsOf = m => FLAG_RULES.map(([id, name]) => ({id, name, state:m[id][0], why:m[id][1], short:m[id][2], reason:m[id][3]}));
 const aud2 = v => 'A$' + Number(v).toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2});
 function fcText(x){
   const by = st => x.flags.filter(r => r.state === st);
+  const fc = r => FC_NAMES[r.id] || r.name;
   const lines = ['Framework check · Tavrell intake agent · Enterprise', `Whole-of-life value: ${aud2(x.wol)} including GST · ${x.tier}`];
   const miss = by('Missing');
-  if (miss.length) lines.push('Missing: ' + miss.map(r => `${r.name} (${r.short}).${r.reason ? ` Requester: "${r.reason}"` : ''}`).join('; '));
-  for (const st of ['Couldn\'t check', 'Met', 'Not applicable']) { const l = by(st); if (l.length) lines.push(`${st}: ${l.map(r => r.name).join(', ')}`); }
+  if (miss.length) lines.push('Missing: ' + miss.map(r => `${fc(r)} (${r.short}).${r.reason ? ` Requester: "${r.reason}"` : ''}`).join('; '));
+  for (const st of ['Couldn\'t check', 'Met', 'Not applicable']) { const l = by(st); if (l.length) lines.push(`${st}: ${l.map(fc).join(', ')}`); }
   lines.push(`Approval level (information only): ${x.level}`);
   return lines.join('\n');
 }
@@ -1212,14 +1214,14 @@ const F_FA = {
   ]
 };
 
-const FB = {wol:withGst(R3.limit), tier:'Tier 2 (A$10,000 to under A$125,000): 3 written quotes or a single-source justification',
+const FB = {wol:withGst(R3.limit), tier:'Tier 2 (A$10,000 to under A$125,000): 3 written quotes, or 1 with a single-source justification',
   level:`team leader, for the ${aud2(R3.exp)} expected value excluding GST. The ${aud2(R3.limit)} overall limit would also need the cost centre manager`,
   reason:'Two more quotes requested from other electrical contractors.'};
 FB.flags = flagsOf({
   'FR-RETRO':['Met', 'Nothing done yet: the request is for call-outs to come.'],
   'FR-CONTRACT':['Met', 'No contract for SRV-ELEC with any supplier, and no catalogue item, so a limit item.'],
   'FR-DUP':['Met', 'No requisition you can see, open or already ordered, for electrical call-outs at Northgate in this period.'],
-  'FR-TIER':['Missing', '1 of 3 written quotes attached. Tier 2 needs 3, or a single-source justification.', '1 of 3', FB.reason],
+  'FR-TIER':['Missing', '1 of 3 written quotes attached. Tier 2 needs 3, or 1 with a single-source justification.', '1 of 3', FB.reason],
   'FR-SOLE':['Not applicable', 'The requester is getting quotes.'],
   'FR-SPLIT':['Met', 'No related PRs in 30 days, for this group or supplier.'],
   'FR-DOCS':['Met', 'SWMS and insurance certificate attached (present, not checked for content).'],
@@ -1228,7 +1230,7 @@ FB.flags = flagsOf({
   'FR-NEWSUP':['Met', '100031 Kestrel is in the supplier master.'],
   'FR-LIMIT':['Met', 'A$8,000 expected is not above the A$10,000 limit. No contract, so no date check.']
 });
-const ASK_B = `Before the card, Tavrell's procurement framework. For a limit item the whole-of-life value is the overall limit of ${aud(R3.limit)} plus GST, which is ${aud(FB.wol)}, not the ${aud(R3.exp)} you expect to spend. So it is tier 2: 3 written quotes or a single-source justification. Repairs on or near energised electrical installations can be high-risk construction work, so I also need a SWMS and Kestrel's insurance certificate. Can you attach those, and confirm you have no relationship with Kestrel?`;
+const ASK_B = `Before the card, Tavrell's procurement framework. For a limit item the whole-of-life value is the overall limit of ${aud(R3.limit)} plus GST, which is ${aud(FB.wol)}, not the ${aud(R3.exp)} you expect to spend. So it is tier 2: 3 written quotes, or 1 with a single-source justification. Repairs on or near energised electrical installations can be high-risk construction work, so I also need a SWMS and Kestrel's insurance certificate. Can you attach those, and confirm you have no relationship with Kestrel?`;
 const F_FB = {
   chat:[
     {msgs:[{j:GREET}, {u:R3.ask}], typing:'Joule is working on it…',
@@ -1272,14 +1274,14 @@ const F_FC = {
       {j:RQ}],
       cap:'The retrospective check runs before anything else: before the redirect test, before any route, before any tool. It is the only hard stop. The agent asks one question, for the note.'},
     {msgs:[{j:RQ}, {u:'I did, the grass was too long for the open day.'}, {tool:`${TOOL.oa}: TWC-0214 with 100004 Marrowind Cleaning Pty Ltd covers grounds visits`},
-      {j:'Thanks. The retrospective note is on the right: send it to Accounts Payable with Marrowind\'s invoice. An invoice without a PO goes to an approver before it\'s paid, and this one is recorded as a framework breach. I haven\'t created anything.'}],
+      {j:'Thanks. The retrospective note is on the right: send it to Accounts Payable with Marrowind\'s invoice. An invoice without a PO goes to the cost centre manager before it\'s paid, and this one is recorded as a framework breach. I haven\'t created anything.'}],
       cap:'The agent looks up the contract only to fill in the note. It creates nothing and offers no card.'}
   ],
   out:[
     WAIT,
     Object.assign({}, WAIT, {cap:'Still nothing on the right: the work is already done, so there is no proposal card to fill.'}),
     {v:'redirect', t:'Work done before a PO can\'t go on a requisition',
-      text:'Send the invoice to Accounts Payable with the note below. An invoice without a PO goes to an approver before it is paid, and this one is recorded as a framework breach.',
+      text:'Send the invoice to Accounts Payable with the note below. An invoice without a PO goes to the cost centre manager before it is paid, and this one is recorded as a framework breach.',
       note:[['What', 'one extra grounds maintenance visit, Northgate', 'cat'], ['Supplier', '100004 Marrowind Cleaning Pty Ltd', 'cat'], ['When', 'Tuesday 1 Dec 2026', 'cat'],
         ['Arranged by', 'the requester', 'typed'], ['Why before a PO', '"the grass was too long for the open day"', 'typed'],
         ['Contract', 'TWC-0214 covers grounds visits, but no PO was raised for this one', 'cat']],
@@ -1300,6 +1302,7 @@ const CASES6 = [
     `Writing the header note through ${apiLink('OP_PURCHASEREQUISITION_0001')} is on the list to verify first (stage 7, item 7). So is whether the approver sees it in My Inbox (item 8). ${INF}`,
     `Met on the card means the requester gave the file in the chat. It goes onto the requisition just after Create, so if that fails the agent says so (stage 5).`,
     `The related requisitions check sees only what the requester is allowed to see, so a purchase split between two people, or already asked for by someone else, could be missed. It reads requisitions, so it also misses a purchase order raised without one. ${INF}`,
+    'In the framework check five rules go by another name, so that Met can\'t be read the wrong way round: Duplicate request on the card is Duplicate check there, for example.',
     '"ABN active, GST registered" is sample data on this page, not a real lookup.']},
   {id:'B', name:'The cap sets the tier', frames:F_FB, outLbl:'The proposal card with its flags, then the PR header note after Create', facts:[
     `Whole-of-life value is the most the arrangement can cost, GST inclusive. For a limit item that is the overall limit plus GST, not the expected value (<a href="${FW}">framework page</a>, Quote tier).`,
@@ -1309,7 +1312,7 @@ const CASES6 = [
   {id:'C', name:'Retrospective', frames:F_FC, outLbl:'The redirect card and the retrospective note: nothing is created', facts:[
     'The retrospective check runs before the redirect test and before any route. It is the framework\'s only hard stop: no proposal card, and nothing created.',
     `That is Tavrell's rule, not SAP's. S/4HANA would probably let someone raise a requisition for a date that has passed, so the rule also needs the approver and the monthly report. ${INF}`,
-    `Accounts Payable handles it as a non-PO invoice, which goes to an approver before it is paid. Paid that way, the visit doesn't count against contract TWC-0214's released value. ${INF}`,
+    `Accounts Payable handles it as a non-PO invoice, which goes to the cost centre manager before it is paid, or to the next level up. Paid that way, the visit doesn't count against contract TWC-0214's released value. ${INF}`,
     `Spend paid without a purchase order is counted in SAP's Non-Managed Spend report. The help page describes it for an older SAP product. ${INF_NMS}`]}
 ];
 

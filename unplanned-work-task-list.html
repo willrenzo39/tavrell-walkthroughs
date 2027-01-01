@@ -519,13 +519,13 @@ const APP = {
   W0017:{n:'Change Maintenance Order', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. Its Operation Data tab has Create Task List.'},
   W0021:{n:'Change Task List', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. Lean services and non-stock components can be added to task list operations as of S/4HANA 2022.'},
   F5241:{n:'Manage Maintenance Orders', note:'The newer Fiori app for planning maintenance orders, named on stage 2 as the alternative to W0017. Its screen is not drawn on this page.',
-    inf:1, chk:'SAP Learning says F5241 (9 Dec 2026), SAP Help says F5421 (1 Jan 2027). Not looked up in the Fiori apps reference library.'},
+    chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 1 Jan 2027'},
   F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 4: where the approver approves the three requisitions.'},
   F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 4: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
     chk:'App ID checked on learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), 9 Dec 2026'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 4: the PO the job created, and its Output Preview.'},
   F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stage 5: the call-out and the debris work recorded on one entry sheet.'},
-  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 5: the panels received against the PO.', inf:1, chk:'App ID from the title of SAP KBA 2381460 only, checked 9 Dec 2026'},
+  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 5: the panels received against the PO.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
   F0770:{n:'Manage Automatic Payments', note:'Stage 6: the payment run that pays Coalstone.'}
 };
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip ${APP[id].inf ? 'watch' : 'good'}" title="${esc(APP[id].chk || 'Checked on help.sap.com or in the Fiori apps reference library, S/4HANA 2025 FPS02 on-premise, 29 Nov to 1 Dec 2026')}">${APP[id].inf ? 'ID not confirmed' : 'ID checked'}</span></span>`;
@@ -771,11 +771,11 @@ const S2 = {
       fld('Priority', PRIO, 'typed'), fld('Malfunction Start', T.reqDate, 'cat')],
       btns:['Submit', 'Cancel'], hit:'Submit', type:1, chip:`Maintenance request ${T.req} created`,
       cap:`On Friday morning, after the storm, the operator finds screen IS-02 blocked. The plant runs on the second screen, so this is urgent but not an emergency. Create Maintenance Request takes what is wrong, on which asset and how urgent. Request ${T.req}.`},
-    {v:'op', title:`Maintenance Request ${T.req}`, head:{t:`Maintenance Request ${T.req}`, sub:`${T.reqTxt} · Equipment ${T.eq} · Priority ${PRIO} · Reported ${T.reqDate}`, btns:['Create Order']},
+    {v:'op', title:`Maintenance Request ${T.req}`, head:{t:`Maintenance Request ${T.req}`, sub:`${T.reqTxt} · Equipment ${T.eq} · Priority ${PRIO} · Reported ${T.reqDate} · Accepted`, btns:['Create Order']},
       tabs:['General Information', 'Technical Object', 'Attachments'], tab:0,
       secs:[{t:'Create Order', fields:[fld('Order Type', `${T.ot} ${T.otTxt}`, 'typed'), fld('Planner Group', T.plg, 'cat'), fld('Main Work Center', `${T.wc} ${T.wcTxt}`, 'cat')]}],
       type:1, hit:'Create Order', chip:`Order ${T.order} created from request ${T.req}`,
-      cap:`The planner first reviews the request: right asset, right priority, and no order open for it already. Then the planner creates corrective order ${T.order} from it, for the same asset. The request's priority and final due date are copied to the order (Inferred, not tested).`},
+      cap:`The planner first reviews the request: right asset, right priority, and no order open for it already. The planner accepts it, then creates corrective order ${T.order} from it, for the same asset. That it has to be accepted first, and that its priority and final due date are copied to the order, are Inferred, not tested.`},
     so(0, [{t:'General Data', fields:[fld('Order Type', `${T.ot} ${T.otTxt}`, 'cat'), fld('Equipment', `${T.eq} ${T.eqTxt}`, 'cat'), fld('Functional Location', T.fl, 'cat'),
       fld('Maintenance Request', T.req, 'cat'), fld('Planner Group', T.plg, 'cat'), fld('Main Work Center', T.wc, 'cat')]}], {hit:'Select Task List',
       cap:`Order ${T.order} opens in Change Maintenance Order. Instead of typing the job, the planner selects the standard task list for it.`}),
@@ -837,7 +837,7 @@ const S3B = {b:S3L, a:[
   so(3, [{t:det('Materials', 1), table:{cols:compCols, rows:[pnPricedRow]}}, {t:`Line: ${PN.mat}`, fields:[fld('Price', `${fn(PN.price)} AUD each`, 'cat'),
     fld('Supplier', `${K.sup} ${K.supTxt}`, 'cat'), fld('Contract', `${K.oa} item ${PN.item}`, 'typed'), fld('Line value', `${fn(PN_TOTAL)} AUD`, 'cat')]}],
     {hit:'s0r0', chip:`Contract ${K.oa} item ${PN.item}: ${fn(PN.price)} AUD, supplier ${K.sup}`,
-    cap:`The contract brings the price, ${fn(PN.price)} AUD a panel, and Coalstone as supplier (Inferred, not tested). The panel line keeps its material and quantity from the task list: ${PN.qty} x ${fn(PN.price)} = ${fn(PN_TOTAL)} AUD.`}),
+    cap:`The contract brings the price, ${fn(PN.price)} AUD a panel (SAP-confirmed), and Coalstone as supplier (Inferred, not tested). SAP makes the fields that depend on the contract read-only. The panel line keeps its material and quantity from the task list: ${PN.qty} x ${fn(PN.price)} = ${fn(PN_TOTAL)} AUD.`}),
   {v:'list', title:`Order ${T.order}: the priced lines release will send to purchasing`, cols:['Line', 'Price or limit', 'Source'],
     rows:[[esc(`${CO.mat} call-out`), `${fn(CO.price)} AUD`, `${K.oa} / ${CO.item}`],
       [esc(LIM.txt), `Expected ${fn(LIM.exp)} AUD`, esc('None yet (stage 4)')],
@@ -1030,6 +1030,7 @@ const ADD_LEAN = H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d
 const SES_APPR = H + 'e72f747389b340229f7fa343975bfa57/d666fe062088406b8fc8be1cb8dba0c7.html';
 const PROC_TL = H + 'e72f747389b340229f7fa343975bfa57/1454645764646a2be10000000a441470.html';
 const WORK_TL = H + 'e72f747389b340229f7fa343975bfa57/63158c45866341dc8f406d8b343062c4.html';
+const SOS_STORE = H + 'e72f747389b340229f7fa343975bfa57/3cf0030c13f24270a4ebaea945127a2b.html';
 const EXT_WORK = H + 'e72f747389b340229f7fa343975bfa57/59d6984797b141a496745e5205b56602.html';
 const REQ_PLAN = H + 'efc7922405fd4d56b7571930c5eaa798/68c7b65334e6b54ce10000000a174cb4.html';
 const SES_HELP = H + 'af9ef57f504840d2b81be8667206d485/4ac8acf820ad41a8a5841420085ba68d.html';
@@ -1059,7 +1060,7 @@ function stage1HTML(){
   </section>
   <section class="panel">
     <h3>Where the contractor lines sit</h3>
-    <p style="margin-top:6px;font-size:.88rem">Tavrell keeps the contractor lines on their own operation, 0020 Services, with control key PM02, as on the planned work page. ${SET} An SAP practitioner will object, because PM02 usually means the operation itself is bought (${src('External work', EXT_WORK)}, checked 1 Dec 2026). Here the operation has no price or purchasing data of its own, and only the lines on it are bought. SAP's help allows PM02 operations on an order set up for lean services and doesn't support PM03. ${OK} It doesn't say that a PM02 operation can hold the lines without being bought itself, so that is ${INF}. To avoid the question, put the lines on the crew's operation 0010 instead; what is bought stays the same. ${INF}</p>
+    <p style="margin-top:6px;font-size:.88rem">Tavrell keeps the contractor lines on their own operation, 0020 Services, with control key PM02, as on the planned work page. ${SET} An SAP practitioner will object, because PM02 usually means the operation itself is bought (${src('External work', EXT_WORK)}, checked 1 Dec 2026). Here the operation has no price or purchasing data of its own, and only the lines on it are bought. SAP can copy a contract, supplier, purchasing group and material group from the work center to an externally processed operation (${src('Storing Source of Supply Information', SOS_STORE)}, checked 1 Jan 2027) ${OK}, so Tavrell leaves those fields empty on work center ${T.wc}. ${SET} SAP's help allows PM02 operations on an order set up for lean services and doesn't support PM03. ${OK} It doesn't say that a PM02 operation can hold the lines without being bought itself, so that is ${INF}. To avoid the question, put the lines on the crew's operation 0010 instead; what is bought stays the same. ${INF}</p>
     <p style="margin-top:6px;font-size:.88rem">Either way, the order type needs <b>Enhanced Procurement Mode</b> switched on for the planning plant. Without it, outside work can only go on the order as an external operation. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027. ${OK}</p>
   </section>
   <section class="panel">
@@ -1067,6 +1068,7 @@ function stage1HTML(){
     <p class="muted" style="margin-top:6px;font-size:.86rem">Stage 7 has the full list, with every source.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
       ${row('Create Task List from an order', 'SAP\'s help for the Web UI in SAP ERP 6.0 describes the button: it copies the order\'s operations, long texts and service packages into a new, independent task list. The S/4HANA 2025 help has not been read for it.', INF)}
+      ${row('The same in Manage Maintenance Orders', 'SAP\'s newer app can create a task list from within an order too, and the planner selects which operations go into it (Fiori apps reference library, F5241, checked 1 Jan 2027). It doesn\'t say whether services and materials come along.', OK)}
       ${row('The free-text line in the copy', 'That page doesn\'t mention lines with no material number. If yours leaves them out, there is nothing to delete.', INF)}
       ${row('Lean services on task lists', `Lean services can be added to task list operations as of S/4HANA 2022, with item category N by default or E for a limit. ${src('Process Task List', PROC_TL)}, checked 1 Dec 2026.`, OK)}
       ${row('Limit values on a task list', 'The same page says only quantity and unit can be changed on a service line, and nothing about an expected value, an overall limit or a material group. If your system refuses them on the task list, keep the line\'s text there and type the values on each order.', INF)}
@@ -1084,7 +1086,7 @@ function stage1HTML(){
 }
 function stage2HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
-  return `${lead(2, STAGES[1].t, '', `On Friday ${T.reqDate}, after a night of storms, intake screen IS-02 is blocked again. The plant draws water through the second screen until it is cleared, so the job can wait for a purchase order. The operator reports it with Create Maintenance Request, and the planner reviews the request and creates corrective order ${T.order} from it. Then, instead of typing the job, the planner pulls the standard task list ${T.tl}/${T.tlc} into the order in Change Maintenance Order, and the operations arrive with the call-out service, the limit line and the panels. None carries a contract, because the task list has none, so the planner enters Coalstone's contract ${K.oa} on the call-out line, which brings the price and supplier ${INF}. The panels are priced in stage 3. Tavrell pulls in the task list in Change Maintenance Order (W0017); doing it in the newer Manage Maintenance Orders app is ${INF}.`)}
+  return `${lead(2, STAGES[1].t, '', `On Friday ${T.reqDate}, after a night of storms, intake screen IS-02 is blocked again. The plant draws water through the second screen until it is cleared, so the job can wait for a purchase order. The operator reports it with Create Maintenance Request, and the planner reviews the request, accepts it and creates corrective order ${T.order} from it. Then, instead of typing the job, the planner pulls the standard task list ${T.tl}/${T.tlc} into the order in Change Maintenance Order, and the operations arrive with the call-out service, the limit line and the panels. None carries a contract, because the task list has none, so the planner enters Coalstone's contract ${K.oa} on the call-out line, which brings the price and supplier ${INF}. The panels are priced in stage 3. Tavrell pulls in the task list in Change Maintenance Order (W0017); the newer Manage Maintenance Orders app can assign task list operations to an order as well ${OK}.`)}
     <div class="sc-who">
       <div><small>Who</small>Operator, then the maintenance planner, Northgate</div>
       <div><small>Request</small><span><span class="mono">${T.req}</span> · ${esc(T.reqTxt)}</span></div>
@@ -1112,11 +1114,11 @@ function stage2HTML(){
       ${row('The task list brings its services and materials', `Assigning a task list copies its data into the order, and its operations bring linked resources such as components and services. ${src('Working with Task Lists', WORK_TL)}, checked 1 Dec 2026.`, OK)}
       ${row('Select it by group and counter', 'SAP\'s help for ERP 6.0 describes selecting a general task list straight into an existing order. The S/4HANA 2025 help has not been read for it.', INF)}
       ${row('Enter the contract on the order', `A planned service line takes the outline agreement and its item, and both are copied into the requisition. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027.`, OK)}
-      ${row('What the contract brings', 'The price and the supplier, and a search that lists only the contracts for that service. SAP\'s page says data is copied from the agreement, and not which.', INF)}
+      ${row('What the contract brings', 'The price and the supplier, and a search that lists only the contracts for that service. SAP\'s page on lean services says data is copied from the agreement, and not which. Its page on sources of supply names the price, for external operations and non-stock material, and not for service lines.', INF)}
       ${row('A service line with no contract and no price', 'Stops with Enter Valuation Price, from practitioner experience.', INF)}
       ${row('Where an unpriced line stops', 'On saving the order, or only on release. This page prices every line before the first save, so either way it works.', INF)}
       ${row('Dates on the service lines', `The default is the operation's start date. Manual Requirement Date lets the planner set both dates, and they don't move when the order is rescheduled. Without business function Simplified Management of EAM Functions 16 it is a checkbox, which SAP ticks when you change a date; this page's screen assumes the function is on. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027.`, OK)}
-      ${row('The same step in Manage Maintenance Orders', `SAP's newer app for maintenance orders can add lean services too (${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027). ${OK} Pulling in a task list there is inferred, and so is the app ID: ${src('SAP Learning', LS + 'exploring-advanced-functions-in-maintenance-processing/planning-approval-and-preparation_de567946-5d7b-42a3-b6fc-1093fb656d6e')} says F5241, that SAP Help page says F5421. This page does not draw its screen.`, INF)}
+      ${row('The same step in Manage Maintenance Orders', `SAP's newer app for maintenance orders can add lean services too (${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027). It can also assign task list operations to plan some or all of the work (Fiori apps reference library, F5241, checked 1 Jan 2027). That SAP Help page prints the app's ID as F5421, which the library doesn't know. This page does not draw its screen.`, OK)}
       ${row('Typing repeat jobs again in IW32', 'Rebuilding a repeat job from memory, with the contractor in the long text, is a common practice, from practitioner experience.', INF)}
     </table></div>
   </section>
@@ -1131,7 +1133,7 @@ function stage3HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
   return `${lead(3, STAGES[2].t, '', caseA
       ? `Suppliers want the parts itemised and priced on the PO, and a limit line does not itemise. A common workaround ${INF} is to type the parts as free text at the price on the supplier's quote. On order ${T.order} that means deleting the unpriced panel line the task list brought and typing "${esc(FT.txt)}" at ${fn(FT.price)} AUD each. The supplier sees the panels on the PO, but the line has left the contract: no supplier, no contract, and a price that has drifted from contract ${K.oa}'s ${fn(PN.price)} AUD. Tavrell's <a href="${FW}">procurement framework</a> has two controls for such lines: Dodged free text, a review before the approver that depends on the material group, and the monthly spend reports.`
-      : `The panel line from the task list already has the material, ${PN.mat}, and the quantity, ${PN.qty} ${PN.unit}. All it lacks is the contract, which the planner enters on the order as on the call-out line in stage 2: ${K.oa} item ${PN.item}. That brings ${fn(PN.price)} AUD a panel and Coalstone as supplier ${INF}, so the panels reach the PO as their own priced line, itemised for the supplier and on the contract.`)}
+      : `The panel line from the task list already has the material, ${PN.mat}, and the quantity, ${PN.qty} ${PN.unit}. All it lacks is the contract, which the planner enters on the order as on the call-out line in stage 2: ${K.oa} item ${PN.item}. That brings ${fn(PN.price)} AUD a panel ${OK} and Coalstone as supplier ${INF}, so the panels reach the PO as their own priced line, itemised for the supplier and on the contract.`)}
     ${casesNav(2, CASES)}
     <div class="sc-apps">${appChip('W0017')}</div>
     <p class="muted" style="margin-top:10px;font-size:.86rem">Both cases leave the left side the same: the habit, a free-text panel line at the quote's price. Case A follows that line to purchasing; case B enters the contract on the panel line instead.</p>
@@ -1155,11 +1157,13 @@ function stage3HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
       ${row('The panel line comes from the task list', `Task list operations bring their components into the order (${src('Working with Task Lists', WORK_TL)}, checked 1 Dec 2026).`, OK)}
       ${row('Enter the contract on a service line', `A planned service line takes the outline agreement and its item, and both are copied into the requisition. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027. That they bring the price and the supplier is inferred (stage 2).`, OK)}
-      ${row('The same entry on a material line', `This page types ${K.oa} item ${PN.item} on the panel line the same way. No SAP page read for this page describes that for a material line that is already there.`, INF)}
+      ${row('The same entry on a material line', `This page types ${K.oa} item ${PN.item} on the panel line the same way. SAP Help speaks of a source entered in the non-stock component and of mass changes to its contract field, and doesn't describe typing it on a line that came from a task list ("Source of Supply Determination", checked 1 Jan 2027).`, INF)}
+      ${row('What the contract brings to a material line', 'The price can be copied from the contract to a non-stock material, and the fields that depend on the contract become read-only. SAP takes the requirement date, currency and unit into account. The page doesn\'t mention the supplier. SAP Help, "Source of Supply Determination", checked 1 Jan 2027.', `${OK} the price<br>${INF} the supplier`)}
+      ${row('Letting SAP find the contract', `With Determine Contract switched on for the order type, SAP looks for a source when it creates the requisition, for external operations and non-stock material, unless one is already entered. It can't choose between several. The page doesn't name service or limit lines. Same page, checked 1 Jan 2027. Tavrell leaves it off, so the planner sees the contract price on every line before release.`, `${OK}<br>${SET} the choice`)}
       ${row('SAP\'s documented way for materials', 'Select from Contract on the order operation\'s Materials tab copies a contract\'s material to the operation as a new line (learning.sap.com, "Select Materials and Services from Purchase Contract", checked 9 Dec 2026). If the outline agreement can\'t be typed on the line, delete it, pick item 30 that way and set the quantity.', OK)}
       ${row('The free-text habit', 'Typing parts as free text so the supplier sees them itemised on the PO is a common workaround, from practitioner experience. So is suppliers asking for parts itemised rather than inside a limit.', INF)}
-      ${row('A requisition with no source goes to the buyer', 'With no material, supplier or contract, the requisition has no source of supply and waits for a buyer to assign one.', INF)}
-      ${row('Framework control: Dodged free text', `A custom flexible workflow precondition adds a procurement review step before the approver. Label as on the <a href="${FW}">procurement framework page</a>.`, `${OK} for S/4HANA Cloud; on Private Edition, ${INF}`)}
+      ${row('A requisition with no source goes to the buyer', 'With no material, supplier or contract, and Determine Contract off, the requisition has no source of supply and waits for a buyer to assign one.', INF)}
+      ${row('Framework control: Dodged free text', `A custom flexible workflow precondition adds a procurement review step before the approver. Label as on the <a href="${FW}">procurement framework page</a>.`, INF)}
       ${row('Framework control: Spend reports', `A monthly review of off-contract spend with SAP's analytical apps. Label as on the <a href="${FW}">procurement framework page</a>.`, OK)}
     </table></div>
   </section>
@@ -1245,7 +1249,7 @@ function stage5HTML(){
       ${row('An approval workflow for entry sheets', `Start condition: account assignment category Maintenance Order. Approver: Person Responsible for Maintenance Order, or a named user. An automatic release step is the other choice. ${src('Approving Service Entry Sheets for Lean Services', SES_APPR)}, checked 1 Jan 2027.`, OK)}
       ${row('Accept posts the receipt', 'With no approval workflow on entry sheets, the status goes straight to Automatically Approved.', SET)}
       ${row('Final Entry', `Sets Delivery Completed on the PO item, so the rest of the limit is released. ${src('Lean Services in the Phase Model', PHASE_LEAN)}, checked 1 Dec 2026, says so for orders processed in phases, which this one is not. Tick it before Accept: an accepted sheet has to be revoked first.`, INF)}
-      ${row('Receive the panels', 'Post Goods Receipt for Purchasing Document is app F0843, going by the title of SAP KBA 2381460. Not looked up in the Fiori apps reference library.', INF)}
+      ${row('Receive the panels', 'Post Goods Receipt for Purchasing Document is app F0843 (Fiori apps reference library, checked 28 Nov 2026).', OK)}
       ${row('Panels by goods receipt, services by entry sheet', 'The panels are a non-stock material line on the PO, so they are received with a goods receipt, while the service lines are recorded on the entry sheet.', INF)}
       ${row('The account', `Services and panels post to ${T.gl} ${T.glTxt} on the order. The requisition takes the account from the product's set-up.`, INF)}
     </table></div>
@@ -1283,6 +1287,7 @@ function stage6HTML(){
 const EVIDENCE = [
   ['Stage 1: the task list'],
   ['A maintenance order\'s Create Task List button copies its operations, long texts and service packages into a new task list, independent of the order', 'inf', '', 'SAP Help for SAP ERP 6.0 EHP7, Web UI task list enhancements; not read for S/4HANA 2025; checked 9 Dec 2026'],
+  ['In Manage Maintenance Orders, a task list can be created from within an order, from the operations the planner selects', 'ok', '', 'Fiori apps reference library, Manage Maintenance Orders (F5241), S/4HANA 2025 FPS02 (Private Cloud); checked 1 Jan 2027'],
   ['The copy also brings a free-text line, one with no material number', 'inf', '', 'No SAP source read for this page'],
   ['Non-stock materials can be put on task list operations (S/4HANA 2022 and later)', 'inf', '', `${src('SAP blog, "Non-stock materials in maintenance task lists"', 'https://blogs.sap.com/2023/03/14/non-stock-materials-in-maintenance-task-lists/')}, 14 Mar 2023; a blog, not product documentation; checked 9 Dec 2026`],
   ['Lean services can be added to task list operations (S/4HANA 2022 and later), with item category N by default or E for a limit', 'ok', '', `${src('SAP Help, "Process Task List"', PROC_TL)}; checked 1 Dec 2026`],
@@ -1291,20 +1296,25 @@ const EVIDENCE = [
   ['The services can sit on a PM02 operation that is not itself bought', 'inf', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}, allows PM02 on such an order and does not say what happens to the operation itself; checked 1 Jan 2027`],
   ['A task list must be released before an order can use it', 'inf', '', 'No SAP source read for this page'],
   ['A task list\'s Services tab has an Outline Agreement column and, as of 2023 FPS02, Select from Contract', 'inf', '', 'SAP Help, page title not kept; checked 1 Dec 2026'],
-  ['An order can be created from an earlier order, and brings that order\'s prices, dates and texts with it', 'inf', '', 'No SAP source read for this page'],
+  ['An order can be created from an earlier order, and brings that order\'s prices, dates and texts with it', 'inf', '', 'Fiori apps reference library: Manage Maintenance Orders (F5241) can copy details from a reference order; it doesn\'t say which; checked 1 Jan 2027'],
   ['Stages 2 and 3: the order'],
+  ['A maintenance request is accepted before an order is created from it', 'inf', '', 'Fiori apps reference library, Manage Maintenance Orders (F5241), gives this as an example for the order type Reactive Maintenance, which this order is not; checked 1 Jan 2027'],
   ['The order takes the priority and final due date from the maintenance request', 'inf', '', 'learning.sap.com, "Initiation and Screening", about orders processed in phases, which these are not; checked 9 Dec 2026'],
   ['Assigning a task list to an order copies its data into the order, with linked resources such as components and services', 'ok', '', `${src('SAP Help, "Working with Task Lists"', WORK_TL)}; checked 1 Dec 2026`],
   ['A general task list is selected straight into an existing order, by group and counter', 'inf', '', 'SAP Help for SAP ERP 6.0, "Selecting a Task List Directly"; not read for S/4HANA 2025; checked 9 Dec 2026'],
-  ['Manage Maintenance Orders is app F5241', 'inf', '', 'SAP disagrees with itself: learning.sap.com, "Planning, Approval and Preparation", says F5241 (checked 9 Dec 2026); SAP Help, "Adding Lean Services", says F5421 (checked 1 Jan 2027)'],
-  ['A task list can be pulled into an order in Manage Maintenance Orders too', 'inf', '', 'No SAP source read for this page'],
+  ['Manage Maintenance Orders is app F5241', 'ok', '', 'Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), which finds no app F5421, the ID that SAP Help, "Adding Lean Services", prints; checked 1 Jan 2027'],
+  ['A task list can be pulled into an order in Manage Maintenance Orders too', 'ok', '', 'Fiori apps reference library, Manage Maintenance Orders (F5241), S/4HANA 2025 FPS02 (Private Cloud): "Assign task list operations to plan some or all of the maintenance work in the order"; checked 1 Jan 2027'],
   ['An order\'s service line has item category N, with a quantity, or E, with an expected value and an overall limit, and can be a description with no product', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
   ['On a planned service line (item category N), the outline agreement and its item are both entered, and both are copied into the requisition', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
-  ['The outline agreement brings the contract\'s price and supplier to the line, and its search lists only the contracts for that service', 'inf', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}, says data is copied from the agreement and not which; checked 1 Jan 2027`],
+  ['The outline agreement brings the contract\'s price and supplier to the line, and its search lists only the contracts for that service', 'inf', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}, says data is copied from the agreement and not which; "Source of Supply Determination" names the price, but not for service lines; checked 1 Jan 2027`],
   ['A service line with neither contract nor price stops with Enter Valuation Price', 'inf', '', 'Practitioner experience; no SAP source'],
   ['Whether an unpriced line stops when the order is saved or only when it is released', 'inf', '', 'No SAP source read for this page'],
   ['Select from Contract on an order operation\'s Materials and Services tabs copies contract materials and services to the operation (additional function CONTRACTWD)', 'ok', '', 'learning.sap.com, "Select Materials and Services from Purchase Contract"; checked 9 Dec 2026'],
-  ['The outline agreement can also be typed on a material line that is already on the order', 'inf', '', 'No SAP source read for this page'],
+  ['The outline agreement can also be typed on a material line that is already on the order', 'inf', '', 'SAP Help, "Source of Supply Determination", speaks of a source entered in the non-stock component and of mass changes to its contract field, not of typing it on a line from a task list; checked 1 Jan 2027'],
+  ['The price can be copied from a contract to a non-stock material on the order, and the fields that depend on the contract become read-only', 'ok', '', 'SAP Help, "Source of Supply Determination", S/4HANA 2025 on-premise; checked 1 Jan 2027'],
+  ['The contract also brings the supplier to that line', 'inf', '', 'The page above doesn\'t mention the supplier'],
+  ['With Determine Contract switched on for the order type, SAP looks for a source of supply when it creates the requisition, for external operations and non-stock material, unless one is already entered; it can\'t choose between several', 'ok', '', 'SAP Help, "Source of Supply Determination", S/4HANA 2025 on-premise; checked 1 Jan 2027'],
+  ['The work center can hold a contract, supplier, purchasing group and material group that are copied to an order\'s externally processed operations', 'ok', '', `${src('SAP Help, "Storing Source of Supply Information"', SOS_STORE)}, S/4HANA 2025 on-premise; checked 1 Jan 2027`],
   ['The dates on a service line can be set by hand (Manual Requirement Date) and are then not moved when the order is rescheduled', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
   ['The dates on the order\'s service lines become the period on the PO items', 'inf', '', 'No SAP source read for this page'],
   ['Typing parts as free text so they show on the PO, and suppliers asking for parts itemised', 'inf', '', 'Practitioner experience; no SAP source'],
@@ -1330,7 +1340,7 @@ const EVIDENCE = [
   ['Once the entry sheet is approved, the goods receipt posts and the received quantity is updated on the order\'s service line', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
   ['An entry sheet workflow can start on orders (account assignment category Maintenance Order) and send the sheets to the person responsible in the order\'s header', 'ok', '', `${src('SAP Help, "Approving Service Entry Sheets for Lean Services"', SES_APPR)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
   ['Final Entry on the entry sheet sets Delivery Completed on the PO item', 'inf', '', `${src('SAP Help, "Lean Services in the Phase Model"', PHASE_LEAN)}, about orders processed in phases, which these are not; checked 1 Dec 2026`],
-  ['Post Goods Receipt for Purchasing Document is app F0843', 'inf', '', 'SAP KBA 2381460, title only; not looked up in the Fiori apps reference library; checked 9 Dec 2026'],
+  ['Post Goods Receipt for Purchasing Document is app F0843', 'ok', '', 'Fiori apps reference library, listed for S/4HANA 2025 FPS01 on-premise; checked 28 Nov 2026'],
   ['The panels, a non-stock material line, are received with a goods receipt and not on the entry sheet, and the order\'s material line then shows them as received', 'inf', '', 'No SAP source read for this page'],
   ['Stage 6: invoice and close'],
   ['Invoice capture, matching and exceptions in the invoice capture tool', 'inf', '', 'Third-party add-on; not checked in a system'],
@@ -1355,7 +1365,7 @@ function stage7HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who</th><th>What the system did</th><th>What a person did</th></tr>
       ${r4('1 · Task list', 'Planner, once', `Copied order ${T.oldOrder}'s operations and long texts into task list ${T.tl}/${T.tlc}`, 'Deleted the free-text panel line, rewrote the long text, added the call-out, the limit line and the panel material')}
       ${r4('2 · Request and order', 'Operator, planner', `Created order ${T.order} from request ${T.req}, copied the task list's lines into it`, `Reviewed the request, pulled in the task list, entered ${K.oa} item ${CO.item} on the call-out, set the dates`)}
-      ${r4('3 · Parts', 'Planner', `Brought ${fn(PN.price)} AUD a panel and the supplier from the contract ${INF}`, `Entered ${K.oa} item ${PN.item} on the panel line`)}
+      ${r4('3 · Parts', 'Planner', `Brought ${fn(PN.price)} AUD a panel ${OK} and the supplier ${INF} from the contract`, `Entered ${K.oa} item ${PN.item} on the panel line`)}
       ${r4('4 · Release and PO', 'Planner, approver', `Three requisitions on release, PO ${T.po} by the scheduled job ${INF}`, `The contract on the limit line, release, three approvals against the order's total`)}
       ${r4('5 · Entry sheet and receipt', 'Planner', 'Posted the receipts to the order', `Recorded the call-out, the hours and the tonnes, ticked Final Entry, received the panels`)}
       ${r4('6 · Invoice and close', 'Accounts payable, planner', `Matched and posted invoice ${T.inv} ${INF}, settled the order, paid the invoice`, 'The crew\'s hours, technical and business completion')}
@@ -1374,7 +1384,7 @@ function stage7HTML(){
       ${r3('The automatic job left a requisition behind', `Purchasing group ${K.pg}'s purchasing officer finds it in the job's log: usually no source, or no automatic PO indicator. They order it by hand the same day, and ask why the source was missing.`, SET)}
       ${r3('A service line was left without a contract', `The task list never has one. SAP stops with Enter Valuation Price, and someone may type a token price to get past it. Enter the outline agreement on the line instead.`, INF)}
       ${r3('The entry sheet refuses the date of the work', 'The work was done outside the PO period. Purchasing extends the period on the PO. Next time, give the service lines a wider Manual Requirement Date before release.', INF)}
-      ${r3('A genuine emergency: the contractor was rung before the order existed', `That is retrospective. Follow the retrospective path in Tavrell's <a href="${FW}">procurement framework</a> (rule FR-RETRO, Retrospective). Do not back-date the order.`, FWK)}
+      ${r3('A genuine emergency: the contractor was rung before the order existed', `That is retrospective. Follow the retrospective path in Tavrell's <a href="${FW}">procurement framework</a> (rule FR-RETRO, Retrospective): it is recorded as an emergency, not as a breach. Do not back-date the order.`, FWK)}
       ${r3('A free-text line slipped in (stage 3, case A)', `The framework's Dodged free text review catches it before the approver if the guessed material group is one with a contract. Otherwise the monthly spend reports show it after the money is spent. Put the panel material on the task list, and enter the contract item on the order.`, INF)}
     </table></div>
   </section>
