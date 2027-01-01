@@ -483,7 +483,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 "use strict";
 
 const T = {
-  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', who:'Maintenance planner, Northgate',
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Treatment Plant', who:'Maintenance planner, Northgate',
   eq:'10004217', eqTxt:'Raw water pump station PS-02', fl:'1201-NTH-PS02', wc:'MECH-NTH', wcTxt:'Northgate mechanical', plg:'N01',
   tl:'TW-PS02', tlc:'1', tlType:'A', keyDate:'2 Dec 2026', tlTxt:'PS-02 quarterly and annual service', mp:'120034', mi:'120058', ot:'TW02', otTxt:'Preventive maintenance',
   order:'4100235', planned:'18 Jan 2027', called:'5 Jan 2027', opStart:'18 Jan 2027 07:00', opEnd:'18 Jan 2027 15:00',
@@ -788,7 +788,7 @@ const S3 = {
 };
 
 
-const A = {kostl:'1200-MNT01', kostlTxt:'Maintenance, Northgate Water Treatment Plant', approver:'Team leader, Northgate maintenance',
+const A = {kostl:'1200-MNT01', kostlTxt:'Maintenance, Northgate Treatment Plant', approver:'Team leader, Northgate maintenance',
   po:['4500018266', '4500018267'], poDate:'6 Jan 2027'};
 const prFields = j => { const s = SV[j]; return j === 0
   ? [fld('Supplier', s.supTxt), fld('Contract', `${s.oa} item ${s.oaItem}`), fld('Quantity and price', `${s.qty} ${s.unit} × ${fn(s.price)} AUD`), fld('Account assignment', `Order ${T.order} (F)`), fld('Order settles to', A.kostl), fld('Period', `${s.start} to ${s.end}`)]
@@ -811,13 +811,13 @@ const S4 = {
       cap:'Each line was approved on its own, which is why Tavrell creates one requisition per service line.'}
   ],
   a:[
-    Object.assign(meList('F01 Facilities subcontractors', 0, 'Ready'), {cap:'The facilities purchasing officer lists released requisitions for purchasing group F01, which the pruning service carried from the catalogue.'}),
+    Object.assign(meList('F01 Facilities', 0, 'Ready'), {cap:'The facilities purchasing officer lists released requisitions for purchasing group F01, which the pruning service carried from the catalogue.'}),
     {v:'form', title:`Create Purchase Order (ME21N) · requisition ${SV[0].pr} adopted`, items:[
       fld('Supplier', `${SV[0].sup} ${SV[0].supTxt}`), fld('Outline agreement', `${SV[0].oa} item ${SV[0].oaItem}`), fld('Net price', `${fn(SV[0].price)} AUD per hour, from the contract`),
       fld('Quantity and period', `${SV[0].qty} H, ${SV[0].start} to ${SV[0].end}`), fld('Account assignment', `Order ${T.order} (F)`), fld('Item category', 'Blank: a lean service line')],
       btns:['Save'], hit:'Save', chip:`Purchase order ${A.po[0]} created`,
       cap:'Adopting the requisition copies everything, including the order as account assignment. The price comes from the contract.'},
-    Object.assign(meList('E02 Electrical and mechanical', 1, 'Check quote'), {cap:'The thermal imaging line went to the electrical buyers in E02. It has a desired supplier and a quote, but no contract.'}),
+    Object.assign(meList('E02 Electrical trades', 1, 'Check quote'), {cap:'The thermal imaging line went to the electrical buyers in E02. It has a desired supplier and a quote, but no contract.'}),
     {v:'form', title:`Create Purchase Order (ME21N) · requisition ${SV[1].pr} adopted`, items:[
       fld('Supplier', `${SV[1].sup} ${SV[1].supTxt}`, 'typed'), fld('Net price', `${fn(SV[1].price)} AUD per visit, quote ${SV[1].quote}`), fld('Quantity and period', `1 VIS, ${SV[1].start} to ${SV[1].end}`),
       fld('Account assignment', `Order ${T.order} (F)`), fld('Item category', 'Blank: a lean service line')],
@@ -995,8 +995,8 @@ const S8 = {
     {v:'list', title:`Maintenance plan ${T.mp} · scheduled calls`, cols:['Call', 'Planned date', 'Package', 'Status'],
       rows:[['1', '18 Oct 2026', '3M', 'Completed'], ['2', T.planned, '3M', `<span class="ms-pill">Completed ${K.teco}</span>`], ['3', '18 Apr 2027', '3M', 'Scheduled'], ['4', '18 Jul 2027', '3M', 'Scheduled']], hit:'r1',
       cap:'The plan has Completion Requirement set, so deadline monitoring creates call 3 only because call 2 is now completed. Left open, the April order would never arrive.'},
-    {v:'list', title:'Actual Settlement: Orders (KO8G) · periods 01 and 02/2027', cols:['Period', 'Order', 'Receiver', 'Settled'],
-      rows:[['01/2027', T.order, A.kostl, `${fn(K.jan)} AUD`], ['02/2027', T.order, A.kostl, `${fn(K.feb)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r1',
+    {v:'list', title:'Actual Settlement: Orders (KO8G) · periods 007 and 008/2027', cols:['Fiscal period', 'Order', 'Receiver', 'Settled'],
+      rows:[['007/2027 (Jan 2027)', T.order, A.kostl, `${fn(K.jan)} AUD`], ['008/2027 (Feb 2027)', T.order, A.kostl, `${fn(K.feb)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r1',
       cap:`Month-end settlement moves the order's costs to cost centre ${A.kostl}: January's labour and pruning, then February's thermal imaging. The order's balance is zero.`},
     wo(5, [costs(K.actLab), {t:'Set System Status', fields:[fld('Status', 'Complete (Business)', 'typed')]}], {type:1, hit:'Set System Status', chip:`Order ${T.order} closed (CLSD)`,
       cap:`On ${K.clsd} the order is settled, with no open commitments, so the planner closes it. Nothing more can be posted to it.`}, 'TECO', ['Save', 'Set System Status'])
@@ -1138,7 +1138,7 @@ function stage4HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Point</th><th>Why it matters</th></tr>
       ${row('The approver comes from the order', `The requisition's account assignment is the order (category F). The workflow takes the responsible cost centre from it, here ${A.kostl}, so the approver for maintenance at Northgate approves, not whoever raised it.`)}
       ${row('One requisition per line', 'Each line is approved and ordered on its own. A query on the Kestrel quote does not hold up Marrowind, who can start on 18 January.')}
-      ${row('The purchasing group comes from the service', 'Pruning goes to F01 Facilities subcontractors, thermal imaging to E02 Electrical and mechanical. Nobody routes the requisition by hand.')}
+      ${row('The purchasing group comes from the service', 'Pruning goes to F01 Facilities, thermal imaging to E02 Electrical trades. Nobody routes the requisition by hand.')}
       ${row('Contract lines can order themselves', 'The Marrowind line has a contract as source of supply. With automatic PO creation switched on for both that supplier and the service material, as in the Service Catalog scenario, the PO would need no buyer at all.')}
     </table></div>
     <p style="margin-top:10px;font-size:.88rem">Changing a service line on the order after the requisition is approved can send the requisition back for approval. That is why stage 3 checks dates and prices before release.</p>

@@ -497,15 +497,18 @@ a.chip:hover{text-decoration:underline}
 .ag-redirect{border-left:4px solid var(--warn)}
 .ag-redirect p{margin:0;font-size:11.5px;line-height:1.45}
 .ag-redirect a{font-size:11px}
-.jc-rows .ms-v:empty::after{content:'Empty: the buyer classifies';color:#5f6b76;font-style:italic}
+.ag-h4{margin:16px 0 4px;font-size:1rem}
+.ag-needs li,.ag-never li{margin:6px 0}
+.ag-hold{display:block;color:var(--muted);font-size:.9em}
 .ag-never{border-left:4px solid var(--warn)}
 .ag-verify{margin:8px 0 0;padding-left:1.4em;font-size:.92rem}
 .ag-verify li{margin:6px 0}
 .ag-sources h4{margin:12px 0 4px;font-size:.9rem}
 .ag-sources li{overflow-wrap:anywhere}
 .ag-date{font-size:.84rem;white-space:nowrap}
-#scPlayer.ag-fw #scA .ms-wrap{height:auto;min-height:360px}
-#scPlayer.ag-fw #scA .ms-stage,#scPlayer.ag-fw #scA .ms{position:relative}
+#scPlayer.ag-grow #scA .ms-wrap{height:auto;min-height:360px}
+#scPlayer.ag-grow #scA .ms-stage,#scPlayer.ag-grow #scA .ms{position:relative}
+#scPlayer.ag-grow #scA .ms{min-height:358px}
 .ag-flags{border-top:1px solid #e1e4e8;padding-top:6px}
 .ag-flags-h{display:block;color:#556b82;margin-bottom:3px}
 .ag-flags ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
@@ -568,6 +571,8 @@ const INF = '<span class="chip watch">Inferred, not tested</span>';
 const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
 const SRC = {
   builder: src('Agent builder in Joule Studio is now generally available (SAP Community, SAP)', 'https://community.sap.com/t5/artificial-intelligence-blogs-posts/agent-builder-in-joule-studio-is-now-generally-available-build-your-own/ba-p/14289282'),
+  studio: src('Joule Studio agent builder (SAP)', 'https://www.sap.com/products/technology-platform/joule-studio-agent-builder.html'),
+  joulePr: src('Create Purchase Requisitions, Joule capabilities guide (SAP Help)', 'https://help.sap.com/docs/joule/capabilities-guide/create-purchase-requisitions'),
   fps01: src('SAP Cloud ERP Private, release 2025 FPS01 key innovations (SAP, 18 Mar 2026)', 'https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260318_sap_cloud_erp_private_2025_fps01_innovations.pdf'),
   q3: src('AI Release Highlights Q3 2026 (SAP News, 26 Oct 2026)', 'https://news.sap.com/2026/10/ai-release-highlights-q3-2026/')
 };
@@ -583,20 +588,21 @@ const APP = {
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk)}">ID checked</span></span>`;
 const LEAN = 'lean-services-catalog.html';
 const okLink = (href, title) => `<a class="chip good" href="${href}" title="${esc(title)}">SAP-confirmed</a>`;
-const OK_APPROVAL = okLink(`${LEAN}#stage2`, 'Lean services walkthrough, stage 2: approval by flexible workflow');
-const OK_SOURCE = okLink(`${LEAN}#stage1b`, 'Lean services walkthrough, stage 1 case B: a catalogue item without a contract and its source of supply');
+const OK_APPROVAL = okLink(`${LEAN}#stage2`, 'SAP Fiori apps reference library, F2705 and F0401A, checked 29 Nov 2026 (lean services walkthrough, stage 2)');
+const OK_SOURCE = okLink(`${LEAN}#stage1b`, 'SAP Fiori apps reference library, F2229, checked 29 Nov 2026 (lean services walkthrough, stage 1 case B)');
 
+const TBC = {mg:'SRV-TBC', txt:'Service to be classified'};
 const ROUTES = [
-  {id:'R1', name:'Catalogue item with a contract', when:'The request matches a catalogue item that has a valid contract',
-    proposes:'Catalogue item, contract as source, quantity, dates; material group comes with the item', next:`Requester presses Create; flexible workflow approval ${OK_APPROVAL}`},
-  {id:'R2', name:'Catalogue item without a contract', when:'Matches a catalogue item, no contract',
-    proposes:'Catalogue item; asks for a quote or a preferred supplier', next:`Requester presses Create, then assigns the supplier from their quote as source of supply ${OK_SOURCE}`},
-  {id:'R3', name:'Enhanced limit', when:'Work over a period whose value is unknown, or a contract already signed',
-    proposes:'Limit item: overall limit, expected value, period, supplier hint, material group', next:'Requester presses Create; approval'},
-  {id:'R4', name:'Redirect', when:'The redirect test, or goods, or capital project work',
-    proposes:`No card. Says where it belongs (maintenance request in ${appChip('F1511A')}, for an asset fault)`, next:'The requester, in the right app'},
-  {id:'R5', name:'Can\'t tell', when:'No route after two clarifying questions',
-    proposes:'Free-text card with notes, no material group', next:'Requester presses Create; buyer classifies'}
+  {id:'R1', name:'Catalogue item with a contract', when:'The request matches a catalogue item that has a contract valid for the plant and the dates',
+    proposes:'Catalogue item with its material group, the contract as source, quantity, dates, value', next:`Requester presses Create; flexible workflow approval, set up in F2705 (SAP Fiori apps reference library) ${OK_APPROVAL}`},
+  {id:'R2', name:'Catalogue item without a contract', when:'Matches a catalogue item, no valid contract',
+    proposes:'Catalogue item with its material group; asks which supplier and what they quoted', next:`Requester presses Create, then assigns the supplier from their quote as source of supply in F2229 (SAP Fiori apps reference library) ${OK_SOURCE}`},
+  {id:'R3', name:'Enhanced limit', when:'Work over a period whose value is not known up front, charged to a cost centre',
+    proposes:'Limit item: overall limit, expected value, period, desired supplier, material group', next:'Requester presses Create; approval'},
+  {id:'R4', name:'Redirect', when:'The redirect test, or goods, or work charged to a capital project',
+    proposes:`No card. Says where it belongs: an asset fault in ${appChip('F1511A')}, goods in ${appChip('F1639A')}, project work with the project manager`, next:'The requester, in the right place'},
+  {id:'R5', name:'Can\'t tell', when:'No route after two clarifying questions, or a clear one-off job with no catalogue item',
+    proposes:`Free-text card with notes and the holding material group <span class="mono">${TBC.mg}</span>`, next:'Requester presses Create; a buyer classifies it, then the usual approval'}
 ];
 
 function railHTML(cur){
@@ -613,14 +619,26 @@ function stage1HTML(){
     <h3>Designed, not built.</h3>
     <p style="margin-top:6px;font-size:.92rem">Nobody has run this agent. The page is a specification a technical team could build from, and it is written so it can be checked without a system:</p>
     <ul class="j-list">
-      <li>Every tool the agent uses names a real S/4HANA API, looked up in SAP's API catalogue on api.sap.com (stage 4).</li>
-      <li>Every claim carries one of two labels: ${OK} for what an SAP source says, with a link, and ${INF} for our reading of how it would work.</li>
+      <li>Every SAP tool the agent uses names a real S/4HANA API, looked up in SAP's API catalogue on api.sap.com (stage 4). That shows the API exists, not that it does everything this design asks of it.</li>
+      <li>Every statement about how SAP behaves carries one of two labels: ${OK} for what an SAP source says, with a link (sometimes through another Tavrell page that lists the source), and ${INF} for our reading of how it would work. What Tavrell decides (the routes, the rules, its set-up) is design and takes no label.</li>
       <li>Stage 7 lists what to verify first in a real system, before anyone builds it.</li>
     </ul>
   </section>
   <section class="panel">
     <h3>Why a custom agent</h3>
-    <p style="margin-top:6px;font-size:.92rem">SAP's 2025 FPS01 innovations for SAP Cloud ERP Private (S/4HANA Cloud Private Edition) list Joule agents for finance, R&amp;D and maintenance, and none for procurement ${SRC.fps01}. ${OK} Customers can build their own Joule agents with the agent builder in Joule Studio, part of SAP Build, generally available since December 2025 ${SRC.builder}. ${OK} SAP's Q3 2026 news does name a Purchase Requisition Creation Agent, which turns free-text requests into purchase carts. It is being released in phases, and the news doesn't say which S/4HANA edition it works with ${SRC.q3}. ${OK} What it says about the agent doesn't cover lean services, material groups or limit items, so this page still designs a custom agent in Joule Studio.</p>
+    <p style="margin-top:6px;font-size:.92rem"><b>What SAP already has.</b> SAP's 2025 FPS01 innovations for SAP Cloud ERP Private (S/4HANA Cloud Private Edition), dated 18 March 2026, list Joule agents for finance, R&amp;D and maintenance, and none for procurement ${SRC.fps01}. ${OK} The list for FPS02 was not checked. SAP's Q3 2026 news names a Purchase Requisition Creation Agent, which turns free-text requests into purchase carts. It is being released in phases, and the news doesn't say which S/4HANA edition it works with ${SRC.q3}. ${OK} Joule itself can probably create a requisition from a chat too: SAP's guide to what Joule can do has a page with that title ${SRC.joulePr}. ${INF}</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>What this design adds.</b> Creating a requisition from a chat is not the new part. The new part is the decision before it: contract, catalogue item, limit item or maintenance job, with the right material group, and Tavrell's procurement rules checked before anyone approves. What the Q3 news says about SAP's agent doesn't mention lean services, material groups or limit items. If SAP's agent turns out to cover them in Tavrell's edition, use SAP's and keep only the rules.</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>What it is built with.</b> Joule Studio's agent builder lets customers build agents that call APIs and use business data ${SRC.studio}. ${OK} There are two versions at the moment, the classic edition and a new Joule Studio that was still being released in phases in Q3 2026 ${SRC.q3}. ${OK} Which one Tavrell would use is not settled here.</p>
+  </section>
+  <section class="panel ag-needs">
+    <h3>What Tavrell would need first</h3>
+    <ul class="j-list">
+      <li><b>The right edition.</b> This design assumes S/4HANA 2025 as SAP Cloud ERP Private. SAP's FPS01 list marks its Joule items as available only with that edition ${SRC.fps01}. ${OK} A company running S/4HANA on-premise should ask SAP what it can use before planning anything. The app IDs and API keys on this page were looked up under S/4HANA on-premise, and we take them to be the same in the private edition. ${INF}</li>
+      <li><b>Licences.</b> Joule Studio's agent builder needs AI Units ${SRC.studio}. ${OK} Each request would use some, so price a month of requests before promising a saving. Ask SAP as well whether requisitions the agent creates count as digital access. ${INF}</li>
+      <li><b>A connection.</b> SAP Business Technology Platform (BTP), a secure connection from it to S/4HANA, and one sign-on across both, so that S/4HANA knows which person is asking. Tavrell's own rules service runs there too (stage 4). ${INF}</li>
+      <li><b>A user for every requester.</b> The agent acts as the person asking, so each of them needs an S/4HANA user that may create requisitions and read contracts, suppliers and cost centres. For route R2 they also need Manage Purchase Requisition Professional (F2229). ${INF}</li>
+      <li><b>Three lists that someone keeps up to date.</b> Sites, with each site's plant and usual cost centre. Services, with the everyday words people use for them ("mow", "grass"). Service material groups, with the purchasing group that buys each. The agent is only as good as these lists.</li>
+    </ul>
   </section>
   ${nextBox(2, 'The five routes the agent can pick, when each applies, what the agent proposes and who decides next.')}`;
 }
@@ -635,25 +653,38 @@ function stage2HTML(){
     </table></div>
     <p style="margin-top:12px;font-size:.92rem"><b>The redirect test.</b> A fault on an identified asset or location that needs fixing now (one job) goes to R4; a standing arrangement for work over a period is R3, even if it names a site.</p>
     <p style="margin-top:8px;font-size:.92rem">Before routing, the agent runs the retrospective check: work already done gets no proposal card (<a href="#stage6c">stage 6, case C</a>).</p>
-    <p style="margin-top:8px;font-size:.92rem"><b>Clarifying questions.</b> The agent asks at most two clarifying questions. If it still can't pick a route, the request is R5.</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>Clarifying questions.</b> The agent asks at most two clarifying questions: the ones it needs to understand the request and pick a route, "which site?" included. If it still can't pick one, the request is R5. Asking for something the card needs, such as dates, a price or a document, doesn't count.</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>Two contracts for one item.</b> The agent shows both, with price and end date, and the requester picks. It never chooses between suppliers.</p>
+    <p style="margin-top:8px;font-size:.92rem"><b>What version 1 leaves out.</b> One need per card, so a request for mowing and pest control becomes two cards. Cost centres only: no internal orders, projects, assets or split costs. No contract on a limit item: if there is one for the work, the card says so and a buyer decides. And no check of how much of a contract's value is left.</p>
   </section>
   ${nextBox(3, 'One worked request for each route: the request, the chat, and what it produced.')}`;
 }
 
-const P = {plant:'1201 Northgate Water Treatment Plant', kostl:'1200-OPS01'};
+const P = {plant:'1201 Northgate', kostl:'1200-OPS01'};
 const aud = v => 'A$' + Number(v).toLocaleString('en-AU');
-const TOOL = {item:'Find a catalogue item', mg:'Read the material group', oa:'Find a valid contract', cc:'Check the cost centre', pr:'Create the purchase requisition'};
+const TOOL = {item:'Find a catalogue item', mg:'Read the material group', oa:'Find a valid contract', cc:'Check the cost centre', pr:'Create the purchase requisition', sup:'Read the supplier'};
 const GREET = 'Hi, I can help you buy a service. What do you need?';
-const CC_OK = `${TOOL.cc}: ${P.kostl} is valid for plant 1201`;
+const CC_OK = `${TOOL.cc}: ${P.kostl} is valid for these dates and open for postings`;
 const CREATED = `${TOOL.pr}: called as you, after you pressed Create`;
 const PEND = 'Asked in the chat';
 
+const FAC = 'F01 Facilities';
 const R1 = {ask:'Can we get the grounds at Northgate mowed three times before Christmas?', item:'SV-40012 Grounds maintenance visit', price:780, qty:3,
-  oa:'TWC-0214/10', sup:'100004 Marrowind Cleaning Pty Ltd', mg:'SRV-GRND', mgTxt:'Grounds maintenance services', gl:'611000', dates:'8–19 Dec 2026', pr:'10045148'};
-const R2 = {ask:'Need a pest inspection at Northgate, two visits next week.', item:'SV-40031 Pest inspection, per visit', price:260, qty:2,
-  sup:'100019 Burrowgate Pest Services Pty Ltd', mg:'SRV-PEST', mgTxt:'Pest control services', dates:'7–11 Dec 2026', pr:'10045131'};
+  oa:'TWC-0214/10', oaEnd:'30 Jun 2027', sup:'100004 Marrowind Cleaning Pty Ltd', mg:'SRV-GRND', mgTxt:'Grounds maintenance services', pg:FAC, dates:'8–18 Dec 2026', pr:'10045148'};
+const R2 = {ask:'Need a pest inspection at Northgate, two visits the week after next.', item:'SV-40031 Pest inspection, per visit', price:260, qty:2,
+  sup:'100019 Burrowgate Pest Services Pty Ltd', mg:'SRV-PEST', mgTxt:'Pest control services', pg:FAC, dates:'7–11 Dec 2026', pr:'10045131'};
 const R3 = {ask:'We need Kestrel on call for pump station electrical repairs from December to the end of March.', desc:'Pump station electrical repairs on call',
-  limit:10000, exp:8000, period:'1 Dec 2026 – 31 Mar 2027', sup:'100031 Kestrel Electrical Services Pty Ltd', mg:'SRV-ELEC', mgTxt:'Electrical repair services', gl:'612000', pr:'10045140'};
+  limit:10000, exp:8000, period:'1 Dec 2026 – 31 Mar 2027', sup:'100031 Kestrel Electrical Services Pty Ltd', mg:'SRV-ELEC', mgTxt:'Electrical repair services', pg:'E02 Electrical trades', pr:'10045140'};
+const exGst = v => `${aud(v)} excluding GST`;
+const ROWS_R1 = [['Route', 'R1 Catalogue item with a contract', 'cat'], ['Item', R1.item, 'cat'], ['Contract', R1.oa, 'cat'], ['Supplier', R1.sup, 'cat'],
+  ['Price', `${aud(R1.price)} per visit (contract)`, 'cat'], ['Quantity', `${R1.qty} VIS`, 'typed'], ['Value', exGst(R1.qty * R1.price), 'cat'], ['Material group', `${R1.mg} ${R1.mgTxt}`, 'cat'], ['Visit dates', R1.dates, 'typed'],
+  ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat'], ['Purchasing group', R1.pg, 'cat']];
+const ROWS_R2 = [['Route', 'R2 Catalogue item without a contract', 'cat'], ['Item', R2.item, 'cat'], ['Contract', 'None found', 'cat'], ['Quantity', `${R2.qty} VIS`, 'typed'],
+  ['Material group', `${R2.mg} ${R2.mgTxt}`, 'cat'], ['Visit dates', R2.dates, 'cat'], ['Desired supplier', `${R2.sup} (you assign it after Create)`, 'typed'], ['Price', `${aud(R2.price)} per visit (your quote)`, 'typed'],
+  ['Value', exGst(R2.qty * R2.price), 'cat'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat'], ['Purchasing group', R2.pg, 'cat']];
+const ROWS_R3 = [['Route', 'R3 Enhanced limit', 'cat'], ['Item type', 'Limit item', 'cat'], ['Description', R3.desc, 'cat'], ['Period', R3.period, 'cat'], ['Desired supplier', R3.sup, 'typed'],
+  ['Material group', `${R3.mg} ${R3.mgTxt}`, 'cat'], ['Expected value', exGst(R3.exp), 'typed'], ['Overall limit', exGst(R3.limit), 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat'], ['Purchasing group', R3.pg, 'cat']];
+const partly = (rows, n, pend) => [...rows.slice(0, n), ...pend.map(l => [l, PEND, 'pend'])];
 
 const card = (t, rows, done) => ({v:'card', t, rows, btns: done ? ['Create', 'Change'] : null});
 const WAIT = {v:'card', wait:1, cap:'The right side shows what the agent produced. Nothing yet: the agent is still reading the request.'};
@@ -661,72 +692,68 @@ const WAIT = {v:'card', wait:1, cap:'The right side shows what the agent produce
 const F_R1 = {
   chat:[
     {msgs:[{j:GREET}, {u:R1.ask}], typing:'Joule is working on it…',
-      cap:'The requester asks in their own words. Joule hands the request to the intake agent because it is about buying a service.'},
-    {msgs:[{u:R1.ask}, {tool:`${TOOL.item}: ${R1.item}, ${aud(R1.price)} per visit`}, {tool:`${TOOL.oa}: ${R1.oa}, ${R1.sup}`},
-      {tool:`${TOOL.mg}: ${R1.mg} ${R1.mgTxt}, GL ${R1.gl}`}, {j:'I found a catalogue item with a contract. Which dates should the three visits fall between?'}],
-      cap:'The agent works through its tools: the catalogue item, a valid contract for it, and the material group that comes with the item. The dates are missing, so it asks one clarifying question.'},
-    {msgs:[{j:'Which dates should the three visits fall between?'}, {u:'Between 8 and 19 December.'}, {tool:CC_OK},
+      cap:'Thursday 3 December 2026. The requester asks in their own words. Joule hands the request to the intake agent because it is about buying a service.'},
+    {msgs:[{u:R1.ask}, {tool:`${TOOL.item}: ${R1.item}, group ${R1.mg}`}, {tool:`${TOOL.oa}: ${R1.oa}, ${R1.sup}, ${aud(R1.price)} per visit, ends ${R1.oaEnd}`},
+      {tool:`${TOOL.mg}: ${R1.mg} is ${R1.mgTxt}`}, {j:'I found a catalogue item with a contract. Which dates should the three visits fall between?'}],
+      cap:'The agent works through its tools: the catalogue item with its material group, then one valid contract for it, which gives the price. The route is clear. The dates are missing, so it asks for them.'},
+    {msgs:[{j:'Which dates should the three visits fall between?'}, {u:'Between 8 and 18 December.'}, {tool:CC_OK},
       {j:'Route R1, catalogue item with a contract. My proposal card is on the right. Check it and press Create: nothing exists in S/4HANA until you do.'}],
-      cap:'With the dates the agent picks the route and shows its proposal card. It never presses Create itself.'},
+      cap:'With the dates the agent shows its proposal card. It never presses Create itself.'},
     {msgs:[{j:'Route R1, catalogue item with a contract. Check the card and press Create.'}, {tool:CREATED},
       {j:`Done. Purchase requisition ${R1.pr} is created on route R1, catalogue item with a contract, and is waiting for flexible workflow approval.`}],
       cap:'Only after Create does the agent call its create tool, under the requester\'s login. The requisition then goes into normal approval.'}
   ],
   out:[
     WAIT,
-    Object.assign(card(`${R1.qty} × ${R1.item}`, [['Route', 'R1 Catalogue item with a contract', 'cat'], ['Item', R1.item, 'cat'], ['Contract', R1.oa, 'cat'], ['Supplier', R1.sup, 'cat'],
-      ['Price', `${aud(R1.price)} per visit`, 'cat'], ['Quantity', `${R1.qty} VIS`, 'typed'], ['Value', aud(R1.qty * R1.price), 'cat'], ['Material group', `${R1.mg} (GL ${R1.gl})`, 'cat'], ['Visit dates', PEND, 'pend']]),
-      {cap:'The card fills as the tools answer. "Three times" in the request became quantity 3, so that field is the requester\'s; the rest comes from the catalogue and the contract.'}),
-    Object.assign(card(`${R1.qty} × ${R1.item}`, [['Route', 'R1 Catalogue item with a contract', 'cat'], ['Item', R1.item, 'cat'], ['Contract', R1.oa, 'cat'], ['Supplier', R1.sup, 'cat'],
-      ['Price', `${aud(R1.price)} per visit`, 'cat'], ['Quantity', `${R1.qty} VIS`, 'typed'], ['Value', aud(R1.qty * R1.price), 'cat'], ['Material group', `${R1.mg} (GL ${R1.gl})`, 'cat'],
-      ['Visit dates', R1.dates, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']], true),
-      {hit:'Create', chip:'Create pressed by the requester', cap:'The requester checks the card and presses Create. That click is the sign-off point: the agent proposed, the requester decided.'}),
+    Object.assign(card(`${R1.qty} × ${R1.item}`, partly(ROWS_R1, 8, ['Visit dates'])),
+      {cap:'The card fills as the tools answer. "Three times" in the request became quantity 3, so that field is the requester\'s. The item and group come from the catalogue; the supplier and price come from the contract.'}),
+    Object.assign(card(`${R1.qty} × ${R1.item}`, ROWS_R1, true),
+      {hit:'Create', chip:'Create pressed by the requester', cap:'Plant, cost centre and purchasing group come from Tavrell\'s lists. The requester checks the card and presses Create. That click is the sign-off point: the agent proposed, the requester decided.'}),
     {v:'list', title:'My Purchase Requisitions', cols:['Purchase Requisition', 'Item', 'Total Value', 'Status'], rows:[[R1.pr, R1.item, aud(R1.qty * R1.price), 'Awaiting approval']], hit:'r0',
       note:'Created by the agent under the requester\'s login, only after Create.',
       cap:`The requisition appears in My Purchase Requisitions with status Awaiting approval. It exists because the requester pressed Create.`}
   ]
 };
 
+const ASK_R2 = 'There is no contract for this item, so I have no agreed price or supplier. Which supplier do you want, and what did they quote per visit, excluding GST?';
+const SAY_R2 = `Burrowgate Pest Services. Their quote is ${aud(R2.price)} a visit.`;
 const F_R2 = {
   chat:[
     {msgs:[{j:GREET}, {u:R2.ask}], typing:'Joule is working on it…',
-      cap:'A second request, again in the requester\'s own words.'},
-    {msgs:[{u:R2.ask}, {tool:`${TOOL.item}: ${R2.item}, catalogue price ${aud(R2.price)} per visit`}, {tool:`${TOOL.oa}: none for SV-40031`},
-      {tool:`${TOOL.mg}: ${R2.mg} ${R2.mgTxt}`}, {j:'There is no contract for this item, so after Create you assign the supplier from your quote. Do you have a quote, or a supplier you would prefer?'}],
-      cap:'The catalogue item exists but has no contract. The agent cannot choose a supplier, so it asks for a quote or a preferred supplier.'},
-    {msgs:[{j:'Do you have a quote, or a supplier you would prefer?'}, {u:'Burrowgate Pest Services. I have their quote.'}, {tool:CC_OK},
-      {j:'Route R2, catalogue item without a contract. Burrowgate is on the card as your preferred supplier. After Create you assign it as the source of supply: I can\'t. Check the card and press Create.'}],
-      cap:'The requester names a supplier and has its quote. The agent puts it on the card as their choice, not as the source of supply: assigning it is the requester\'s step.'},
+      cap:'Friday 27 November 2026. A second request, again in the requester\'s own words.'},
+    {msgs:[{u:R2.ask}, {tool:`${TOOL.item}: ${R2.item}, group ${R2.mg}`}, {tool:`${TOOL.oa}: none for SV-40031 or ${R2.mg}, with any supplier`},
+      {tool:`${TOOL.mg}: ${R2.mg} is ${R2.mgTxt}`}, {j:ASK_R2}],
+      cap:'The catalogue item exists but has no contract, so nothing in S/4HANA gives a price or a supplier. The agent asks for both instead of guessing.'},
+    {msgs:[{j:ASK_R2}, {u:SAY_R2}, {tool:`${TOOL.sup}: ${R2.sup}, not blocked`}, {tool:CC_OK},
+      {j:'Route R2, catalogue item without a contract. Burrowgate is on the card as your desired supplier. After Create you assign it as the source of supply: I can\'t. Check the card and press Create.'}],
+      cap:'The requester names a supplier and its price. The agent puts both on the card as the requester\'s, and not as the source of supply: assigning that is the requester\'s step.'},
     {msgs:[{j:'Route R2, catalogue item without a contract. Check the card and press Create.'}, {tool:CREATED},
-      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, catalogue item without a contract. Next, assign Burrowgate as its source of supply from your quote.`}],
-      cap:'After Create the agent creates the requisition and says who acts next: the requester, not the agent.'}
+      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, catalogue item without a contract. Next, assign Burrowgate as its source of supply. Do it now, before your approver opens it.`}],
+      cap:'After Create the agent says who acts next: the requester, not the agent.'}
   ],
   out:[
     WAIT,
-    Object.assign(card(`${R2.qty} × ${R2.item}`, [['Route', 'R2 Catalogue item without a contract', 'cat'], ['Item', R2.item, 'cat'], ['Contract', 'None found', 'cat'],
-      ['Price', `${aud(R2.price)} per visit (catalogue, estimate)`, 'cat'], ['Quantity', `${R2.qty} VIS`, 'typed'], ['Estimated value', aud(R2.qty * R2.price), 'cat'], ['Material group', `${R2.mg} ${R2.mgTxt}`, 'cat'],
-      ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', PEND, 'pend']]),
-      {cap:'"Two visits" is the requester\'s quantity. "Next week" is worked out by the agent as 7 to 11 December, so the dates are the agent\'s proposal.'}),
-    Object.assign(card(`${R2.qty} × ${R2.item}`, [['Route', 'R2 Catalogue item without a contract', 'cat'], ['Item', R2.item, 'cat'], ['Contract', 'None found', 'cat'],
-      ['Price', `${aud(R2.price)} per visit (catalogue, estimate)`, 'cat'], ['Quantity', `${R2.qty} VIS`, 'typed'], ['Estimated value', aud(R2.qty * R2.price), 'cat'], ['Material group', `${R2.mg} ${R2.mgTxt}`, 'cat'],
-      ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', `${R2.sup} (you assign it after Create)`, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']], true),
-      {hit:'Create', chip:'Create pressed by the requester', cap:'The requester checks the card and presses Create.'}),
+    Object.assign(card(`${R2.qty} × ${R2.item}`, partly(ROWS_R2, 6, ['Desired supplier', 'Price'])),
+      {cap:'"Two visits" is the requester\'s quantity. "The week after next" is worked out by the agent as 7 to 11 December, so the dates are the agent\'s proposal.'}),
+    Object.assign(card(`${R2.qty} × ${R2.item}`, ROWS_R2, true),
+      {hit:'Create', chip:'Create pressed by the requester', cap:'The value is two visits at the quoted price. The requester checks the card and presses Create.'}),
     {v:'list', title:`Manage Purchase Requisition Professional · requisition ${R2.pr} · Source of Supply`, cols:['Source document', 'Source type', 'Fixed supplier', 'Purch. org.'],
       rows:[['', 'Supplier', R2.sup, '1200']], hit:'r0',
       note:'The requester assigns the source of supply from their quote. The agent never does.',
-      cap:'With no contract, the requester opens the requisition, presses Assign Source of Supply and picks the supplier from their quote as the fixed supplier, as in the lean services walkthrough, stage 1 case B. The right material group is already on it.'}
+      cap:'With no contract, the requester opens the requisition, presses Assign Source of Supply and picks the supplier from their quote as the fixed supplier. The right material group is already on it.'}
   ]
 };
 
+const ASK_R3 = 'The value is not known up front, so this fits an enhanced limit. About how much do you expect to spend, and what is the most it may cost, both excluding GST?';
 const F_R3 = {
   chat:[
     {msgs:[{j:GREET}, {u:R3.ask}], typing:'Joule is working on it…',
-      cap:'This request names a site and repairs, so the agent has to decide whether it is a maintenance job.'},
+      cap:'Friday 27 November 2026. This request names a site and repairs, so the agent has to decide whether it is a maintenance job.'},
     {msgs:[{u:R3.ask}, {j:'The redirect test first: this is a standing arrangement for work over a period, not one fault to fix now, so it is not a maintenance job (R4).'},
-      {tool:`${TOOL.item}: no catalogue item for call-out electrical repairs`}, {tool:`${TOOL.mg}: ${R3.mg} ${R3.mgTxt}, GL ${R3.gl}`},
-      {j:'The value is not known up front, so this fits an enhanced limit. About how much do you expect to spend, and what is the most you would approve?'}],
-      cap:'The redirect test comes first. Call-outs as needed between two dates are a standing arrangement, so the request stays with the agent. With no catalogue item and an unknown value, it asks for the two numbers only the requester can give.'},
-    {msgs:[{j:'About how much do you expect to spend, and what is the most you would approve?'}, {u:'About 8,000. Cap it at 10,000.'}, {tool:CC_OK},
+      {tool:`${TOOL.sup}: ${R3.sup}, not blocked`}, {tool:`${TOOL.item}: none for call-out electrical repairs`}, {tool:`${TOOL.oa}: none for ${R3.mg}, with Kestrel or anyone else`}, {tool:`${TOOL.mg}: ${R3.mg} is ${R3.mgTxt}`},
+      {j:ASK_R3}],
+      cap:'The redirect test comes first. Call-outs as needed between two dates are a standing arrangement, so the request stays with the agent. With no catalogue item, no contract and an unknown value, it asks for the two numbers only the requester can give.'},
+    {msgs:[{j:ASK_R3}, {u:'About 8,000. Cap it at 10,000.'}, {tool:CC_OK},
       {j:'Route R3, enhanced limit. My proposal card is on the right: a limit item with your expected value and overall limit, and no quantity. Check it and press Create.'}],
       cap:'The requester gives the expected value and the overall limit. The agent names the route and shows a limit item, with no quantity standing in for dollars.'},
     {msgs:[{j:'Route R3, enhanced limit. Check the card and press Create.'}, {tool:CREATED},
@@ -735,85 +762,92 @@ const F_R3 = {
   ],
   out:[
     WAIT,
-    Object.assign(card(R3.desc, [['Route', 'R3 Enhanced limit', 'cat'], ['Item type', 'Limit item', 'cat'], ['Description', R3.desc, 'cat'], ['Period', R3.period, 'cat'],
-      ['Supplier hint', R3.sup, 'typed'], ['Material group', `${R3.mg} (GL ${R3.gl})`, 'cat'], ['Expected value', PEND, 'pend'], ['Overall limit', PEND, 'pend']]),
-      {cap:'The requester named Kestrel, so the supplier hint is theirs. "December to the end of March" is worked out by the agent as 1 Dec 2026 to 31 Mar 2027.'}),
-    Object.assign(card(R3.desc, [['Route', 'R3 Enhanced limit', 'cat'], ['Item type', 'Limit item', 'cat'], ['Description', R3.desc, 'cat'], ['Period', R3.period, 'cat'],
-      ['Supplier hint', R3.sup, 'typed'], ['Material group', `${R3.mg} (GL ${R3.gl})`, 'cat'], ['Expected value', aud(R3.exp), 'typed'], ['Overall limit', aud(R3.limit), 'typed'],
-      ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']], true),
+    Object.assign(card(R3.desc, partly(ROWS_R3, 6, ['Expected value', 'Overall limit'])),
+      {cap:'The requester named Kestrel, so the desired supplier is theirs. "December to the end of March" is worked out by the agent as 1 Dec 2026 to 31 Mar 2027.'}),
+    Object.assign(card(R3.desc, ROWS_R3, true),
       {hit:'Create', chip:'Create pressed by the requester', cap:'Both values are the requester\'s. They check the card and press Create.'}),
-    {v:'list', title:'My Purchase Requisitions', cols:['Purchase Requisition', 'Item', 'Overall Limit', 'Status'], rows:[[R3.pr, R3.desc, aud(R3.limit), 'Awaiting approval']], hit:'r0',
+    {v:'list', title:'My Purchase Requisitions', cols:['Purchase Requisition', 'Item', 'Expected Value', 'Overall Limit', 'Status'], rows:[[R3.pr, R3.desc, aud(R3.exp), aud(R3.limit), 'Awaiting approval']], hit:'r0',
       note:'Created by the agent under the requester\'s login, only after Create.',
       cap:'The limit item appears in My Purchase Requisitions with status Awaiting approval.'}
   ]
 };
 
 const EAM = 'eam-work-order-services.html';
-const R4 = {ask:'The pump at Northgate is leaking, can someone come and fix it?',
-  text:'This is a maintenance job. Report it with Create Maintenance Request (F1511A); the planner turns it into an order.'};
+const R4 = {ask:'Pump station PS-02 at Northgate is leaking, can someone come and fix it?',
+  text:'This is a maintenance job. Report it with Create Maintenance Request (F1511A), against pump station PS-02. Maintenance reviews the request, then the planner turns it into an order.',
+  safe:'If it isn\'t safe, ring the duty operator first.'};
 const F_R4 = {
   chat:[
     {msgs:[{j:GREET}, {u:R4.ask}], typing:'Joule is working on it…',
-      cap:'A request that names an asset and a fault. Before looking anything up, the agent has to decide whether this is a lean services purchase at all.'},
-    {msgs:[{u:R4.ask}, {j:'The redirect test first: the pump at Northgate is an identified asset, it has a fault (it is leaking), and it needs one fix now.'}],
+      cap:'Thursday 3 December 2026. A request that names an asset and a fault. Before looking anything up, the agent has to decide whether this is a lean services purchase at all.'},
+    {msgs:[{u:R4.ask}, {j:'The redirect test first: PS-02 is an identified asset, it has a fault (it is leaking), and it needs one fix now.'}],
       cap:'The redirect test comes before any tool. An identified asset, a fault, one job now: all three are true.'},
-    {msgs:[{j:'The redirect test first: the pump at Northgate is an identified asset, it has a fault, and it needs one fix now.'},
-      {j:`Route R4, redirect. ${R4.text} I haven't created anything.`}],
+    {msgs:[{j:'The redirect test first: PS-02 is an identified asset, it has a fault, and it needs one fix now.'},
+      {j:`Route R4, redirect. ${R4.text} ${R4.safe} I haven't created anything.`}],
       cap:'The agent names the route, says where the job belongs and stops. No proposal card, no Create button, no tool called to create anything.'}
   ],
   out:[
     WAIT,
     Object.assign({}, WAIT, {cap:'Still nothing on the right: the redirect test runs before any tool, so the agent has looked nothing up.'}),
-    {v:'redirect', t:'Route R4 · Redirect', text:R4.text, href:`${EAM}#stage6`, link:'How a maintenance request becomes an order: EAM work order services walkthrough, stage 6',
+    {v:'redirect', t:'Route R4 · Redirect', text:`${R4.text} ${R4.safe}`, href:`${EAM}#stage6`, link:'How a maintenance request becomes an order: EAM work order services walkthrough, stage 6',
       cap:'The agent ends on a redirect card, not a proposal card. The requester reports the fault themselves in Create Maintenance Request; the link shows what happens next.'}
   ]
 };
 
 const R5 = {ask:'Someone needs to look at the fence.', desc:'Fence inspection or repair, Northgate', notes:'Agent could not classify: may be R4 if damaged',
-  q1:'Which site?', q2:'Is it damaged and needs repair, or routine work like an inspection?', a1:'Northgate.', a2:'Not sure, it just looks old.', pr:'10045145'};
+  q1:'Which site?', q2:'Is it damaged and needs repair, or routine work like an inspection?', a1:'Northgate.', a2:'Not sure, it just looks old.', est:1500, pr:'10045145'};
 const R5_ROUTE = ['Route', 'R5 Can\'t tell', 'cat'];
 const F_R5 = {
   chat:[
     {msgs:[{j:GREET}, {u:R5.ask}], typing:'Joule is working on it…',
-      cap:'A request with no site, no asset and no clear job. The agent cannot pick a route from it.'},
+      cap:'Thursday 3 December 2026. A request with no site, no asset and no clear job. The agent cannot pick a route from it.'},
     {msgs:[{u:R5.ask}, {j:R5.q1}],
       cap:'First clarifying question. The agent may ask at most two before it must stop guessing.'},
     {msgs:[{j:R5.q1}, {u:R5.a1}, {j:R5.q2}],
       cap:'With a site, the open question is the route: damage needing a fix now would be a maintenance job (R4); routine work could be a catalogue item. Second and last clarifying question.'},
-    {msgs:[{j:R5.q2}, {u:R5.a2}, {tool:CC_OK},
-      {j:'That was my second question and I still can\'t pick a route, so this is route R5, can\'t tell. My card on the right is free text with my notes and no material group: a buyer will classify it. Check it and press Create.'}],
-      cap:'After two questions there is still no route, so the agent stops asking. It offers a free-text card and leaves the material group empty instead of guessing one.'},
-    {msgs:[{j:'Route R5, can\'t tell. Check the card and press Create.'}, {tool:CREATED},
+    {msgs:[{j:R5.q2}, {u:R5.a2}, {tool:`${TOOL.cc}: ${P.kostl} is valid today and open for postings. Create checks it again for the date you type`},
+      {j:`That was my second question and I still can't pick a route, so this is route R5, can't tell. My card on the right is free text with my notes, in the holding group ${TBC.mg}: a buyer will classify it. Type a rough value and a date on the card, then press Create.`}],
+      cap:'After two questions there is still no route, so the agent stops asking. It offers a free-text card and uses the holding group instead of guessing a real one.'},
+    {msgs:[{j:'Route R5, can\'t tell. Fill in the card and press Create.'}, {tool:CREATED},
       {j:`Done. Purchase requisition ${R5.pr} is created on route R5, can't tell. It is in the buyer's worklist for a buyer to classify.`}],
-      cap:'After Create the agent creates the requisition and says who acts next: a buyer, who classifies it.'}
+      cap:'After Create the agent says who acts next: a buyer, who classifies it.'}
   ],
   out:[
     WAIT,
     Object.assign({}, WAIT, {cap:'Nothing yet: the agent is still asking.'}),
     Object.assign(card(R5.desc, [['Route', PEND, 'pend'], ['Description', R5.desc, 'cat'], ['Plant', P.plant, 'cat']]),
       {cap:'"Northgate" gives the agent the plant. The route is still open.'}),
-    Object.assign(card(R5.desc, [R5_ROUTE, ['Item type', 'Free text', 'cat'], ['Description', R5.desc, 'cat'], ['Material group', '', ''],
-      ['Notes', R5.notes, 'cat'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']], true),
-      {hit:'Create', chip:'Create pressed by the requester', cap:'The material group is left empty on purpose and the agent\'s notes say why. The requester checks the card and presses Create.'}),
+    Object.assign(card(R5.desc, [R5_ROUTE, ['Item type', 'Free text', 'cat'], ['Description', R5.desc, 'cat'], ['Material group', `${TBC.mg} ${TBC.txt}`, 'cat'],
+      ['Notes', R5.notes, 'cat'], ['Quantity', '1 AU (one job)', 'cat'], ['Estimated value', exGst(R5.est), 'typed'], ['Needed by', '18 Dec 2026', 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat'], ['Purchasing group', FAC, 'cat']], true),
+      {hit:'Create', chip:'Create pressed by the requester', cap:'The requester types a rough value and a date straight onto the card. The holding group shows that nobody has classified the work yet, and the agent\'s notes say why.'}),
     {v:'list', title:'Manage Purchase Requisition Professional · buyer\'s worklist', cols:['Purchase Requisition', 'Item', 'Material Group', 'Source of Supply', 'Status'],
-      rows:[[R5.pr, R5.desc, 'None', 'None yet', 'Buyer to classify']], hit:'r0',
-      note:'The buyer reads the agent\'s notes and classifies the item. The agent never guesses a material group.',
-      cap:'The requisition waits in the buyer\'s worklist with the agent\'s notes on it. The material group is still empty: classifying it is the buyer\'s call, not the agent\'s.'}
+      rows:[[R5.pr, R5.desc, TBC.mg, 'None yet', 'Awaiting approval']], hit:'r0',
+      note:`The buyer filters on ${TBC.mg}, reads the agent's notes and picks the real material group. The agent never guesses one.`,
+      cap:'The requisition waits in the buyer\'s worklist with the agent\'s notes on it. Classifying it is the buyer\'s call, not the agent\'s.'}
   ]
 };
 
 const INF_LOGIN = `The create call runs under the requester's own login, so the requisition shows them as its creator. ${INF}`;
+const FACT_GL = `The card shows no G/L account, because the agent doesn't pick one. S/4HANA works it out: from the service material's valuation class on a catalogue line, or from the material group's on a line with no material. ${INF}`;
 const CASES3 = [
-  {r:ROUTES[0], frames:F_R1, apps:['F1639A'], facts:[`A requisition item with a contract as source of supply goes to the approver by flexible workflow approval. ${OK_APPROVAL}`, INF_LOGIN]},
-  {r:ROUTES[1], frames:F_R2, apps:['F2229'], facts:[`With no contract, the requester assigns the supplier from their quote as the source of supply, as in the lean services walkthrough, stage 1 case B. ${OK_SOURCE}`, INF_LOGIN]},
-  {r:ROUTES[2], frames:F_R3, apps:['F1639A'], facts:[`The same limit item as the <a href="${LEAN}#stage1c">lean services walkthrough, stage 1 case C</a>. Whether the create API accepts a limit item is on the list to verify first (stage 7). ${INF}`, INF_LOGIN]},
+  {r:ROUTES[0], frames:F_R1, apps:['F1639A'], facts:[`Requisitions can be approved by flexible workflow, set up in F2705 and approved in My Inbox (F0401A), says the SAP Fiori apps reference library. ${OK_APPROVAL} That one created through the API starts it as normal is on the list to verify first (stage 7, item 5). ${INF}`,
+    'The contract is the one source of supply the agent may propose, because Tavrell has already agreed it. The requester sees it on the card and confirms it with Create.', FACT_GL, INF_LOGIN]},
+  {r:ROUTES[1], frames:F_R2, apps:['F2229'], facts:[`With no contract, the requester assigns the supplier from their quote as the source of supply, in Manage Purchase Requisition Professional (F2229, SAP Fiori apps reference library). ${OK_SOURCE}`,
+    `The lean services walkthrough, stage 1 case B, does this step before Create. Here it comes after, because the agent can't assign a supplier. So do it straight away: whether a requisition already in approval can still be changed, and whether that restarts the approval, depends on the workflow's set-up. ${INF}`,
+    `Desired supplier is only a suggestion on a requisition. The fixed supplier is the one a PO is created for. ${INF}`, INF_LOGIN]},
+  {r:ROUTES[2], frames:F_R3, apps:['F1639A'], facts:[`The same limit item as the <a href="${LEAN}#stage1c">lean services walkthrough, stage 1 case C</a>. Whether the create API accepts a limit item is on the list to verify first (stage 7). ${INF}`,
+    `Approval most likely looks at the ${aud(R3.exp)} expected value and not the ${aud(R3.limit)} limit, so it would stop at the team leader. ${INF} The <a href="${LEAN}#stage2">lean services walkthrough, stage 2</a>, treats that as a gap to test and close. Stage 6, case B shows how the agent puts it in front of the approver.`,
+    `Charged to a cost centre, these repairs don't show in the pump station's own repair costs. Where Tavrell wants that, maintenance puts the limit item on a work order instead (<a href="${EAM}#stage6">EAM work order services walkthrough, stage 6</a>). ${INF}`, FACT_GL, INF_LOGIN]},
   {r:ROUTES[3], frames:F_R4, apps:['F1511A'], outLbl:'The redirect card: nothing is created', facts:[
     'The redirect test is a design rule (stage 2), so the agent applies it before calling any tool.',
     `Maintenance Notification (<span class="mono">OP_API_MAINTNOTIFICATION</span>) is ACTIVE in the api.sap.com catalogue ${OK}, but the agent does not call it: a design choice, the requester reports the fault themselves (stage 4).`,
-    `In the <a href="${EAM}#stage6">EAM work order services walkthrough, stage 6</a>, a fault reported with Create Maintenance Request becomes a corrective order the planner builds. ${INF}`]},
+    `Someone in maintenance reviews a new request before it is planned. ${INF} In the <a href="${EAM}#stage6">EAM work order services walkthrough, stage 6</a>, a fault reported with Create Maintenance Request becomes a corrective order the planner builds. ${INF}`]},
   {r:ROUTES[4], frames:F_R5, apps:['F2229'], facts:[
-    `With no material group, the requisition waits in the buyer's worklist for the buyer to classify it. ${INF}`,
-    `Whether the create API accepts a free-text item with no material group is on the list to verify first (stage 7). ${INF}`, INF_LOGIN]}
+    `S/4HANA normally won't take a line that has neither a material nor a material group. ${INF} So Tavrell sets up a holding group, <span class="mono">${TBC.mg}</span> ${esc(TBC.txt)}, used for nothing else. Its G/L account is a holding account that finance clears every month.`,
+    `The buyer comes before the approver. Tavrell would add a workflow in front of its other four, for requisitions in <span class="mono">${TBC.mg}</span>, with a buyer as the first step. When the buyer picks the real group, the requisition should move on to one of those four, and its G/L account should be worked out again. That a workflow can start on the material group, and that this change does both: ${INF}`,
+    `A clear one-off job with no catalogue item comes this way too, with the supplier and the quote if the requester has them. In the holding group, Contract first, Duplicate request and Split order show Couldn't check, because they search by the real group. The buyer checks them when picking it.`,
+    'No PO is raised while a line is still in the holding group. Purchasing lists what is left in it every week.',
+    `Whether the create API accepts a free-text item is on the list to verify first (stage 7). ${INF}`, INF_LOGIN]}
 ];
 
 const FLAG_CHIP = {'Met':'good', 'Missing':'bad', 'Not applicable':'', 'Couldn\'t check':'watch'};
@@ -923,7 +957,7 @@ function goStep(d){
 }
 const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span class="chip ${cls}">${lbl}</span><div class="ms-wrap"><div class="ms-stage"></div><div class="ms-cur" aria-hidden="true"><svg viewBox="0 0 16 22" width="16" height="22"><path d="M1 1l13 12h-6l3.5 7-2.5 1-3.5-7L1 18z" fill="#fff" stroke="#111" stroke-width="1.3"/></svg></div></div><p class="ms-cap" aria-live="off"></p><span class="sc-count">${count}</span></div>`;
 const KEY = '<div class="sc-key"><span><i class="k-cat"></i>Proposed by the agent (from its tools)</span><span><i class="k-typed"></i>Given by the requester (in the request or an answer)</span></div>';
-const playerHTML = (list, fw) => `<section class="panel wk-player${fw ? ' ag-fw' : ''}" id="scPlayer">
+const playerHTML = list => `<section class="panel wk-player ag-grow" id="scPlayer">
     <div class="wk-ctl"><span class="sc-ctl"><button class="btn primary" type="button" id="scPlay">Play</button><button class="btn" type="button" id="scPrev" aria-label="Previous step">&#9664; Back</button><span class="sc-step" id="scStep" aria-live="off"></span><button class="btn" type="button" id="scNext" aria-label="Next step">Next &#9654;</button></span>${KEY}
       <span class="muted" style="font-size:.78rem">Simplified mock-ups of the screens, not SAP's own design.</span></div>
     <div class="cols even">${msSide('scB', 'Joule chat', '', 'The request, the agent\'s questions, the route')}${msSide('scA', 'What the agent produced', 'acc', list[S.case].outLbl || 'The proposal card, then the requisition after Create')}</div>
@@ -934,9 +968,10 @@ function stage3HTML(){
   const c = CASES3[S.case];
   const top = `<section class="panel">${head(3)}
     <p class="sc-lead" style="margin-top:8px">One worked request for each route. On the left, the Joule chat: the request, the agent's tool calls and questions, and the route it picks. On the right, what it produced: the <b>proposal card</b>, then, only after the requester presses <b>Create</b>, the purchase requisition in S/4HANA. Route R4 ends on a redirect card instead: nothing is created.</p>
+    <p class="muted" style="margin-top:8px;font-size:.86rem">Each request is its own example. The pest inspection and the Kestrel call-outs are the same purchases as on the <a href="${LEAN}#stage1c">lean services page</a>, raised through the agent this time, so they keep their requisition numbers. The mowing request stands alone: next to that page's own order for three December visits, the Duplicate request check would flag it. The grey lines in the chat are tool calls, shown for the reader; the requester may not see them. Values exclude GST, as Tavrell enters them on a requisition.</p>
     ${casesNav(2)}
   </section>`;
-  return top + playerHTML(CASES3, false) + `<section class="panel">
+  return top + playerHTML(CASES3) + `<section class="panel">
     <h3>Behind route ${c.r.id}</h3>
     <ul class="j-list">${c.facts.map(x => `<li>${x}</li>`).join('')}</ul>
     <div class="sc-apps">${c.apps.map(appChip).join('')}</div>
@@ -950,42 +985,56 @@ const AGENT = {
   instructions:[
     'You help requesters at Tavrell buy services. You never create anything without the requester pressing Create on your proposal card.',
     'Check first whether the work has already happened. If it has, don\'t offer a card: explain the retrospective path and draft the retrospective note.',
-    'Check the proposal against Tavrell\'s procurement framework and show each flag as Met, Missing, Not applicable or Couldn\'t check. Never hide or clear a flag; the requester may add a reason.',
-    'On Create, write the framework check into the requisition\'s header note, never into an item text.',
-    'Pick exactly one route: R1, R2, R3, R4 or R5, using the routing table.',
-    'Apply the redirect test first: a fault on an identified asset or location that needs fixing now is a maintenance job; send it to Create Maintenance Request and stop.',
-    'Prefer a catalogue item. Use its material group; never invent one. If you can\'t find an item, say so.',
-    'Ask at most two clarifying questions. If you still can\'t pick a route, offer a free-text card with your notes and no material group.',
-    'Never pick or change a supplier as source of supply, never change approval, never submit.'
+    'Next, apply the redirect test: a fault on an identified asset or location that needs fixing now is a maintenance job; send it to Create Maintenance Request and stop.',
+    'Then pick exactly one route: R1, R2, R3, R4 or R5, using the routing table.',
+    'Prefer a catalogue item and use its material group. Use only codes, prices and numbers that came from a tool, a Tavrell list or the requester; never invent one. If you can\'t find an item, say so.',
+    'Ask at most two clarifying questions to understand the request and pick a route. If you still can\'t pick one, or the job is clear but has no catalogue item, offer a free-text card with your notes and the holding material group SRV-TBC.',
+    'Show each framework flag exactly as the rules service returns it: Met, Missing, Not applicable or Couldn\'t check. Never hide or clear a flag; the requester may add a reason.',
+    'On Create, send the framework check as the requisition\'s header note, never as an item text.',
+    'Propose a contract as source of supply only when Find a valid contract returned it. Never assign any other supplier, never change approval, never press Create.'
   ]
 };
 const CHECKED = '5 Dec 2026';
 const apiLink = k => `<a class="mono" href="https://api.sap.com/api/${k}/overview" target="_blank" rel="noopener">${k}</a>`;
 const ABN_JSON = 'https://abr.business.gov.au/json/';
 const TOOLS = [
-  {tool:'Find a catalogue item', used:'R1, R2', key:'OP_API_PRODUCT_SRV_0001', title:'Product Master (A2X)', state:'ACTIVE',
-    when:'After reading the request', evidence:`API exists: ${OK} That the Service Catalogue search goes through it: ${INF} (no public Service Catalogue API found)`},
-  {tool:'Read the material group', used:'R1, R2, R3', key:'OP_PRODUCTGROUP_0001', title:'Product Group Data - Read', state:'ACTIVE',
-    when:'After an item is found, or for a limit item', evidence:`${OK} (exists)`},
-  {tool:'Find a valid contract', used:'R1, R2', key:'OP_API_PURCHASECONTRACT_PROCESS_SRV_0002', title:'Purchase Contracts (Version 2)',
+  {tool:'Find a catalogue item', used:'R1 to R3, R5', key:'OP_API_PRODUCT_SRV_0001', title:'Product Master (A2X)', state:'ACTIVE',
+    when:'After the redirect test', evidence:`API exists: ${OK} That it can be searched by Tavrell's everyday words for each service: ${INF}`},
+  {tool:'Read the material group', used:'R1 to R3', key:'OP_PRODUCTGROUP_0001', title:'Product Group Data - Read', state:'ACTIVE',
+    when:'After an item is found, or for a limit item', evidence:`API exists: ${OK} That it gives the group's name in English: ${INF}`},
+  {tool:'Find a valid contract', used:'R1 to R3, R5, and the retrospective note', key:'OP_API_PURCHASECONTRACT_PROCESS_SRV_0002', title:'Purchase Contracts (Version 2)',
     state:`ACTIVE (<span class="mono">OP_API_PURCHASECONTRACT_PROCESS_SRV</span> is DEPRECATED)`,
-    when:'After an item is found', evidence:`${OK} (exists)`},
+    when:'After the catalogue search', evidence:`API exists: ${OK} Finding a contract by material or group, plant and date, with its price: ${INF}`},
   {tool:'Check the cost centre', used:'R1 to R3, R5', key:'OP_API_COSTCENTER_SRV_0001', title:'Cost Center - Read (A2X)', state:'ACTIVE',
-    when:'Before showing the card', evidence:`${OK} (exists)`},
+    when:'Before showing the card', evidence:`API exists: ${OK} Validity dates and posting locks: ${INF}`},
   {tool:'Create the purchase requisition', used:'R1 to R3, R5', key:'OP_PURCHASEREQUISITION_0001', title:'Purchase Requisition (OData V4)',
     state:`ACTIVE (<span class="mono">OP_API_PURCHASEREQ_PROCESS_SRV_0001</span> is DEPRECATED)`,
-    when:'Only after the requester presses Create', evidence:`API creates PRs: ${OK} Runs under the requester's login: ${INF}`},
+    when:'Only after the requester presses Create', evidence:`API creates PRs: ${OK} Limit items, the contract as source, the header note, and running under the requester's login: ${INF}`},
   {tool:'(none)', used:'R4', key:'OP_API_MAINTNOTIFICATION', title:'Maintenance Notification. Exists, but the agent deliberately does not call it', state:'ACTIVE',
     when:'Never', evidence:`API exists: ${OK} Not called: a design choice, the requester reports the fault themselves.`},
-  {tool:'Find related requisitions', used:'Split order, duplicate', key:'OP_PURCHASEREQUISITION_0001', title:'Purchase Requisition (OData V4), read', state:'ACTIVE',
-    when:'Before showing the card', evidence:`API reads PRs: ${OK} Filtering by cost centre and date: ${INF}`},
-  {tool:'Read the supplier', used:'Supplier valid, new supplier', key:'OP_API_BUSINESS_PARTNER_SRV', title:'Business Partner (A2X)', state:'ACTIVE',
-    when:'When a supplier is named', evidence:`${OK} (exists)`},
+  {tool:'Find related requisitions', used:'Split order, duplicate, a create call with no answer', key:'OP_PURCHASEREQUISITION_0001', title:'Purchase Requisition (OData V4), read', state:'ACTIVE',
+    when:'Before showing the card, and before trying Create again', evidence:`API reads PRs: ${OK} Filtering by material group, plant, cost centre and date, and showing requisitions that other people raised: ${INF}`},
+  {tool:'Read the supplier', used:'R2, R3, R5 if one is named, supplier valid, new supplier', key:'OP_API_BUSINESS_PARTNER_SRV', title:'Business Partner (A2X)', state:'ACTIVE',
+    when:'When a supplier is named', evidence:`API exists: ${OK} Finding a supplier by name, its ABN and its purchasing blocks: ${INF}`},
   {tool:'Check the ABN', used:'Supplier valid', link:`<a class="mono" href="${ABN_JSON}" target="_blank" rel="noopener">ABN Lookup JSON AbnDetails</a>`,
-    title:'(Australian Business Register, not SAP)', state:`Public web service, checked ${CHECKED}`,
-    when:'When a supplier is named', evidence:`Public source; called through a BTP destination: ${INF}`},
-  {tool:'Attach the documents and the framework check', used:'Paperwork, framework check', key:'OP_API_CV_ATTACHMENT_SRV_0001', title:'Attachments', state:'ACTIVE',
-    when:'After Create', evidence:`API exists: ${OK} Header note written via <span class="mono">OP_PURCHASEREQUISITION_0001</span>: ${INF}; this API is the fallback`}
+    title:'(Australian Business Register, not SAP). Needs a free key', state:`Public web service, checked ${CHECKED}`,
+    when:'Before showing the card, once a supplier is named', evidence:`Public source; called through a BTP destination: ${INF}`},
+  {tool:'Attach the documents', used:'Paperwork', key:'OP_API_CV_ATTACHMENT_SRV_0001', title:'Attachments', state:'ACTIVE',
+    when:'After Create', evidence:`API exists: ${OK} Attaching to a purchase requisition: ${INF}`}
+];
+const SENT = [
+  ['Item (R1, R2)', 'Material, as a service item', 'Free text (R5) sends a description, product type group Service, and no material'],
+  ['Limit item (R3)', 'Enhanced limit item: description, expected value, overall limit', 'No quantity'],
+  ['Contract (R1)', 'Purchase contract and contract item, with its supplier as the fixed supplier', 'Only a contract the agent\'s tool returned'],
+  ['Desired supplier (R2, R3, and R5 if one is named)', 'Desired supplier', 'A suggestion. The source of supply stays empty'],
+  ['Price, Estimated value', 'Valuation price, excluding GST', 'From the contract (R1) or the requester (R2, R5)'],
+  ['Quantity', 'Quantity and unit', 'VIS is a visit, AU an activity unit'],
+  ['Visit dates, Period, Needed by', 'Start and end date', 'For R5, from the day of the request to the needed-by date'],
+  ['Notes (R5)', 'Header note, above the framework check', 'Never an item text, which goes on to the purchase order'],
+  ['Material group, Purchasing group, Plant', 'The same three fields', 'From the item or Tavrell\'s lists'],
+  ['Cost centre', 'Account assignment category K and the cost centre', 'No G/L account is sent: S/4HANA works it out'],
+  ['Not on the card', 'Document type NB, purchasing organisation 1200, the requester as requisitioner', 'The same on every request for Northgate'],
+  ['Framework check (stage 6)', 'Header note', 'In the same call as the requisition, so there is never one without the other']
 ];
 const MAPPED = `<p class="ag-map muted">How this maps to Joule Studio's agent definition: ${INF}</p>`;
 
@@ -998,7 +1047,7 @@ function stage4HTML(){
     <h3>Name and description</h3>
     ${MAPPED}
     <dl class="ag-def"><dt>Name</dt><dd>${esc(AGENT.name)}</dd><dt>Description</dt><dd>${esc(AGENT.desc)}</dd></dl>
-    <p class="muted" style="font-size:.86rem">Joule reads the description to decide when to hand a user's message to this agent.</p>
+    <p class="muted" style="font-size:.86rem">Joule reads the description to decide when to hand a user's message to this agent. ${INF}</p>
   </section>
   <section class="panel ag-block">
     <h3>Expertise and instructions</h3>
@@ -1008,7 +1057,8 @@ function stage4HTML(){
   <section class="panel ag-block">
     <h3>Tools</h3>
     ${MAPPED}
-    <p style="font-size:.92rem">Each tool is one action the agent can take, backed by one S/4HANA API; the one exception, <b>Check the ABN</b>, calls the Australian Business Register's public ABN Lookup service. These are the <b>tool contracts</b>. Checked on the api.sap.com catalogue on ${CHECKED}: every key below resolves and its state is ACTIVE. The API specs themselves need an SAP login and were not read, so anything beyond "this API exists and does this" is labelled ${INF}</p>
+    <p style="font-size:.92rem">Each tool is one action the agent can take, backed by one S/4HANA API; the one exception, <b>Check the ABN</b>, calls the Australian Business Register's public ABN Lookup service. These are the <b>tool contracts</b>. Checked on the api.sap.com catalogue on ${CHECKED}: every key the agent uses resolves, and its state is ACTIVE. The API specs themselves need an SAP login and were not read, so anything beyond "this API exists" and SAP's one-line description of it is labelled ${INF} Sites, usual cost centres, everyday words and purchasing groups come from Tavrell's own lists (stage 1), not from a tool.</p>
+    <p class="ag-service" style="margin-top:8px;font-size:.92rem"><b>The rules service.</b> Between the agent and S/4HANA sits a small service that Tavrell would write and run on BTP. It holds the three lists, remembers what each tool returned, works out the framework flags, and refuses a create call whose contract no tool returned or whose material group isn't on the list (stage 5). The S/4HANA APIs are not expected to do any of this. That a Joule Studio agent can call its tools through such a service: ${INF}</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl ag-tools"><tr><th>Tool</th><th>Used in</th><th>API key (api.sap.com)</th><th>State on ${CHECKED}</th><th>Called when</th><th>Evidence label for "this API can do this"</th></tr>
       ${TOOLS.map(row).join('')}
     </table></div>
@@ -1016,9 +1066,14 @@ function stage4HTML(){
       <p><b>We checked: two older OData V2 APIs are deprecated.</b> The catalogue lists both as DEPRECATED on ${CHECKED}, so the agent uses the active ones instead. ${OK}</p>
       <ul class="j-list">
         <li>${apiLink('OP_API_PURCHASEREQ_PROCESS_SRV_0001')} Purchase Requisition (OData V2): deprecated. The agent creates PRs with ${apiLink('OP_PURCHASEREQUISITION_0001')} (OData V4).</li>
-        <li>${apiLink('OP_API_PURCHASECONTRACT_PROCESS_SRV')} Purchase Contracts (OData V2): deprecated. The agent reads contracts with ${apiLink('OP_API_PURCHASECONTRACT_PROCESS_SRV_0002')} Purchase Contracts (Version 2).</li>
+        <li>${apiLink('OP_API_PURCHASECONTRACT_PROCESS_SRV')} Purchase Contracts (OData V2): deprecated. The agent reads contracts with ${apiLink('OP_API_PURCHASECONTRACT_PROCESS_SRV_0002')} Purchase Contracts (Version 2). Version 2 is the version of this API, not of OData.</li>
       </ul>
     </div>
+    <h4 class="ag-h4">What Create sends to the requisition</h4>
+    <p class="muted" style="font-size:.86rem">Field names as a requisition screen shows them. The API's own names and required fields weren't read. ${INF}</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl ag-sent"><tr><th>On the card</th><th>On the requisition</th><th>Note</th></tr>
+      ${SENT.map(x => `<tr><td><b>${esc(x[0])}</b></td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}
+    </table></div>
   </section>
   <section class="panel ag-block">
     <h3>Sign-off points</h3>
@@ -1030,19 +1085,25 @@ function stage4HTML(){
 
 const PEOPLE = [
   `The <b>requester presses Create</b> on the proposal card, on every route but R4. Until then nothing exists in S/4HANA.`,
-  `The <b>requester assigns the source of supply</b> from their quote (R2) ${OK_SOURCE}, and the buyer classifies the request (R5) in the buyer's worklist.`,
-  `The <b>approver approves</b> in flexible workflow, as in the lean services walkthrough, stage 2. ${OK_APPROVAL}`,
+  `The <b>requester assigns the source of supply</b> from their quote, in F2229 (R2; SAP Fiori apps reference library) ${OK_SOURCE}, and a buyer classifies the request (R5) before it goes to the approver.`,
+  `The <b>approver approves</b> in flexible workflow, in My Inbox (F0401A, SAP Fiori apps reference library), as in the lean services walkthrough, stage 2. ${OK_APPROVAL}`,
   `<b>Accounts Payable and the approver</b> handle a retrospective invoice as a non-PO invoice (<a href="#stage6c">stage 6, case C</a>). ${INF}`
 ];
 const NEVER = [
-  'Submit or press Create',
-  'Pick or change the source of supply',
-  'Set or change approval',
-  'Invent a material group',
-  'Create a maintenance notification',
-  'Ask more than two clarifying questions',
-  'Clear or hide a framework flag',
-  'Offer a proposal card for work already done'
+  ['Press Create', 'The create call runs only on the requester\'s own click. This is the first thing to prove (stage 7, item 1).'],
+  ['Assign a supplier as source of supply, other than the contract it found', 'The rules service accepts a contract only if Find a valid contract returned it, and has no field for any other source.'],
+  ['Set or change approval', 'It has no tool for this. Flexible workflow decides.'],
+  ['Invent a material group', 'The rules service refuses a group that isn\'t on Tavrell\'s list of service groups.'],
+  ['Create a maintenance notification', 'It has no tool for this.'],
+  ['Clear or hide a framework flag', 'The rules service works out the flags by fixed rules, from what the tools return and what the requester gives, and puts them in the create call itself.'],
+  ['Ask more than two clarifying questions', 'An instruction only. Tested with sample requests (stage 7, item 12).'],
+  ['Offer a proposal card for work already done', 'An instruction only: the language model has to notice it in the request. So Retrospective is the one flag the fixed rules can\'t work out. The approver and the monthly spend reports are the backstop.']
+];
+const FAILS = [
+  ['S/4HANA refuses the requisition (a locked cost centre, a missing authorisation)', 'Shows S/4HANA\'s own message, word for word. The card stays open, and nothing has been created.', INF],
+  ['The create call gets no answer', 'Looks for the requisition with Find related requisitions before it tries again, to avoid creating a second one.'],
+  ['A document doesn\'t attach after Create', 'Names the file. The requisition exists, so the requester adds the file to it in My Purchase Requisitions, before the approver opens it: the header note already counts that file as given.'],
+  ['A lookup fails before the card is shown', 'Shows that flag as Couldn\'t check, never as Met.']
 ];
 
 function stage5HTML(){
@@ -1056,13 +1117,21 @@ function stage5HTML(){
     </section>
     <section class="panel ag-never">
       <h3>The agent may never</h3>
-      <ul class="j-list">${NEVER.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <ul class="j-list">${NEVER.map(([a, b]) => `<li><b>${esc(a)}</b><span class="ag-hold">${esc(b)}</span></li>`).join('')}</ul>
     </section>
   </div>
   <section class="panel">
+    <h3>What holds the limits</h3>
+    <p style="margin-top:6px;font-size:.92rem">An instruction to a language model is a request, not a control: a clever message in the chat can talk it round. So the limits that matter sit where the chat can't reach them: in the tools the agent has, in the rules service between it and S/4HANA (stage 4), and in S/4HANA's own approval. The list above says which is which.</p>
+    <h3 style="margin-top:14px">When something fails</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl ag-fails"><tr><th>What happens</th><th>What the agent does</th></tr>
+      ${FAILS.map(([a, b, label]) => `<tr><td><b>${esc(a)}</b>${label ? ' ' + label : ''}</td><td>${esc(b)}</td></tr>`).join('')}
+    </table></div>
+  </section>
+  <section class="panel">
     <h3>Why</h3>
     <p style="margin-top:6px;font-size:.92rem">A PR in the requester's name that they never checked would let an approver sign off something nobody looked at.</p>
-    <p class="ag-confirm" style="margin-top:8px;font-size:.92rem">That Joule Studio can make the agent wait for the requester to confirm before it calls a tool (here, the create call after <b>Create</b>): ${INF} No SAP source was found that says so; it is the first thing to verify in stage 7.</p>
+    <p class="ag-confirm" style="margin-top:8px;font-size:.92rem">That Joule Studio can make the agent wait for the requester to confirm before it calls a tool (here, the create call after <b>Create</b>): ${INF} SAP's announcement of the agent builder is the place to look (stage 7, sources), but it wasn't read for this page. It is the first thing to verify in stage 7.</p>
   </section>
   ${nextBox(6, 'How the agent checks Tavrell\'s procurement framework: three cases, the flags on the card, and the framework check in the header note.')}`;
 }
@@ -1071,10 +1140,11 @@ const FW = 'procurement-framework.html';
 const FW_CHECKED = '5 Dec 2026';
 const KBA = 'https://userapps.support.sap.com/sap/support/knowledge/en/2635952';
 const NMS = 'https://help.sap.com/saphelp_ssb/helpdata/en/b0/363b520a7d8344e10000000a44538d/content.htm';
-const okExt = (href, title) => `<a class="chip good" href="${href}" target="_blank" rel="noopener" title="${esc(title)}">SAP-confirmed</a>`;
-const OK_KBA = okExt(KBA, 'SAP KBA 2635952: only the item text is copied to the PO, not the PR header text');
-const OK_NMS = okExt(NMS, 'SAP Help, Non-Managed Spend: spend for suppliers that was not matched to a purchase order');
-const FTOOL = {rel:'Find related requisitions', sup:'Read the supplier', abn:'Check the ABN', att:'Attach the documents and the framework check'};
+const infExt = (href, title) => `<a class="chip watch" href="${href}" target="_blank" rel="noopener" title="${esc(title)}">Inferred, not tested</a>`;
+const INF_KBA = infExt(KBA, 'SAP KBA 2635952, public preview only: only the item text is copied to the PO, not the PR header text');
+const INF_NMS = infExt(NMS, 'SAP Help for an older SAP product, Non-Managed Spend: spend for suppliers that was not matched to a purchase order');
+const FTOOL = {rel:'Find related requisitions', abn:'Check the ABN', att:'Attach the documents'};
+const CREATED_FC = `${CREATED}, with the framework check as its header note`;
 const FLAG_RULES = [['FR-RETRO', 'Retrospective'], ['FR-CONTRACT', 'Contract first'], ['FR-DUP', 'Duplicate request'], ['FR-TIER', 'Quote tier'],
   ['FR-SOLE', 'Single-source justification'], ['FR-SPLIT', 'Split order'], ['FR-DOCS', 'Paperwork'], ['FR-COI', 'Conflict of interest'],
   ['FR-SUPPLIER', 'Supplier valid'], ['FR-NEWSUP', 'New supplier'], ['FR-LIMIT', 'Limit sanity']];
@@ -1082,7 +1152,7 @@ const flagsOf = m => FLAG_RULES.map(([id, name]) => ({id, name, state:m[id][0], 
 const aud2 = v => 'A$' + Number(v).toLocaleString('en-AU', {minimumFractionDigits:2, maximumFractionDigits:2});
 function fcText(x){
   const by = st => x.flags.filter(r => r.state === st);
-  const lines = ['Framework check · Tavrell intake agent · Enterprise', `Whole-of-life value: ${aud2(x.wol)} · ${x.tier}`];
+  const lines = ['Framework check · Tavrell intake agent · Enterprise', `Whole-of-life value: ${aud2(x.wol)} including GST · ${x.tier}`];
   const miss = by('Missing');
   if (miss.length) lines.push('Missing: ' + miss.map(r => `${r.name} (${r.short}).${r.reason ? ` Requester: "${r.reason}"` : ''}`).join('; '));
   for (const st of ['Couldn\'t check', 'Met', 'Not applicable']) { const l = by(st); if (l.length) lines.push(`${st}: ${l.map(r => r.name).join(', ')}`); }
@@ -1092,107 +1162,103 @@ function fcText(x){
 const fwCard = (c, t, rows) => Object.assign(card(t, rows, true), {flags:c.flags, level:c.level, fc:fcText(c)});
 const PEND_FLAGS = ['Framework flags', PEND, 'pend'];
 const HOLD = 'Waiting for your answers in the chat.';
-const headerNote = (c, pr, cap) => ({v:'note', pr, fc:fcText(c), note:'Written by the agent on Create, never into an item text. SAP does not copy PR header text to the purchase order.', hit:'', cap});
+const withGst = v => Math.round(v * 110) / 100;
+const headerNote = (c, pr, cap) => ({v:'note', pr, fc:fcText(c), note:'Sent with the create call, never as an item text. SAP does not copy PR header text to the purchase order by itself (Inferred, not tested).', hit:'', cap});
 
-const FA = {wol:R2.qty * R2.price, tier:'Tier 1 (under A$10,000): 1 written quote', level:'under A$10,000', reason:'Burrowgate is sending it Monday.'};
+const FA = {wol:withGst(R2.qty * R2.price), tier:'Tier 1 (under A$10,000): 1 written quote', level:`team leader, for ${aud2(R2.qty * R2.price)} excluding GST`, reason:'Burrowgate is sending it Monday.'};
 FA.flags = flagsOf({
-  'FR-RETRO':['Met', 'Work not started: the visits are next week.'],
+  'FR-RETRO':['Met', 'Work not started: the visits are 7 to 11 December.'],
   'FR-CONTRACT':['Met', 'No contract exists for SRV-PEST, so route R2.'],
-  'FR-DUP':['Met', 'No open PR or PO for a pest inspection at Northgate next week.'],
+  'FR-DUP':['Met', 'No requisition you can see, open or already ordered, for a pest inspection at Northgate that week.'],
   'FR-TIER':['Met', '1 of 1 written quote attached.'],
   'FR-SOLE':['Not applicable', 'The tier\'s quote is attached.'],
-  'FR-SPLIT':['Met', 'No related PRs in 30 days.'],
+  'FR-SPLIT':['Met', 'No related PRs in 30 days, for this group or supplier.'],
   'FR-DOCS':['Missing', 'Insurance certificate: Burrowgate works on site. The scope comes with the catalogue item.', 'insurance certificate', FA.reason],
   'FR-COI':['Met', 'The requester ticked "no relationship" with Burrowgate.'],
   'FR-SUPPLIER':['Met', 'Not blocked. ABN active, GST registered: sample.'],
   'FR-NEWSUP':['Met', '100019 Burrowgate is in the supplier master.'],
   'FR-LIMIT':['Not applicable', 'No limit item.']
 });
-const ASK_A = 'Before the card, Tavrell\'s procurement framework. The whole-of-life value is A$520, so it is tier 1: it needs 1 written quote. Burrowgate works on site, so it also needs their insurance certificate. Can you attach the quote and the certificate, and confirm you have no relationship with Burrowgate?';
-const ROWS_A = [['Route', 'R2 Catalogue item without a contract', 'cat'], ['Item', R2.item, 'cat'], ['Contract', 'None found', 'cat'],
-  ['Price', `${aud(R2.price)} per visit (catalogue, estimate)`, 'cat'], ['Quantity', `${R2.qty} VIS`, 'typed'], ['Estimated value', aud(R2.qty * R2.price), 'cat'], ['Material group', `${R2.mg} ${R2.mgTxt}`, 'cat'],
-  ['Visit dates', R2.dates, 'cat'], ['Preferred supplier', `${R2.sup} (you assign it after Create)`, 'typed'], ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']];
+const ASK_A = `Before the card, Tavrell's procurement framework. The whole-of-life value is ${aud(FA.wol)} including GST, so it is tier 1: it needs 1 written quote. Burrowgate works on site, so it also needs their insurance certificate. Can you attach the quote and the certificate, and confirm you have no relationship with Burrowgate?`;
 const F_FA = {
   chat:[
     {msgs:[{j:GREET}, {u:R2.ask}], typing:'Joule is working on it…',
-      cap:'Case A is stage 3\'s route R2 request, now with the framework checks switched on.'},
-    {msgs:[{u:R2.ask}, {tool:`${TOOL.item}: ${R2.item}, catalogue price ${aud(R2.price)} per visit`}, {tool:`${TOOL.oa}: none for SV-40031`},
-      {tool:`${TOOL.mg}: ${R2.mg} ${R2.mgTxt}`}, {j:'There is no contract for this item, so after Create you assign the supplier from your quote. Do you have a quote, or a supplier you would prefer?'}],
-      cap:'The visits are next week, so the work has not started and the retrospective check passes without a question. Then the route, as in R2: a catalogue item with no contract.'},
-    {msgs:[{j:'Do you have a quote, or a supplier you would prefer?'}, {u:'Burrowgate Pest Services.'}, {tool:CC_OK},
-      {tool:`${FTOOL.rel}: none for ${R2.mg} at cost centre ${P.kostl} in the last 30 days`}, {tool:`${FTOOL.sup}: ${R2.sup}, not blocked`},
+      cap:'Friday 27 November 2026. Case A is stage 3\'s route R2 request, now with the framework checks switched on.'},
+    {msgs:[{u:R2.ask}, {tool:`${TOOL.item}: ${R2.item}, group ${R2.mg}`}, {tool:`${TOOL.oa}: none for SV-40031 or ${R2.mg}, with any supplier`},
+      {tool:`${TOOL.mg}: ${R2.mg} is ${R2.mgTxt}`}, {j:ASK_R2}],
+      cap:'The visits are still to come, so the retrospective check passes without a question. Then the route, as in R2: a catalogue item with no contract.'},
+    {msgs:[{j:ASK_R2}, {u:SAY_R2}, {tool:CC_OK},
+      {tool:`${FTOOL.rel}: none for ${R2.mg} at plant 1201, 7 to 11 December`}, {tool:`${FTOOL.rel}: none for ${R2.mg} or Burrowgate at cost centre ${P.kostl} in the last 30 days`}, {tool:`${TOOL.sup}: ${R2.sup}, not blocked`},
       {tool:`${FTOOL.abn}: active, registered for GST (sample)`}, {j:ASK_A}],
-      cap:'With a supplier named, the agent checks the framework before it shows the card: related requisitions, the supplier, its ABN. A$520 is tier 1, and a contractor on site needs an insurance certificate, so it asks for both and for the conflict of interest declaration.'},
+      cap:'With a supplier named, the agent checks the framework before it shows the card: related requisitions, the supplier, its ABN. The quote rules count GST, so A$520 becomes A$572, which is tier 1. A contractor on site needs an insurance certificate, so the agent asks for both and for the conflict of interest declaration.'},
     {msgs:[{j:'Can you attach the quote and the certificate, and confirm you have no relationship with Burrowgate?'},
       {u:'Quote attached, and I\'ve ticked "no relationship". The insurance certificate isn\'t in yet: Burrowgate is sending it Monday.'},
       {j:`I've put your words next to the Paperwork flag: "${FA.reason}" The flag stays Missing until the certificate is attached, and it doesn't stop Create. Route R2, catalogue item without a contract. Check the card and the framework check, then press Create.`}],
       cap:'The requester\'s reason goes next to the flag, in their words. The agent never clears or hides a flag, and a Missing flag never blocks Create.'},
-    {msgs:[{j:'Route R2, catalogue item without a contract. Check the card and the framework check, then press Create.'}, {tool:CREATED},
-      {tool:`${FTOOL.att}: quote attached, framework check written to the header note`},
-      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, with the framework check in its header note. Next, assign Burrowgate as its source of supply from your quote. The approver sees Paperwork still Missing, with your reason, before approving.`}],
-      cap:'After Create the agent attaches the quote and writes the framework check into the PR header note, never into an item text.'}
+    {msgs:[{j:'Route R2, catalogue item without a contract. Check the card and the framework check, then press Create.'}, {tool:CREATED_FC},
+      {tool:`${FTOOL.att}: written quote attached`},
+      {j:`Done. Purchase requisition ${R2.pr} is created on route R2, with the framework check in its header note. Next, assign Burrowgate as its source of supply, now, before your approver opens it. The framework check there says Paperwork is still Missing, with your reason.`}],
+      cap:'The framework check goes in with the requisition, as its header note, never as an item text. Then the agent attaches the quote.'}
   ],
   out:[
     WAIT,
-    Object.assign(card(`${R2.qty} × ${R2.item}`, [...ROWS_A.slice(0, 8), ['Preferred supplier', PEND, 'pend']]),
+    Object.assign(card(`${R2.qty} × ${R2.item}`, partly(ROWS_R2, 6, ['Desired supplier', 'Price'])),
       {cap:'The card fills as in R2. The flags come once the agent knows the supplier.'}),
-    Object.assign(card(`${R2.qty} × ${R2.item}`, [...ROWS_A, PEND_FLAGS]), {hold:HOLD,
+    Object.assign(card(`${R2.qty} × ${R2.item}`, [...ROWS_R2, PEND_FLAGS]), {hold:HOLD,
       cap:'The fields are complete. The framework flags wait for the quote, the certificate and the declaration the agent asked for.'}),
-    Object.assign(fwCard(FA, `${R2.qty} × ${R2.item}`, [...ROWS_A, ['Attachments', 'Written quote from Burrowgate', 'typed']]),
+    Object.assign(fwCard(FA, `${R2.qty} × ${R2.item}`, [...ROWS_R2, ['Attachments', 'Written quote from Burrowgate', 'typed']]),
       {hit:'Create', chip:'Create pressed by the requester', cap:'The flags block sits under the fields: Paperwork Missing with the requester\'s reason, everything else Met or Not applicable. The framework check below it is what will go into the header note. The requester presses Create.'}),
-    headerNote(FA, R2.pr, `PR ${R2.pr} exists, and its header note holds the framework check, character for character as on the card. SAP does not copy header text to the PO, so Burrowgate never sees it.`)
+    headerNote(FA, R2.pr, `PR ${R2.pr} exists, and its header note holds the framework check, character for character as on the card. SAP does not copy header text to the PO by itself, so Burrowgate should never see it (Inferred, not tested).`)
   ]
 };
 
-const FB = {wol:R3.limit, tier:'Tier 2 (A$10,000 to under A$125,000): 3 written quotes or a single-source justification', level:'A$10,000 to under A$125,000',
+const FB = {wol:withGst(R3.limit), tier:'Tier 2 (A$10,000 to under A$125,000): 3 written quotes or a single-source justification',
+  level:`team leader, for the ${aud2(R3.exp)} expected value excluding GST. The ${aud2(R3.limit)} overall limit would also need the cost centre manager`,
   reason:'Two more quotes requested from other electrical contractors.'};
 FB.flags = flagsOf({
   'FR-RETRO':['Met', 'Nothing done yet: the request is for call-outs to come.'],
-  'FR-CONTRACT':['Met', 'No Kestrel contract for SRV-ELEC, which is why it is a limit item.'],
-  'FR-DUP':['Met', 'No open PR or PO for electrical call-outs at Northgate in this period.'],
+  'FR-CONTRACT':['Met', 'No contract for SRV-ELEC with any supplier, and no catalogue item, so a limit item.'],
+  'FR-DUP':['Met', 'No requisition you can see, open or already ordered, for electrical call-outs at Northgate in this period.'],
   'FR-TIER':['Missing', '1 of 3 written quotes attached. Tier 2 needs 3, or a single-source justification.', '1 of 3', FB.reason],
   'FR-SOLE':['Not applicable', 'The requester is getting quotes.'],
-  'FR-SPLIT':['Met', 'No related PRs in 30 days.'],
+  'FR-SPLIT':['Met', 'No related PRs in 30 days, for this group or supplier.'],
   'FR-DOCS':['Met', 'SWMS and insurance certificate attached (present, not checked for content).'],
   'FR-COI':['Met', 'The requester ticked "no relationship" with Kestrel.'],
   'FR-SUPPLIER':['Met', 'Not blocked. ABN active, GST registered: sample.'],
   'FR-NEWSUP':['Met', '100031 Kestrel is in the supplier master.'],
   'FR-LIMIT':['Met', 'A$8,000 expected is not above the A$10,000 limit. No contract, so no date check.']
 });
-const ASK_B = 'Before the card, Tavrell\'s procurement framework. For a limit item the whole-of-life value is the overall limit, A$10,000, not the A$8,000 you expect to spend, so it is tier 2: 3 written quotes or a single-source justification. Electrical work on or near energised installations is high-risk construction work, so it also needs a SWMS and Kestrel\'s insurance certificate. Can you attach those, and confirm you have no relationship with Kestrel?';
-const ROWS_B = [['Route', 'R3 Enhanced limit', 'cat'], ['Item type', 'Limit item', 'cat'], ['Description', R3.desc, 'cat'], ['Period', R3.period, 'cat'],
-  ['Supplier hint', R3.sup, 'typed'], ['Material group', `${R3.mg} (GL ${R3.gl})`, 'cat'], ['Expected value', aud(R3.exp), 'typed'], ['Overall limit', aud(R3.limit), 'typed'],
-  ['Plant', P.plant, 'cat'], ['Cost centre', P.kostl, 'cat']];
+const ASK_B = `Before the card, Tavrell's procurement framework. For a limit item the whole-of-life value is the overall limit of ${aud(R3.limit)} plus GST, which is ${aud(FB.wol)}, not the ${aud(R3.exp)} you expect to spend. So it is tier 2: 3 written quotes or a single-source justification. Repairs on or near energised electrical installations can be high-risk construction work, so I also need a SWMS and Kestrel's insurance certificate. Can you attach those, and confirm you have no relationship with Kestrel?`;
 const F_FB = {
   chat:[
     {msgs:[{j:GREET}, {u:R3.ask}], typing:'Joule is working on it…',
-      cap:'Case B is stage 3\'s route R3 request: Kestrel on call, value unknown up front.'},
+      cap:'Friday 27 November 2026. Case B is stage 3\'s route R3 request: Kestrel on call, value unknown up front.'},
     {msgs:[{u:R3.ask}, {j:'The redirect test first: this is a standing arrangement for work over a period, not one fault to fix now, so it is not a maintenance job (R4).'},
-      {tool:`${TOOL.item}: no catalogue item for call-out electrical repairs`}, {tool:`${TOOL.mg}: ${R3.mg} ${R3.mgTxt}, GL ${R3.gl}`},
-      {j:'The value is not known up front, so this fits an enhanced limit. About how much do you expect to spend, and what is the most you would approve?'}],
+      {tool:`${TOOL.sup}: ${R3.sup}, not blocked`}, {tool:`${TOOL.item}: none for call-out electrical repairs`}, {tool:`${TOOL.oa}: none for ${R3.mg}, with Kestrel or anyone else`}, {tool:`${TOOL.mg}: ${R3.mg} is ${R3.mgTxt}`},
+      {j:ASK_R3}],
       cap:'The call-outs are still to come, so the retrospective check passes. Then the redirect test and the route, as in R3.'},
-    {msgs:[{j:'About how much do you expect to spend, and what is the most you would approve?'}, {u:'About 8,000. Cap it at 10,000.'}, {tool:CC_OK},
-      {tool:`${FTOOL.rel}: none for ${R3.mg} at cost centre ${P.kostl} in the last 30 days`}, {tool:`${FTOOL.sup}: ${R3.sup}, not blocked`},
+    {msgs:[{j:ASK_R3}, {u:'About 8,000. Cap it at 10,000.'}, {tool:CC_OK},
+      {tool:`${FTOOL.rel}: none for ${R3.mg} at plant 1201, December to March`}, {tool:`${FTOOL.rel}: none for ${R3.mg} or Kestrel at cost centre ${P.kostl} in the last 30 days`},
       {tool:`${FTOOL.abn}: active, registered for GST (sample)`}, {j:ASK_B}],
-      cap:'The tier comes from the whole-of-life value: the most this arrangement can cost. For a limit item that is the A$10,000 overall limit, not the A$8,000 expected, so it is tier 2. Electrical work near energised installations also needs a SWMS.'},
+      cap:'The tier comes from the whole-of-life value: the most this arrangement can cost. For a limit item that is the A$10,000 overall limit plus GST, A$11,000, so it is tier 2. The A$8,000 expected, with GST, would have been tier 1. Repairs near energised electrical installations can also need a SWMS, so the agent asks for one.'},
     {msgs:[{j:'Can you attach those, and confirm you have no relationship with Kestrel?'},
       {u:`One quote so far, from Kestrel. ${FB.reason} SWMS and insurance certificate attached, and I've ticked "no relationship".`},
       {j:`I've put your words next to the Quote tier flag: "${FB.reason}" It stays Missing, 1 of 3, until the other quotes are attached, and it doesn't stop Create. Route R3, enhanced limit. Check the card and the framework check, then press Create.`}],
       cap:'One quote of three: Quote tier stays Missing with the requester\'s reason. The requester is getting quotes, so a single-source justification is not applicable.'},
-    {msgs:[{j:'Route R3, enhanced limit. Check the card and the framework check, then press Create.'}, {tool:CREATED},
-      {tool:`${FTOOL.att}: quote, SWMS and insurance certificate attached, framework check written to the header note`},
-      {j:`Done. Purchase requisition ${R3.pr} is created on route R3, enhanced limit, with the framework check in its header note. The approver sees Quote tier Missing, with your reason, before approving.`}],
-      cap:'After Create the agent attaches the documents and writes the framework check into the header note.'}
+    {msgs:[{j:'Route R3, enhanced limit. Check the card and the framework check, then press Create.'}, {tool:CREATED_FC},
+      {tool:`${FTOOL.att}: quote, SWMS and insurance certificate attached`},
+      {j:`Done. Purchase requisition ${R3.pr} is created on route R3, enhanced limit, with the framework check in its header note. It says Quote tier is Missing, with your reason, and that ${aud(R3.limit)} can be spent.`}],
+      cap:'The framework check goes in with the requisition, as its header note. Then the agent attaches the documents.'}
   ],
   out:[
     WAIT,
-    Object.assign(card(R3.desc, [...ROWS_B.slice(0, 6), ['Expected value', PEND, 'pend'], ['Overall limit', PEND, 'pend']]),
+    Object.assign(card(R3.desc, partly(ROWS_R3, 6, ['Expected value', 'Overall limit'])),
       {cap:'The limit item fills as in R3. The two values are still to come.'}),
-    Object.assign(card(R3.desc, [...ROWS_B, PEND_FLAGS]), {hold:HOLD,
+    Object.assign(card(R3.desc, [...ROWS_R3, PEND_FLAGS]), {hold:HOLD,
       cap:'The fields are complete. The framework flags wait for the quotes, the SWMS, the certificate and the declaration.'}),
-    Object.assign(fwCard(FB, R3.desc, [...ROWS_B, ['Attachments', 'Written quote from Kestrel, SWMS, insurance certificate', 'typed']]),
+    Object.assign(fwCard(FB, R3.desc, [...ROWS_R3, ['Attachments', 'Written quote from Kestrel, SWMS, insurance certificate', 'typed']]),
       {hit:'Create', chip:'Create pressed by the requester', cap:'Quote tier Missing (1 of 3) with the requester\'s reason; Paperwork Met because the SWMS and certificate are attached, not because anyone read them. Limit sanity Met: the expected value is under the limit. The requester presses Create.'}),
-    headerNote(FB, R3.pr, `PR ${R3.pr} exists with the framework check in its header note. The approver reads it before approving.`)
+    headerNote(FB, R3.pr, `PR ${R3.pr} exists with the framework check in its header note. The last line is there to warn the approver that the limit is above a team leader's level, even if the workflow stops there.`)
   ]
 };
 
@@ -1200,9 +1266,9 @@ const RQ = 'I\'ll draft a retrospective note for Accounts Payable instead. Who a
 const F_FC = {
   chat:[
     {msgs:[{j:GREET}, {u:'Marrowind did an extra mow at Northgate last Tuesday, can you raise a PR for it?'}], typing:'Joule is working on it…',
-      cap:'A request for work that has already happened.'},
+      cap:'Monday 7 December 2026. A request for work that has already happened.'},
     {msgs:[{u:'Marrowind did an extra mow at Northgate last Tuesday, can you raise a PR for it?'},
-      {j:'The retrospective check first: the extra mow was last Tuesday, so the work is already done. Work done before a PO can\'t go on a requisition, so I won\'t offer a proposal card.'},
+      {j:'The retrospective check first: the extra mow was last Tuesday, so the work is already done. Under Tavrell\'s framework, work done before a PO can\'t go on a requisition, so I won\'t offer a proposal card.'},
       {j:RQ}],
       cap:'The retrospective check runs before anything else: before the redirect test, before any route, before any tool. It is the only hard stop. The agent asks one question, for the note.'},
     {msgs:[{j:RQ}, {u:'I did, the grass was too long for the open day.'}, {tool:`${TOOL.oa}: TWC-0214 with 100004 Marrowind Cleaning Pty Ltd covers grounds visits`},
@@ -1218,7 +1284,8 @@ const F_FC = {
         ['Arranged by', 'the requester', 'typed'], ['Why before a PO', '"the grass was too long for the open day"', 'typed'],
         ['Contract', 'TWC-0214 covers grounds visits, but no PO was raised for this one', 'cat']],
       facts:[`Non-PO invoice, approved before it is paid: ${INF}`,
-        `Logged as a framework breach, and counted in SAP's Non-Managed Spend: ${OK_NMS}`],
+        'Logged as a framework breach: Tavrell\'s own log',
+        `Counted in SAP's Non-Managed Spend report: ${INF_NMS}`],
       href:FW, link:'The retrospective rule: Tavrell procurement framework, Before you ask',
       cap:'A redirect card, not a proposal card. The retrospective note is drafted for the requester to copy: what, supplier, when, who arranged it, why before a PO, and the contract that should have been used.'}
   ]
@@ -1227,25 +1294,31 @@ const F_FC = {
 const CASES6 = [
   {id:'A', name:'Missing paperwork', frames:F_FA, outLbl:'The proposal card with its flags, then the PR header note after Create', facts:[
     'Flags warn and never block Create; the retrospective check is the one hard stop. The agent never clears or hides a flag: the requester\'s reason goes next to it, and into the framework check.',
-    `PR header text is not copied to the purchase order; only item text is. So the framework check, written to the header note, never reaches the supplier. ${OK_KBA}`,
-    `Writing the header note through ${apiLink('OP_PURCHASEREQUISITION_0001')} is on the list to verify first (stage 7). ${INF}`,
+    `SAP copies item text to the purchase order, and not the PR header text. So the framework check, sent as the header note, should never reach the supplier. ${INF_KBA}`,
+    'Quote tier doesn\'t apply to an order against a contract (framework page), so route R1 would show it as Not applicable.',
+    'The quote rules count GST, as the public rules they come from do. A requisition and its approval limits don\'t. So the card says A$520 and the framework check says A$572 for the same two visits.',
+    `Writing the header note through ${apiLink('OP_PURCHASEREQUISITION_0001')} is on the list to verify first (stage 7, item 7). So is whether the approver sees it in My Inbox (item 8). ${INF}`,
+    `Met on the card means the requester gave the file in the chat. It goes onto the requisition just after Create, so if that fails the agent says so (stage 5).`,
+    `The related requisitions check sees only what the requester is allowed to see, so a purchase split between two people, or already asked for by someone else, could be missed. It reads requisitions, so it also misses a purchase order raised without one. ${INF}`,
     '"ABN active, GST registered" is sample data on this page, not a real lookup.']},
   {id:'B', name:'The cap sets the tier', frames:F_FB, outLbl:'The proposal card with its flags, then the PR header note after Create', facts:[
-    `Whole-of-life value is the most the arrangement can cost, GST inclusive. For a limit item that is the overall limit, not the expected value (<a href="${FW}">framework page</a>, Quote tier).`,
-    'Electrical work on or near energised installations is high-risk construction work, which needs a SWMS (framework page, Paperwork). Met means the documents are attached, not that their content was checked.',
+    `Whole-of-life value is the most the arrangement can cost, GST inclusive. For a limit item that is the overall limit plus GST, not the expected value (<a href="${FW}">framework page</a>, Quote tier).`,
+    'Construction work, which can include repairs, is high-risk when it is on or near energised electrical installations, and then needs a SWMS (framework page, Paperwork). Met means the documents were given, not that anyone checked them. A SWMS is written for a job, so each call-out still needs its own check on site.',
+    `Approval most likely looks at the expected value, so ${aud(R3.limit)} could be spent on a team leader's approval. ${INF} The last line of the framework check says so. It informs the approver; it doesn't change the workflow (<a href="${LEAN}#stage2">lean services walkthrough, stage 2</a>).`,
     `The same limit item as stage 3, route R3. Whether the create API accepts a limit item is on the list to verify first (stage 7). ${INF}`]},
   {id:'C', name:'Retrospective', frames:F_FC, outLbl:'The redirect card and the retrospective note: nothing is created', facts:[
     'The retrospective check runs before the redirect test and before any route. It is the framework\'s only hard stop: no proposal card, and nothing created.',
-    `Accounts Payable handles it as a non-PO invoice, which goes to an approver before it is paid. ${INF}`,
-    `Spend paid without a purchase order is counted in SAP's Non-Managed Spend. ${OK_NMS}`]}
+    `That is Tavrell's rule, not SAP's. S/4HANA would probably let someone raise a requisition for a date that has passed, so the rule also needs the approver and the monthly report. ${INF}`,
+    `Accounts Payable handles it as a non-PO invoice, which goes to an approver before it is paid. Paid that way, the visit doesn't count against contract TWC-0214's released value. ${INF}`,
+    `Spend paid without a purchase order is counted in SAP's Non-Managed Spend report. The help page describes it for an older SAP product. ${INF_NMS}`]}
 ];
 
 function stage6HTML(){
   const c = CASES6[S.case];
   return `<section class="panel">${head(6)}
-    <p class="sc-lead" style="margin-top:8px">Before it shows a proposal card, the agent checks the request against <a href="${FW}">Tavrell's procurement framework</a> and flags each rule as Met, Missing, Not applicable or Couldn't check: flags warn, and people decide. On Create, it writes the framework check into the PR header note, which SAP does not copy to the purchase order (${src('SAP KBA 2635952', KBA)}). ${OK}</p>
+    <p class="sc-lead" style="margin-top:8px">Before it shows a proposal card, the agent checks the request against <a href="${FW}">Tavrell's procurement framework</a> and flags each rule as Met, Missing, Not applicable or Couldn't check: flags warn, and people decide. On Create, it sends the framework check as the PR header note, which SAP does not copy to the purchase order by itself (${src('SAP KBA 2635952', KBA)}). ${INF}</p>
     ${casesNav(5)}
-  </section>` + playerHTML(CASES6, true) + `<section class="panel">
+  </section>` + playerHTML(CASES6) + `<section class="panel">
     <h3>Behind case ${c.id}</h3>
     <ul class="j-list">${c.facts.map(x => `<li>${x}</li>`).join('')}</ul>
   </section>
@@ -1255,13 +1328,19 @@ function stage6HTML(){
 const VERIFY = [
   'That a Joule Studio agent can require the user\'s confirmation before a tool call, so the create call waits for <b>Create</b> (stage 5).',
   'That the create call runs under the requester\'s identity (principal propagation through the BTP destination), so the PR shows the requester as creator.',
-  'How the Service Catalogue\'s items are best searched by API. No public Service Catalogue API was found on 4 Dec 2026; stage 4 assumes the search goes through the product master.',
-  'That <span class="mono">OP_PURCHASEREQUISITION_0001</span> accepts a limit item (enhanced limit fields, R3) and a free-text item with no material group (R5).',
+  'That everyday words find the right item: "mow" has to find Grounds maintenance visit. The Service Catalogue is Tavrell\'s own list over service materials and contracts, so the agent reads the product master and a list of everyday words.',
+  'That <span class="mono">OP_PURCHASEREQUISITION_0001</span> accepts a contract as source of supply (R1), a limit item with its two values (R3), and a free-text item in the holding group (R5).',
   'That flexible workflow starts as normal for a PR created by API, so the approver sees it like any other PR.',
-  'That Joule Studio\'s agent definition has the four parts stage 4 maps to (name and description, expertise and instructions, tools, sign-off). The field names are not checked against an SAP source: SAP\'s announcement on community.sap.com could not be read from here.',
+  'That Joule Studio\'s agent definition has the four parts stage 4 maps to (name and description, expertise and instructions, tools, sign-off), in the edition Tavrell would use. The field names are not checked against an SAP source.',
   'That <span class="mono">OP_PURCHASEREQUISITION_0001</span> can write the PR header note, so the framework check lands there on Create (stage 6).',
   'That the approver sees the PR header note in My Inbox while approving, so the framework check is read before the decision.',
-  'That no enhancement in the system copies PR header text to the purchase order. KBA 2635952 names where to look: BAdI <span class="mono">ME_REQ_HEADER_TEXT</span> and exit <span class="mono">EXIT_SAPMM06E_012</span>.'
+  'That no enhancement in the system copies PR header text to the purchase order. KBA 2635952 names where to look: BAdI <span class="mono">ME_REQ_HEADER_TEXT</span> and exit <span class="mono">EXIT_SAPMM06E_012</span>.',
+  'That Joule can show a card with fields the requester can change and a Create button, and can take a file in the chat and pass it to S/4HANA. If it can\'t, the card becomes a short summary in the chat, and documents are added in My Purchase Requisitions.',
+  'That the related requisitions check can see what other people raised, although the agent runs as the requester.',
+  'That it picks the right route. Collect 50 real requests, agree the right answer for each first, and run them all before go-live and after every change to the instructions or the model.',
+  'Which value the approval workflow reads for a limit item, and whether assigning a supplier after Create restarts an approval.',
+  'That a workflow can start on the material group, and that changing it from <span class="mono">SRV-TBC</span> sends the requisition to the right workflow and works out its G/L account again (R5).',
+  'That a Joule Studio agent can call its tools through Tavrell\'s rules service, with the requester\'s sign-on carried through (stage 4).'
 ];
 const API_TITLES = {
   OP_API_PRODUCT_SRV_0001:'Product Master (A2X)', OP_PRODUCTGROUP_0001:'Product Group Data - Read',
@@ -1272,9 +1351,11 @@ const API_TITLES = {
 };
 const SOURCES = [
   {group:'SAP announcements', items:[
-    {link:SRC.fps01, label:OK, checked:'4 Dec 2026', used:'Stage 1: no ready-made procurement agent for Private Edition.'},
-    {link:SRC.q3, label:OK, checked:'30 Dec 2026', used:'Stage 1: the Purchase Requisition Creation Agent, in a phased release with no S/4HANA edition given.'},
-    {link:SRC.builder, label:OK, checked:'4 Dec 2026', used:'Stage 1: the agent builder in Joule Studio is generally available. community.sap.com blocks automated reading, so the post could not be re-read for this page.'}
+    {link:SRC.fps01, label:OK, checked:'4 Dec 2026', used:'Stage 1: this release\'s list names no procurement agent, and marks its Joule items as available only with Private Edition.'},
+    {link:SRC.q3, label:OK, checked:'30 Dec 2026', used:'Stage 1: the Purchase Requisition Creation Agent, in a phased release with no S/4HANA edition given, and the new Joule Studio, also being released in phases.'},
+    {link:SRC.studio, label:OK, checked:'19 Dec 2026', used:'Stage 1: customers can build agents that call APIs and use business data, and AI Units are needed.'},
+    {link:SRC.joulePr, label:INF, checked:'4 Dec 2026', used:'Stage 1: only the page\'s title was seen, so what it covers and for which edition is not known.'},
+    {link:SRC.builder, label:INF, checked:'4 Dec 2026', used:'Stage 5: the place to look for items 1 and 2 above. The post could not be read for this page, so nothing here rests on it.'}
   ]},
   {group:'SAP API catalogue (api.sap.com), state read from the catalogue', items:Object.keys(API_TITLES).map(k => (
     {link:`${apiLink(k)} ${esc(API_TITLES[k])}`, label:OK, checked:CHECKED, used:'Stage 4: the tool contracts. The key exists and its state is as shown; the spec needs an SAP login and was not read.'}))},
@@ -1282,25 +1363,24 @@ const SOURCES = [
     {link:src('ABN Lookup JSON web services', ABN_JSON), label:INF, checked:CHECKED, used:'Stage 4: the ABN check. A public Australian Government service, not SAP: the page lists the AbnDetails call. Calling it from the agent through a BTP destination is not tested.'}
   ]},
   {group:'Tavrell walkthroughs (this site)', items:[
-    {link:`<a href="${LEAN}#stage1b">Lean services walkthrough, stage 1 case B</a>`, label:OK, checked:'4 Dec 2026', used:'Stages 2 and 5: a catalogue item without a contract and its source of supply.'},
-    {link:`<a href="${LEAN}#stage1c">Lean services walkthrough, stage 1 case C</a>`, label:OK, checked:'4 Dec 2026', used:'Stage 3, route R3: the same enhanced limit item.'},
-    {link:`<a href="${LEAN}#stage2">Lean services walkthrough, stage 2</a>`, label:OK, checked:'4 Dec 2026', used:'Stages 2 and 5: approval by flexible workflow.'}
-,
+    {link:`<a href="${LEAN}#stage1b">Lean services walkthrough, stage 1 case B</a>`, label:OK, checked:'4 Dec 2026', used:'Stages 2, 3 and 5: a requisition without a source of supply gets one assigned in F2229. SAP source: Fiori apps reference library, checked 29 Nov 2026.'},
+    {link:`<a href="${LEAN}#stage1c">Lean services walkthrough, stage 1 case C</a>`, label:INF, checked:'31 Dec 2026', used:'Stage 3, route R3: the same enhanced limit item, and the pest inspection of route R2.'},
+    {link:`<a href="${LEAN}#stage2">Lean services walkthrough, stage 2</a>`, label:OK, checked:'4 Dec 2026', used:'Stages 2, 3 and 5: approval by flexible workflow, F2705 and F0401A. SAP source: Fiori apps reference library, checked 29 Nov 2026. Which value it reads for a limit item is Inferred there too.'},
     {link:`<a href="${EAM}#stage6">EAM work order services walkthrough, stage 6</a>`, label:INF, checked:'4 Dec 2026', used:'Stage 3, route R4: where the redirect card sends the requester. A fault reported with Create Maintenance Request becomes a corrective order the planner builds.'}
   ]},
   {group:'Tavrell procurement framework (this site)', items:[
     {link:`<a href="${FW}">Tavrell procurement framework</a>`, label:'', checked:FW_CHECKED, used:'Stage 6: the rules the agent checks. They are Tavrell\'s design rules, so they take no evidence label; each rule card names its public source.'}
   ]},
   {group:'SAP Knowledge Base and SAP Help', items:[
-    {link:src('SAP KBA 2635952, Copy Purchase Requisition header text to Purchase Order', KBA), label:OK, checked:FW_CHECKED, used:'Stage 6: only the item text is copied to the PO; the PR header text is not (public preview). Its keywords name BAdI ME_REQ_HEADER_TEXT and exit EXIT_SAPMM06E_012 (stage 7, item 9).'},
-    {link:src('Non-Managed Spend (SAP Help)', NMS), label:OK, checked:FW_CHECKED, used:'Stage 6, case C: spend for suppliers that was not matched to a purchase order.'}
+    {link:src('SAP KBA 2635952, Copy Purchase Requisition header text to Purchase Order', KBA), label:INF, checked:FW_CHECKED, used:'Stage 6: only the item text is copied to the PO; the PR header text is not. Read as a public preview only, not the full note. Its keywords name BAdI ME_REQ_HEADER_TEXT and exit EXIT_SAPMM06E_012 (stage 7, item 9).'},
+    {link:src('Non-Managed Spend (SAP Help)', NMS), label:INF, checked:FW_CHECKED, used:'Stage 6, case C: spend for suppliers that was not matched to a purchase order. The page belongs to an older SAP product, not to S/4HANA 2025.'}
   ]}
 ];
 
 function stage7HTML(){
   const item = x => `<li>${x.link} ${x.label} <span class="ag-date">Checked ${x.checked}.</span> <span class="muted">${x.used}</span></li>`;
   return `<section class="panel">${head(7)}
-    <p class="sc-lead" style="margin-top:8px">Before anyone builds this agent, these are the things I would check first in a real system, in this order. None of them has been tested yet: each is ${INF}</p>
+    <p class="sc-lead" style="margin-top:8px">Before anyone builds this agent, these are the things I would check first in a real system, the first five before anything else. None of them has been tested yet: each is ${INF}</p>
     <ol class="ag-verify">${VERIFY.map(x => `<li>${x}</li>`).join('')}</ol>
   </section>
   <section class="panel ag-sources">
@@ -1310,7 +1390,7 @@ function stage7HTML(){
   </section>
   <section class="panel ag-trial">
     <h3>Next: the trial build</h3>
-    <p style="margin-top:6px;font-size:.92rem">This page is version 1, design only. My next step, separate from this page, is a trial build of the agent in the SAP Build trial (Joule Studio). It is where items 1 and 6 above can first be tested; items 2 to 5 and 7 to 9 need a real S/4HANA system.</p>
+    <p style="margin-top:6px;font-size:.92rem">This page is version 1, design only. My next step, separate from this page, is a trial build of the agent in the SAP Build trial (Joule Studio). The trial has sample data only, so items 1, 6, 10 and 15 (the call, not the sign-on) are the ones it can start to answer, with a small version of item 12. The rest need a real S/4HANA system.</p>
   </section>`;
 }
 

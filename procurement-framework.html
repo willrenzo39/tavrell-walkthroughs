@@ -552,7 +552,7 @@ const LINKS = {
   cprs:{u:'https://www.finance.gov.au/sites/default/files/2026-11/Commonwealth-Procurement-Rules-2025.pdf', t:'Commonwealth Procurement Rules 2025 (Department of Finance, commenced 17 Nov 2025)',
     used:'Contract first (4.12), Quote tier (3.7, 9.2 to 9.3, 9.7), Single-source justification (10.3(d), 10.5), Split order (9.5), Paperwork (7.2), Conflict of interest (6.8).'},
   swms:{u:'https://safeworkaustralia.gov.au/duties-tool/construction/hazards-information/high-risk-construction-work-requiring-swms', t:'High-risk construction work requiring a SWMS (Safe Work Australia)',
-    used:'Paperwork: work on or near energised electrical installations or services is high-risk construction work and needs a SWMS.'},
+    used:'Paperwork: construction work on or near energised electrical installations or services is high-risk construction work and needs a SWMS.'},
   noAbn:{u:'https://www.ato.gov.au/businesses-and-organisations/hiring-and-paying-your-workers/payg-withholding/payments-you-need-to-withhold-from/withholding-from-suppliers/withholding-if-abn-not-provided', t:'Withholding if ABN not provided (ATO)',
     used:'Supplier valid: with no ABN, withhold at the top rate when the payment is more than A$75 excluding GST.'},
   abnJson:{u:'https://abr.business.gov.au/json/', t:'ABN Lookup web services, JSON (Australian Business Register)',
@@ -560,11 +560,11 @@ const LINKS = {
   iawo:{u:'https://www.ato.gov.au/businesses-and-organisations/small-business-newsroom/20000-instant-asset-writeoff-iawo-here-to-stay', t:'"$20,000 instant asset write-off here to stay" (ATO)',
     used:'Asset or expense: A$20,000 per asset, permanent from 1 Jul 2026, aggregated turnover under A$10 million.'},
   nms:{u:'https://help.sap.com/saphelp_ssb/helpdata/en/b0/363b520a7d8344e10000000a44538d/content.htm', t:'Non-Managed Spend (SAP Help)',
-    used:'Retrospective: spend paid to suppliers without a purchase order reference.', label:OK},
+    used:'Retrospective: spend paid to suppliers without a purchase order reference. The page belongs to an older SAP product, not to S/4HANA 2025.', label:INF},
   kba1:{u:'https://userapps.support.sap.com/sap/support/knowledge/en/2635952', t:'SAP KBA 2635952, Copy Purchase Requisition header text to Purchase Order',
-    used:'Framework check note: only the item text is copied; the PR header text is not copied to the PO (public preview).', label:OK},
+    used:'Framework check note: only the item text is copied; the PR header text is not copied to the PO. Read as a public preview only.', label:INF},
   kba2:{u:'https://userapps.support.sap.com/sap/support/knowledge/en/3643255', t:'SAP KBA 3643255, Header note text from Purchase Requisition not copied to Purchase Order header text',
-    used:'Framework check note: the PR header note is not carried over to the PO header (public preview).', label:OK},
+    used:'Framework check note: the PR header note is not carried over to the PO header. Read as a public preview only.', label:INF},
   precond:{u:'https://blogs.sap.com/2019/12/03/sap-s-4hana-cloud-flexible-workflow-with-new-custom-pre-condition-for-purchase-requisition/', t:'Flexible workflow with a new custom pre-condition for purchase requisition (SAP blog, 3 Dec 2019)',
     used:'Dodged free text: custom preconditions for PR flexible workflow in S/4HANA Cloud, BAdIs SWF_WORKFLOW_CONDITION_DEF and SWF_WORKFLOW_CONDITION_EVAL.', label:OK},
   analytics:{u:'https://learning.sap.com/courses/business-processes-in-sap-s-4hana-sourcing-procurement/using-analytical-apps', t:'Using Analytical Apps (SAP Learning)',
@@ -598,10 +598,10 @@ const RULES = [
     what:'A catalogue item or valid contract exists for the material group, but the request is free text or names another supplier',
     ent:'Flag', sb:'Use the preferred supplier list', based:lk('cprs', 'CPRs 2025 para 4.12')},
   {id:'FR-DUP', name:'Duplicate request', phase:0, by:'Agent',
-    what:'The same item, plant and period is already on an open PR or PO',
+    what:'The same item, plant and period is already on a requisition, open or already ordered',
     ent:'Flag, with the PR number', sb:'Flag', based:'Common control: there is no single public source for it'},
   {id:'FR-TIER', name:'Quote tier', phase:1, by:'Agent',
-    what:'Whole-of-life value, GST inclusive, against the number of written quotes attached',
+    what:'Whole-of-life value, GST inclusive, against the number of written quotes attached. Not applicable to an order against a contract',
     ent:TIER_ENT, sb:TIER_SB, based:`${lk('cprs', 'CPRs 2025')} paras 3.7 (GST inclusive), 9.2 to 9.3 (whole-of-life value), 9.7 (A$125,000 threshold)`},
   {id:'FR-SOLE', name:'Single-source justification', phase:1, by:'Agent',
     what:'Fewer quotes than the tier needs: a justification is attached saying why only one business can supply',
@@ -638,7 +638,7 @@ const RULES = [
   {id:'FR-NOTE', name:'Framework check note', phase:2, by:'Agent', byNote:'writes it',
     what:'On Create, the framework check goes into the PR header note',
     ent:'Approver reads it before approving', sb:'Owner reads it before approving',
-    based:`${lk('kba1', 'SAP KBA 2635952')} and ${lk('kba2', '3643255')}: PR header text is not copied to the PO`, ev:OK},
+    based:`${lk('kba1', 'SAP KBA 2635952')} and ${lk('kba2', '3643255')}: PR header text is not copied to the PO`, ev:INF},
   {id:'FR-LEVEL', name:'Approval level', phase:2, by:'Agent', byNote:'information only',
     what:'Shows which approval level the value lands in. Never checked: flexible workflow enforces it',
     ent:'Show', sb:'Show "owner"', based:`Flexible workflow (${lk('workflow', 'lean services walkthrough stage 2')})`, ev:OK},
@@ -708,7 +708,7 @@ function sourcesHTML(){
   </section>`;
 }
 
-const CK = {value:'520', quotes:'0', sole:false, site:true, ins:false, hr:false, swms:false, abn:true, coi:true, retro:false};
+const CK = {value:'572', quotes:'0', sole:false, site:true, ins:false, hr:false, swms:false, abn:true, coi:true, retro:false};
 const REASONS = {};
 const CK_INPUTS = [
   ['value', 'Whole-of-life value (A$, GST inclusive)', 'number'], ['quotes', 'Written quotes attached', 'select'],
@@ -726,14 +726,19 @@ const REDIRECT_H = 'Work done before a PO can\'t go on a requisition';
 
 const TIERS = {
   'enterprise':[
-    {max:10000, name:'Tier 1 (under A$10,000)', need:1, needTxt:'1 written quote', level:'under A$10,000'},
-    {max:125000, name:'Tier 2 (A$10,000 to under A$125,000)', need:3, needTxt:'3 written quotes or a single-source justification', level:'A$10,000 to under A$125,000'},
-    {max:Infinity, name:'Tier 3 (A$125,000 and over)', need:null, needTxt:'open approach to market by procurement', level:'A$125,000 and over'}],
+    {max:10000, name:'Tier 1 (under A$10,000)', need:1, needTxt:'1 written quote'},
+    {max:125000, name:'Tier 2 (A$10,000 to under A$125,000)', need:3, needTxt:'3 written quotes or a single-source justification'},
+    {max:Infinity, name:'Tier 3 (A$125,000 and over)', need:null, needTxt:'open approach to market by procurement'}],
   'small-business':[
-    {max:2000, name:'Tier 1 (under A$2,000)', need:0, needTxt:'keep the receipt', level:'owner'},
-    {max:20000, name:'Tier 2 (A$2,000 to under A$20,000)', need:2, needTxt:'2 quotes', level:'owner'},
-    {max:Infinity, name:'Tier 3 (A$20,000 and over)', need:3, needTxt:'3 quotes and the owner\'s sign-off', level:'owner'}]
+    {max:2000, name:'Tier 1 (under A$2,000)', need:0, needTxt:'keep the receipt'},
+    {max:20000, name:'Tier 2 (A$2,000 to under A$20,000)', need:2, needTxt:'2 quotes'},
+    {max:Infinity, name:'Tier 3 (A$20,000 and over)', need:3, needTxt:'3 quotes and the owner\'s sign-off'}]
 };
+const LEVELS = [
+  {max:10000, who:'team leader'}, {max:50000, who:'team leader, then cost centre manager'},
+  {max:250000, who:'team leader, cost centre manager, then site or department head'},
+  {max:Infinity, who:'team leader, cost centre manager, site or department head, then CFO'}];
+const levelOf = v => { const ex = Math.round(v / 1.1 * 100) / 100; return `${LEVELS.find(l => ex < l.max).who}, for ${money(ex)} excluding GST`; };
 const tierOf = (prof, v) => TIERS[prof].find(t => v < t.max);
 const parseValue = s => { const n = Number(s); return String(s).trim() !== '' && Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
 const money = v => { const [d, c] = v.toFixed(2).split('.'); return `A$${d.replace(/\B(?=(\d{3})+$)/g, ',')}.${c}`; };
@@ -748,7 +753,7 @@ function evaluate(prof){
   else if (t.need === 0) rows['FR-TIER'] = {state:'Met', say:`${t.name}: keep the receipt; no quotes needed.`};
   else if (q >= t.need) rows['FR-TIER'] = {state:'Met', say:`${t.name} needs ${t.needTxt}: ${t.need} needed, ${q} attached.`};
   else if (CK.sole) rows['FR-TIER'] = {state:'Met', say:`${t.name}: a single-source justification is attached in place of quotes (${q} of ${t.need} attached).`};
-  else rows['FR-TIER'] = {state:'Missing', say:`${t.name} needs ${t.needTxt}: ${t.need} needed, ${q} attached.`, detail:`${t.need} needed, ${q} attached`};
+  else rows['FR-TIER'] = {state:'Missing', say:`${t.name} needs ${t.needTxt}: ${q} of ${t.need} attached.`, detail:`${q} of ${t.need}`};
 
   rows['FR-SOLE'] = CK.sole
     ? {state:'Met', say:sb ? 'The note field says why only one business can supply.' : 'A single-source justification is attached (present, not checked for content).'}
@@ -780,7 +785,7 @@ function frameworkCheck(prof, ev){
   const sb = prof === 'small-business';
   const all = FC_RULES.map(r => ({name:r.name, id:r.id, ...(ev.rows[r.id] || {state:CK_FIXED[r.id]})}));
   const lines = [`Framework check · Tavrell intake agent · ${sb ? 'Small business' : 'Enterprise'}`,
-    ev.t ? `Whole-of-life value: ${money(ev.v)} · ${ev.t.name}: ${ev.t.needTxt}` : 'Whole-of-life value: not entered'];
+    ev.t ? `Whole-of-life value: ${money(ev.v)} including GST · ${ev.t.name}: ${ev.t.needTxt}` : 'Whole-of-life value: not entered'];
   for (const st of FC_STATES) {
     const hit = all.filter(r => r.state === st);
     if (!hit.length) continue;
@@ -790,7 +795,7 @@ function frameworkCheck(prof, ev){
       return `${r.name}${r.detail ? ` (${r.detail})` : ''}${why ? `. Requester: "${why}"` : ''}`;
     }).join('; ') : hit.map(r => r.name).join(', ')}`);
   }
-  lines.push(`Approval level (information only): ${sb ? 'owner' : ev.t ? ev.t.level : 'not known without a value'}`);
+  lines.push(`Approval level (information only): ${sb ? 'owner' : ev.t ? levelOf(ev.v) : 'not known without a value'}`);
   return lines.join('\n');
 }
 
@@ -811,7 +816,7 @@ function outHTML(prof){
     + `<div class="fw-redirect"><h3>${esc(REDIRECT_H)}</h3>${sb
       ? '<p>The owner approves the bill in the accounting package, with the retrospective note attached.</p>'
       : `<p>Send the invoice to Accounts Payable with a retrospective note. It goes to an approver as a non-PO invoice before it is paid, and it is recorded as a framework breach. ${INF}</p>
-         <p>It then shows in ${lk('nms', 'Non-Managed Spend')}, spend paid without a purchase order. ${OK}</p>`}</div>`;
+         <p>It then shows in ${lk('nms', 'Non-Managed Spend')}, spend paid without a purchase order. ${INF}</p>`}</div>`;
   const ev = evaluate(prof);
   return CK_ROWS.map(id => rowHTML(id, ev.rows[id])).join('')
     + `<p class="fw-fixed muted">Fixed for this sample, as in case A on the intake page: Contract first, Duplicate request and New supplier are Met, and Limit sanity is Not applicable. The checker doesn't change them.</p>
@@ -831,7 +836,7 @@ function checkerHTML(prof){
     <div class="fw-chk">
       <form class="fw-form" id="fw-form" novalidate>
         <h3>Sample request</h3>
-        <p class="fw-sample"><b>Pest inspection at Northgate, two visits</b> <span class="muted">Catalogue item SV-40031, preferred supplier Burrowgate Pest Services: route R2 on the intake page.</span></p>
+        <p class="fw-sample"><b>Pest inspection at Northgate, two visits</b> <span class="muted">Catalogue item SV-40031, desired supplier Burrowgate Pest Services: route R2 on the intake page.</span></p>
         ${CK_INPUTS.map(field).join('')}
       </form>
       <div class="fw-out" id="fw-out">${outHTML(prof)}</div>

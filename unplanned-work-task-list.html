@@ -492,7 +492,7 @@ details.tr-scn[open] .j-caret{transform:rotate(180deg)}
 "use strict";
 
 const T = {
-  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Water Treatment Plant', who:'Maintenance planner, Northgate',
+  cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Treatment Plant', who:'Maintenance planner, Northgate',
   wc:'MECH-NTH', wcTxt:'Northgate mechanical', plg:'N01',
   eq:'10004219', eqTxt:'Raw water intake screen IS-02', fl:'1201-NTH-PS02',
   oldOrder:'4100198', oldDate:'14 Nov 2026', ot:'TW01', otTxt:'Corrective maintenance',
@@ -985,8 +985,8 @@ const S6 = {
     closeWo('REL', [costSec, {t:'Set System Status', fields:[fld('Status', 'Complete Technically', 'typed'), fld('Reference date', T.workDate, 'typed'), fld('Assigned notifications', `Complete request ${T.req} too`, 'cat')]}],
       {type:1, hit:'Set System Status', chip:`Order ${T.order} technically completed (TECO)`,
        cap:`The contractor lines cost ${fn(RECEIVED)} AUD against ${fn(PO_TOTAL)} AUD planned. The crew's own hours on operation 0010 are confirmed as on the EAM page; then the planner completes the order technically, and request ${T.req} with it.`}),
-    {v:'list', title:'Actual Settlement: Orders (KO8G) · period 02/2027', cols:['Period', 'Order', 'Receiver', 'Settled'],
-      rows:[['02/2027', T.order, 'Maintenance cost centre, Northgate', `${fn(RECEIVED)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r0',
+    {v:'list', title:'Actual Settlement: Orders (KO8G) · period 008/2027', cols:['Fiscal period', 'Order', 'Receiver', 'Settled'],
+      rows:[['008/2027 (Feb 2027)', T.order, 'Maintenance cost centre, Northgate', `${fn(RECEIVED)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r0',
       cap:`Month-end settlement for February moves the order's costs to Northgate's maintenance cost centre, as the order's settlement rule says. The order's balance is zero.`},
     closeWo('TECO', [costSec, {t:'Set System Status', fields:[fld('Status', 'Complete (Business)', 'typed')]}], {type:1, hit:'Set System Status', chip:`Order ${T.order} closed (CLSD)`,
       cap:'Settled, paid, and nothing left open, so the planner closes the order. Nothing more can be posted to it. The next storm order starts from the task list again.'})
