@@ -1002,9 +1002,9 @@ const msSide = (id, lbl, cls, count) => `<div class="wk-side" id="${id}"><span c
 
 const AP = {
   gstPct:10, pp:{pct:2, cap:100},
-  a:{inv:'MC-20931', date:'4 Dec 2026', posted:'8 Dec 2026', doc:'5105601874', terms:14, due:'18 Dec 2026', run:'18 Dec 2026', dueBy:'21 Dec 2026', pay:'1500004533'},
-  m:{price:800, doc:'5105601862', cm:'MC-20931-C', cmPosted:'15 Dec 2026', cmDoc:'5105601895', released:'16 Dec 2026', pay:'1500004547'},
-  c:{inv:'KE-1187', date:'4 Dec 2026', doc:'5105601911', terms:30, due:'3 Jan 2027', run:'31 Dec 2026', runFrom:'1 Jan 2027', dueBy:'4 Jan 2027', pay:'1500004561'}
+  a:{inv:'MC-20931', date:'4 Dec 2026', posted:'8 Dec 2026', doc:'5105601874', terms:14, due:'18 Dec 2026', run:'18 Dec 2026', dueBy:'21 Dec 2026', pay:'2000004533'},
+  m:{price:800, doc:'5105601862', cm:'MC-20931-C', cmPosted:'15 Dec 2026', cmDoc:'5105601895', released:'16 Dec 2026', pay:'2000004547'},
+  c:{inv:'KE-1187', date:'4 Dec 2026', doc:'5105601911', terms:30, due:'3 Jan 2027', run:'31 Dec 2026', runFrom:'1 Jan 2027', dueBy:'4 Jan 2027', pay:'2000004561'}
 };
 const E = {ses:'1000004218', name:'Northgate grounds, visit 1 of 3', inv:'MC-20931', visit:'4 Dec 2026', invDate:'7 Dec 2026', entered:'8 Dec 2026',
   mdoc:'5000017342', approver:'Operations manager, Northgate', qty:1};
@@ -1632,7 +1632,7 @@ const EVIDENCE = [
   ['GST is worked out at 10% from the tax code entered on the invoice', 'ok', 'SAP Learning, Invoice Verification in SAP S/4HANA: Applying Taxes (Create Supplier Invoice works out tax from the amounts and tax codes; the 10% is the tax code\'s rate); checked 12 Dec 2026'],
   ['The invoice capture tool can read the invoice and match it to the PO and entry sheet (one line on stage 5)', 'inf', 'Not checked: the page names no product; checked 12 Dec 2026'],
   ['With goods receipt based invoice verification on the PO item, an invoice waits until its entry sheet is accepted', 'inf', 'SAP KBA 3740601 (S/4HANA Cloud, public preview only): with goods receipt based invoice verification the invoice needs an accepted entry sheet. SAP Help, Manage Supplier Invoices (on-premise 2025, read 29 Dec 2026), does not say what happens while there is no goods receipt; checked 12 Dec 2026'],
-  ['An entry sheet only takes dates inside the PO period', 'inf', 'SAP KBA 3655589 (S/4HANA Cloud, Manage Service Entry Sheets, public preview only); checked 12 Dec 2026'],
+  ['An entry sheet only takes dates inside the PO period', 'ok', 'SAP Help, S/4HANA on-premise 2025, Requirements for the Creation of Service Entry Sheets - Lean Services; checked 29 Dec 2026'],
   ['On a limit item, the entry sheet gives a warning when it passes the expected value and stops with an error when it passes the overall limit', 'ok', 'SAP Help, S/4HANA on-premise 2025, Planned and Unplanned Services in Service Entry Sheets - Lean Services; checked 29 Dec 2026'],
   ['Releasing the payment proposal posts the payment', 'inf', 'No SAP source read that says the release itself posts it; checked 31 Dec 2026'],
   ['The PO shows what has been received and invoiced, and a limit item shows what is consumed and what is invoiced', 'inf', 'No SAP source read for these screens; checked 31 Dec 2026'],
@@ -1686,7 +1686,7 @@ function stage7HTML(){
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Label</th></tr>
       ${r3('The invoice is blocked for price.', 'The buyer checks the contract price. If the contract is right, ask the supplier for a credit memo and post it as a subsequent credit. If the contract is out of date, change the contract first, never the PO to fit the invoice. An AP team lead releases the block, never the buyer, and releases the block on the credit too, because releasing the invoice does not free it (stage 5).', `${OK} ${SET} ${INF}`)}
       ${r3('The invoice arrived before the entry sheet.', 'With goods receipt based invoice verification on the PO item, it waits in accounts payable. The requisitioner enters and accepts the sheet with the invoice number (stage 4), then accounts payable posts the invoice.', INF)}
-      ${r3('The work ran past the PO period.', 'The purchasing officer extends the PO period first; the entry sheet only takes dates inside it (stage 4).', INF)}
+      ${r3('The work ran past the PO period.', 'The purchasing officer extends the PO period first; the entry sheet only takes dates inside it (stage 4).', `${OK} ${SET}`)}
       ${r3('A limit entry sheet stops with "exceeds the overall limit".', 'The purchasing officer raises the overall limit and the expected value on the PO, and the increase goes for approval (stage 4, case C).', `${OK} ${SET}`)}
     </table></div>
   </section>
