@@ -573,36 +573,45 @@ const T = {
   porg:'P110', porgTxt:'Australia Operations', pg:'W01', pgTxt:'Water chemicals',
   slLab:'0003', slLabTxt:'Laboratory', slChem:'0001', slChemTxt:'Chemicals', slMain:'0002', slMainTxt:'Maint. store',
   area:'1201-0003', areaTxt:'Northgate laboratory', mrpc:'W10', mrpcTxt:'Northgate lab',
-  kostl:'1200-LAB01', kostlTxt:'Laboratory, Northgate'
+  kostl:'1200-LAB01', kostlTxt:'Laboratory, Northgate', grp:'LAB-RGNT', grpTxt:'Laboratory reagents',
+  glStock:'141100', glStockTxt:'Chemicals inventory', glUse:'510000', glUseTxt:'Chemicals consumed', glDiff:'549000', glDiffTxt:'Inventory differences'
 };
-const P = {mat:'MAT-ROH-0142', txt:'DPD free chlorine reagent, powder pillows, pack of 100', type:'ROH', unit:'PAC',
-  cr:'7318', crDate:'11 Jan 2027', weekly:8,
+const P = {mat:'MAT-ROH-0142', txt:'DPD free chlorine pillows, pack of 100', type:'ROH', unit:'PAC',
+  cr:'7318', crDate:'2 Nov 2026', safeDate:'4 Nov 2026', actDate:'9 Nov 2026', readyDate:'17 Nov 2026', firstRun:'18 Nov 2026', firstGr:'23 Nov 2026', weekly:11,
+  status:'Z1', statusTxt:'In set-up, no planning',
   mrpType:'VB', plantMrpType:'ND', lot:'HB', procType:'F', rop:12, safety:4, max:30, daily:'1.6', lead:5, maxDays:11};
-const K = {sup:'100003', supTxt:'Quellbrook Chemicals Pty Ltd', ir:'5300004417', price:38.5};
-const D = {gi:'4900031275', giDate:'19 Jan 2027', giQty:2, before:13, after:11, mrpDate:'20 Jan 2027', pr:'10046210', delDate:'27 Jan 2027',
-  po:'4500018420', poDate:'20 Jan 2027', gr:'5000017926',
-  oldPr:'10045977', oldTxt:'DPD reagent pillows as per last order', oldQty:20, oldPrice:40};
+const K = {sup:'100003', supTxt:'Quellbrook Chemicals Pty Ltd', oa:'TWC-0258', oaItem:'10', oaFrom:'16 Nov 2026', oaTo:'30 Jun 2028', oaDate:'12 Nov 2026', target:950, target2:1250, price:38.5};
+const D = {gi:'4900031275', giDate:'27 Jan 2027', giQty:2, before:13, after:11, mrpDate:'28 Jan 2027', pr:'10045157', delDate:'2 Feb 2027',
+  po:'4500018274', poDate:'28 Jan 2027', poTime:'03:00', gr:'5000017541', usedWait:8,
+  oldPr:'10045159', oldPr2:'10045149', oldPr3:'10045117', oldDate:'29 Jan 2027', oldTxt:'DPD reagent pillows as per last order', oldQty:20, oldPrice:40};
 const PR_QTY = P.max - D.after;
 const PO_VALUE = PR_QTY * K.price;
-const W = {daily:'2.1', rop:15, max:38};
-const CY = {from:'1 Oct 2027', to:'30 Apr 2028', down:'1 May 2028', days:7, rop:30, max:53, watchQty:20};
+const ON_ARRIVAL = D.after - D.usedWait;
+const AFTER_GR = ON_ARRIVAL + PR_QTY;
+const OA_VALUE = K.target * K.price, OA_VALUE2 = K.target2 * K.price;
+const W = {date:'1 Jun 2027', from:'3 Mar 2027', to:'31 May 2027', used:189, daily:'2.1', lead:7, rop:19, max:42, cr:'7402', crDate:'3 Jun 2027'};
+const OUT = [['11 May 2027', '201 Goods issue', -1, 0], ['13 May 2027', '101 Goods receipt', 19, 19], ['21 May 2027', '201 Goods issue', -2, 0], ['24 May 2027', '101 Goods receipt', 19, 19]];
+const BAD = {got:12, late:2, out:'3 Feb 2027', date:'4 Feb 2027'};
+const CY = {from:'1 Oct 2027', to:'30 Apr 2028', down:'1 May 2028', days:7, rop:34, max:57, watch:'18 Jan 2028', stock:33, due:'25 Jan 2028'};
 const CY_PACKS = CY.max - W.max;
 const CY_VALUE = CY_PACKS * K.price;
+const CY_OPEN = CY.max - CY.stock;
 
 const APP = {
-  F0251:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller, and a run for chosen products. F0251A is its newer version.',
+  F0251:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller. F0251A is its newer version.',
     chk:'App ID from SAP Help for S/4HANA 2025 ("Manage Material Coverage (F0251)"), checked 30 Dec 2026'},
   F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 2: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
     chk:'App ID from learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), checked 19 Dec 2026'},
-  F0842A:{n:'Manage Purchase Orders', note:'Stage 2: the PO the job created.', chk:'Checked 9 Dec 2026 (unplanned jobs page)'},
-  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 4: the delivery received into the laboratory store.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'}
+  F0842A:{n:'Manage Purchase Orders', note:'Stage 2: the PO the job created.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
+  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 4: the delivery received into the laboratory store.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
+  F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the contract for the reagent. Stage 3: its higher target.', chk:'Checked on help.sap.com, 2 Dec 2026 (enhanced limits page)'}
 };
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk)}">ID checked</span></span>`;
 const nameChip = n => `<span class="sc-app"><b>${esc(n)}</b></span>`;
 const tcode = (code, name) => `<span class="sc-app"><b>${esc(name)}</b> <span class="mono">${code}</span></span>`;
 
 const STAGES = [
-  {t:'Request a new consumable and set it up', who:'Lab supervisor, master data team, buyer'},
+  {t:'Request a new consumable and set it up', who:'Lab supervisor, master data team, contracts officer'},
   {t:'Reorder point to purchase order', who:'MRP controller, buyer'},
   {t:'A Joule agent that keeps the numbers honest', who:'Store Replenishment Agent, lab supervisor, buyer'},
   {t:'Receive, invoice and pay', who:'Plant store, accounts payable'}
@@ -766,8 +775,9 @@ function jouleHTML(f){
 }
 
 const pk = n => `${n} ${P.unit}`;
-const PMD_TABS = ['General', 'Plant', `MRP area ${T.area}`, 'Purchasing', 'Storage locations'];
-const pmd = (tab, secs, extra) => Object.assign({v:'op', title:'Manage Product Master Data', head:{t:`Product ${P.mat}`, sub:`${P.txt} · Product type ${P.type} · Base unit ${P.unit}`, btns:['Save', 'Cancel']}, tabs:PMD_TABS, tab, secs}, extra);
+const CR_TABS = ['General', 'Plant', `MRP area ${T.area}`, 'Purchasing', 'Accounting'];
+const pcr = (no, tab, secs, extra) => Object.assign({v:'op', title:`Change request ${no} · product data`, head:{t:`Product ${P.mat}`, sub:`${P.txt} · Product type ${P.type} · Base unit ${P.unit}`, btns:['Save draft', 'Cancel']}, tabs:CR_TABS, tab, secs}, extra);
+const con = (secs, extra) => Object.assign({v:'op', title:'Manage Purchase Contracts', head:{t:`Purchase Contract ${K.oa}`, sub:`Laboratory reagents, ${K.supTxt} · Quantity Contract (MK)`, btns:['Save', 'Cancel']}, tabs:['General Information', 'Items', 'Notes', 'Attachments'], tab:1, secs}, extra);
 const MD04 = `Monitor Stock/Requirements List · ${P.mat} · MRP area ${T.area}`;
 const md04Cols = ['Date', 'MRP element', 'Quantity', 'Available'];
 
@@ -777,51 +787,61 @@ const S1 = {
       fld('Message', 'Can we get the DPD chlorine pillows set up for the lab? Same ones we buy from Quellbrook.', 'typed')],
       btns:['Send'], hit:'Send', type:1,
       cap:'The lab supervisor emails master data. No usage, no store and no reason, so the data team has to guess the rest.'},
-    pmd(1, [{t:`MRP 1 · plant ${T.plant}`, fields:[fld('MRP type', `${P.plantMrpType} No planning`, 'cat'), fld('MRP area segments', 'none', 'guess'), fld('Storage location data', 'none', 'guess')]}], {hit:'Save',
-      cap:`The product is extended to plant ${T.plant} only, with MRP type ${P.plantMrpType}. There is no MRP area segment for the lab and no storage location data, so nothing plans the laboratory store.`}),
-    {v:'list', title:'Manage Purchase Requisitions · lab supervisor · last 90 days', cols:['Requisition', 'Item', 'Qty', 'Material'],
-      rows:[[D.oldPr, esc(D.oldTxt), pk(D.oldQty), 'none'], ['10045731', 'DPD pillows x 20 (urgent)', pk(20), 'none'], ['10045502', 'Chlorine reagent pillows', pk(15), 'none']],
+    {v:'op', title:'Manage Product Master Data', head:{t:`Product ${P.mat}`, sub:`${P.txt} · Product type ${P.type} · Base unit ${P.unit}`, btns:['Save', 'Cancel']}, tabs:['General', 'Plant', 'Purchasing'], tab:1,
+      secs:[{t:`MRP data · plant ${T.plant}`, fields:[fld('MRP type', `${P.plantMrpType} No planning`, 'cat'), fld('MRP area data', 'none', 'guess'), fld('Storage location data', 'none', 'guess'), fld('Source of supply', 'none', 'guess')]}], hit:'Save',
+      cap:`The product is extended to plant ${T.plant} only, with MRP type ${P.plantMrpType}. It has no data for the lab's MRP area and no supplier, so nothing plans the laboratory store.`},
+    {v:'list', title:'My Purchase Requisitions · the last three for this reagent', cols:['Requisition', 'Item', 'Qty', 'Material'],
+      rows:[[D.oldPr, esc(D.oldTxt), pk(D.oldQty), 'none'], [D.oldPr2, 'DPD pillows x 20 (urgent)', pk(20), 'none'], [D.oldPr3, 'Chlorine reagent pillows', pk(15), 'none']],
       bad:1, chip:'Typed again every time, received to the cost centre',
-      cap:'From then on the lab orders it on free text, a little differently each time. Each order is received straight to the cost centre, so the system never holds stock in the lab.'}
+      cap:'The product exists, but ordering it still means finding a supplier, so the lab keeps typing free text, a little differently each time. Each order is received straight to the cost centre, and the system never holds stock in the lab.'}
   ],
   a:[
     {v:'form', title:'Request Product · master data change request', items:[
       fld('Change request type', 'Create product, stocked', 'cat'), fld('Description *', P.txt, 'typed'), fld('Plant and store *', `${T.plant} ${T.plantTxt} · ${T.slLab} ${T.slLabTxt}`, 'typed'),
-      fld('Expected use *', `${P.weekly} packs a week`, 'typed'), fld('Why', 'Free chlorine test of treated water, every shift', 'typed')],
+      fld('Expected use *', `About ${P.weekly} packs a week`, 'typed'), fld('Why', 'Free chlorine test of treated water, every shift', 'typed'), fld('Cost center', `${T.kostl} ${T.kostlTxt}`, 'typed')],
       btns:['Submit', 'Cancel'], hit:'Submit', type:2, chip:`Change request ${P.cr} submitted`,
-      cap:`On ${P.crDate} the lab supervisor asks once, in a governed request: what the product is, which store needs it, how much it uses and why. Change request ${P.cr}.`},
+      cap:`On ${P.crDate} the lab supervisor asks once: what the product is, which store needs it, how much it uses, why, and who pays. Change request ${P.cr}.`},
     {v:'list', title:`Change request ${P.cr} · checks`, cols:['Check', 'Result'],
-      rows:[['Duplicate check', 'No match on description or supplier part number'], ['Source', `${esc(K.supTxt)} sells it at ${fn(K.price)} AUD a pack`], ['Hazardous chemical', 'Yes: chemical safety review first']],
-      hit:'r2', cap:'The master data team runs the checks: is it already a product under another name, who sells it, and does it need a safety review before it is stocked?'},
-    {v:'inbox', title:'My Inbox · Change requests (1)', list:[{label:`Change request ${P.cr}`, sub:'Create product · DPD free chlorine reagent'}],
-      items:[fld('Step', 'Chemical safety review', 'cat'), fld('Safety data sheet', 'Attached, current', 'cat'), fld('Storage', `Store ${T.slLab}, below 25 °C, away from acids`, 'typed')],
+      rows:[['Duplicate check', 'No match on description or supplier part number'], ['Past free-text orders', 'Three, all from Quellbrook'], ['Hazardous chemical', 'Yes: chemical safety review first'], ['Value until 30 Jun 2028', 'Over 10,000 AUD: three quotes and a contract']],
+      hit:'r2', cap:'The master data team checks: is it already a product under another name, does it need a safety review, and how much will it cost in all, not per order?'},
+    {v:'inbox', title:'My Inbox · Change requests (1)', list:[{label:`Change request ${P.cr}`, sub:'Create product · DPD free chlorine pillows'}],
+      items:[fld('Step', 'Chemical safety review', 'cat'), fld('Safety data sheet', 'Attached, added to the chemical register', 'cat'), fld('Storage', `Store ${T.slLab}, below 25 °C, away from acids`, 'typed')],
       btns:['Approve', 'Reject'], hit:'Approve', chip:'Approved: on to master data',
-      cap:'Chemical safety review approves the reagent for the laboratory store. A product that is not a hazardous chemical skips this step: the workflow decides who sees it.'},
-    pmd(2, [{t:`MRP area ${T.area} · ${T.areaTxt}`, fields:[fld('MRP type', `${P.mrpType} Manual reorder point`, 'typed'), fld('Reorder point', pk(P.rop), 'typed'), fld('Safety stock', pk(P.safety), 'typed'),
-      fld('Lot size', `${P.lot} Replenish to maximum stock`, 'typed'), fld('Maximum stock', pk(P.max), 'typed'), fld('MRP controller', `${T.mrpc} ${T.mrpcTxt}`, 'cat')]}], {type:1, hit:'Save',
-      cap:`The master data team adds the MRP area segment for the lab: ${P.mrpType}, reorder point ${P.rop}, lot size ${P.lot} up to ${P.max}. That is ${P.daily} packs a day for ${P.lead} days' lead time plus ${P.safety} safety, topped up with about ${P.maxDays} more days' use.`}),
-    pmd(3, [{t:`Purchasing · plant ${T.plant}`, fields:[fld('Purchasing group', `${T.pg} ${T.pgTxt}`, 'typed'), fld('Automatic PO', 'Allowed', 'typed'), fld('Procurement type', `${P.procType} External procurement`, 'cat')]},
-      {t:'Storage locations', fields:[fld('Storage location', `${T.slLab} ${T.slLabTxt}`, 'typed')]}], {type:1, hit:'Save', chip:`Saved: Automatic PO allowed, store ${T.slLab} added`,
-      cap:`Automatic PO is ticked in the plant's purchasing data, and storage location ${T.slLab} is added now, so MRP can plan the lab before the first delivery arrives.`}),
-    {v:'list', title:`Sources of supply · ${P.mat} · plant ${T.plant}`, cols:['Source', 'Supplier', 'Price', 'Note'],
-      rows:[[`Info record ${K.ir}`, `${K.sup} Quellbrook`, `${fn(K.price)} AUD`, 'Delivery 5 days'], ['Source list', `${K.sup} Quellbrook`, '', 'Fixed, relevant for MRP']],
-      hit:'r1', cap:`The buyer adds info record ${K.ir} with the price and the 5-day delivery time, and one source list entry. Automatic PO is also ticked on Quellbrook's purchasing data.`},
-    {v:'doc', title:`Change request ${P.cr} · activate`, doc:{t:`${P.mat} · ready to activate`, lines:[P.txt, `Plant ${T.plant} · MRP area ${T.area}`, `Supplier ${K.sup} ${K.supTxt}`]}, checksT:'Readiness list',
-      checks:['Product active, not blocked for purchasing', `MRP area ${T.area}: ${P.mrpType}, ${P.rop}, ${P.lot}, ${P.max}`, `Storage location data for ${T.slLab}`, 'Info record and source list, one supplier', 'Automatic PO on product and supplier'],
-      hit:'c4', chip:`${P.mat} active: the lab store now reorders itself`,
-      cap:'Before activating, the master data team ticks off the readiness list. Every line is something the later steps depend on.'}
+      cap:`Tavrell's safety team approves the reagent for the laboratory store on ${P.safeDate} and adds its data sheet to the chemical register. A product that is not a hazardous chemical skips this step.`},
+    pcr(P.cr, 2, [{t:`MRP area ${T.area} · ${T.areaTxt}`, fields:[fld('MRP type', `${P.mrpType} Manual reorder point`, 'typed'), fld('Reorder point', pk(P.rop), 'typed'), fld('Safety stock', pk(P.safety), 'typed'),
+      fld('Lot size', `${P.lot} Replenish to maximum stock`, 'typed'), fld('Maximum stock', pk(P.max), 'typed'), fld('Planned delivery time', `${P.lead} days`, 'typed'), fld('MRP controller', `${T.mrpc} ${T.mrpcTxt}`, 'typed')]}], {type:1, hit:'Save draft',
+      cap:`The master data team types the numbers that the lab supervisor and MRP controller ${T.mrpc} agreed: ${P.daily} packs a day for ${P.lead} days plus ${P.safety} safety is ${P.rop}, and about ${P.maxDays} more days' use makes ${P.max}.`}),
+    pcr(P.cr, 1, [{t:`Plant ${T.plant}`, fields:[fld('Product group', `${T.grp} ${T.grpTxt}`, 'typed'), fld('Purchasing group', `${T.pg} ${T.pgTxt}`, 'typed'), fld('Automatic PO', 'Allowed', 'typed'), fld('Procurement type', `${P.procType} External procurement`, 'typed'),
+        fld('Plant status', `${P.status} ${P.statusTxt}`, 'typed')]},
+      {t:'Store and valuation', fields:[fld('Storage location', `${T.slLab} ${T.slLabTxt}`, 'typed'), fld('Price control', 'V Moving average', 'typed'), fld('Stock account', `${T.glStock} ${T.glStockTxt}`, 'cat')]}], {type:1, hit:'Save draft',
+      cap:`The rest goes into the same request: who buys it, the store and the valuation. Plant status ${P.status} keeps MRP off the product until everything is ready.`}),
+    {v:'inbox', title:'My Inbox · Change requests (1)', list:[{label:`Change request ${P.cr}`, sub:'Final check · activate'}],
+      items:[fld('Step', 'Final check', 'cat'), fld('Entered by', 'Master data officer', 'cat'), fld('Checked by', 'A second master data officer', 'cat'), fld('Numbers agreed by', `Lab supervisor, MRP controller ${T.mrpc}`, 'cat')],
+      btns:['Activate', 'Send back'], hit:'Activate', chip:`${P.mat} activated, still in set-up`,
+      cap:`On ${P.actDate} a second person compares the numbers with what was agreed and activates the product. Only now is it in the live product master, so a contract can name it.`},
+    con([{t:`Item ${K.oaItem}`, fields:[fld('Material', P.mat, 'typed'), fld('Plant', `${T.plant} only`, 'typed'), fld('Target quantity', pk(K.target), 'typed'), fld('Net price', `${fn(K.price)} AUD per ${P.unit}`, 'typed'), fld('Planned delivery time', `${P.lead} days`, 'typed'),
+        fld('Valid', `${K.oaFrom} to ${K.oaTo}`, 'typed'), fld('Target value', `${fn(OA_VALUE)} AUD`, 'cat')]}, {t:'Attachments', files:[{n:'Three quotes, DPD pillows.pdf', meta:'3 quotes · Quellbrook the lowest'}]}], {type:1, hit:'Save', chip:`Contract ${K.oa} sent for approval`,
+      cap:`The contracts officer gets three quotes and puts the best one on contract ${K.oa}: ${K.target} packs at ${fn(K.price)} until ${K.oaTo}. Every order from the store will draw on it.`}),
+    {v:'inbox', title:'My Inbox · Purchase contracts (1)', list:[{label:`Contract ${K.oa}`, sub:`Quellbrook · ${fn(OA_VALUE)} AUD`}],
+      items:[fld('Supplier', K.supTxt, 'cat'), fld('Target value', `${fn(OA_VALUE)} AUD excl. GST`, 'cat'), fld('Note', `For ${T.kostlTxt}. No cost centre: the packs go into stock`, 'cat'), fld('Quotes', 'Three attached', 'cat')],
+      btns:['Approve', 'Reject'], hit:'Approve', chip:'Approved by the cost centre manager',
+      cap:`On ${K.oaDate} the cost centre manager approves the whole commitment, ${fn(OA_VALUE)} AUD, once. That is why the small orders in stage 2 need no approval of their own.`},
+    {v:'doc', title:`${P.mat} · ready for planning`, doc:{t:`${P.mat} · readiness list`, lines:[P.txt, `Plant ${T.plant} · MRP area ${T.area}`, `Contract ${K.oa}, ${K.supTxt}`]}, checksT:'Before the status is lifted',
+      checks:[`MRP area ${T.area}: ${P.mrpType}, ${P.rop}, ${P.lot}, ${P.max}, ${P.lead} days`, `Storage location data for ${T.slLab}, valuation, purchasing group`, `Contract ${K.oa} approved; source list: one line, to ${K.oaTo}, relevant for MRP`, 'Automatic PO on product and supplier; self-billing off for this product', 'Safety data sheet in the chemical register'],
+      hit:'c4', chip:`Plant status ${P.status} removed: the store now reorders itself`,
+      cap:`On ${P.readyDate} the master data team ticks the list and lifts the status through a second change request, which another person checks against the list. That night's run finds no stock and orders ${P.max}. Packs already on the shelf were paid for when they arrived; the lab uses those first.`}
   ]
 };
 
 const S2 = {
   b:[
-    {v:'form', title:'Create Purchase Requisition · free-text item', items:[fld('Item text', D.oldTxt, 'typed'), fld('Quantity', pk(D.oldQty), 'typed'),
-      fld('Valuation price', `${fn(D.oldPrice)} AUD`, 'guess'), fld('Material', 'none', 'guess'), fld('Account assignment', `K Cost center ${T.kostl}`, 'typed'), fld('Supplier', 'none', 'guess')],
+    {v:'form', title:'Create Purchase Requisition · free-text item', items:[fld('Item text', D.oldTxt, 'typed'), fld('Quantity', pk(D.oldQty), 'typed'), fld('Plant and delivery date', `${T.plant} · as soon as possible`, 'typed'),
+      fld('Product group', `${T.grp} ${T.grpTxt}`, 'guess'), fld('Valuation price', `${fn(D.oldPrice)} AUD`, 'guess'), fld('Account assignment', `K Cost center ${T.kostl}`, 'typed'), fld('Supplier', 'none', 'guess')],
       btns:['Order', 'Cancel'], hit:'Order', type:1, chip:`Requisition ${D.oldPr} created, no source`,
-      cap:`Friday afternoon the lab finds two packs on the shelf. The supervisor raises free-text requisition ${D.oldPr}, with the price guessed from memory.`},
+      cap:`On Friday ${D.oldDate} the lab finds two packs on the shelf. The supervisor raises free-text requisition ${D.oldPr}, with the price guessed from memory.`},
     {v:'list', title:`Manage Purchase Requisitions · no source of supply · ${T.pg}`, cols:['Requisition', 'Item', 'Qty', 'Status'],
-      rows:[[D.oldPr, esc(D.oldTxt), pk(D.oldQty), 'No source']], hit:'r0',
-      cap:'It lands with the buyer, who looks up who sold it last time and converts it by hand on Monday. The lab borrows from Riverbend in the meantime.'},
+      rows:[[D.oldPr, esc(D.oldTxt), pk(D.oldQty), 'Approved, no source']], hit:'r0',
+      cap:'The team leader approves it, and it waits for the buyer, who looks up who sold it last time and orders by hand on Monday. The lab borrows from Riverbend in the meantime.'},
     {v:'list', title:`Stock/Requirements List · ${P.mat} · plant ${T.plant}`, cols:md04Cols, rows:[['today', 'Stock', '', pk(0)]],
       bad:1, chip:'No stock in the system: nothing for MRP to plan',
       cap:'The delivery is received straight to the cost centre. The system never holds lab stock, so the next shortage is found on the shelf again.'}
@@ -833,20 +853,21 @@ const S2 = {
       cap:`On ${D.giDate} the lab takes ${D.giQty} packs. The goods issue drops the store to ${D.after}, under its reorder point of ${P.rop}, and flags the product in the planning file for the next run.`},
     {v:'list', title:'Schedule MRP Runs · jobs', cols:['Job', 'Scope', 'Recurs', 'Status'],
       rows:[['MRP Live, Northgate', `Plant ${T.plant}, every MRP area`, 'Nightly 02:00', `Finished ${D.mrpDate} 02:14`]], hit:'r0',
-      cap:'The nightly MRP Live run plans plant 1201. Only products whose stock moved are flagged, so it is quick.'},
+      cap:`The nightly MRP Live run plans plant ${T.plant}. It takes only the products flagged since the last run, so it is quick.`},
     {v:'list', title:MD04, cols:md04Cols,
-      rows:[[D.giDate, 'Stock', '', pk(D.after)], [D.delDate, `PurRqs ${D.pr} · Quellbrook`, `+${pk(PR_QTY)}`, pk(P.max)]], hit:'r1',
-      cap:`MRP creates requisition ${D.pr} for ${PR_QTY} packs (${P.max} less ${D.after}), due ${D.delDate}, with Quellbrook as the supplier and the lab as the store to deliver to.`},
-    {v:'list', title:`Flexible workflow · requisition ${D.pr}`, cols:['Check', 'Result'],
-      rows:[['Created by', 'MRP, stocked product'], ['Source of supply', `One: info record ${K.ir}`], ['Value', `${fn(PO_VALUE)} AUD, under A$10,000`], ['Approval', 'Not needed']], hit:'r3',
-      cap:'Tavrell\'s workflow lets an MRP requisition for a stocked product through with no approval step when it has one source and is under A$10,000. Anything else goes to the buyer.'},
+      rows:[[D.mrpDate, 'Stock', '', pk(D.after)], [D.delDate, `PurRqs ${D.pr} · Quellbrook`, `+${pk(PR_QTY)}`, pk(P.max)]], hit:'r1',
+      note:'With a reorder point, this list doesn\'t count the lab\'s daily use.',
+      cap:`MRP creates requisition ${D.pr} for ${PR_QTY} packs (${P.max} less ${D.after}), due ${D.delDate}, ${P.lead} days on. The ${P.max} is a sum on paper: by then the lab will have used about ${D.usedWait}.`},
+    {v:'list', title:`Tavrell's rule for an MRP requisition · ${D.pr}`, cols:['Check', 'Result'],
+      rows:[['Created by', 'MRP, stocked product'], ['Source of supply', `One: contract ${K.oa}`], ['Value', `${fn(PO_VALUE)} AUD, under 10,000 AUD`], ['Changed since MRP made it', 'No'], ['Approval', 'Not needed: the contract is approved']], hit:'r4',
+      cap:'The requisition goes through with no approval step because the cost centre manager has already approved the contract it draws on. Without a source, or changed by hand, it waits for the buyer. From 10,000 AUD it takes the normal approval workflow.'},
     {v:'form', title:'Schedule Purchasing Jobs - Advanced · job', items:[fld('Job template', 'Automatic Creation of Purchase Orders from Requisitions', 'cat'),
       fld('Purchasing organization', `${T.porg} ${T.porgTxt}`, 'typed'), fld('Purchasing group', T.pg, 'typed'), fld('Recurrence', 'Every hour', 'typed')],
       btns:['Schedule'], hit:'Schedule', type:1, chip:'Job scheduled: every hour',
-      cap:'The job that turns approved requisitions into purchase orders runs every hour for purchasing group W01. It was set up once.'},
+      cap:`The job that turns approved requisitions into purchase orders runs every hour for purchasing group ${T.pg}. It was set up once.`},
     {v:'list', title:`Manage Purchase Orders · created by the job · ${D.poDate}`, cols:['PO', 'Supplier', 'Item', 'Value'],
-      rows:[[D.po, 'Quellbrook Chemicals', `${pk(PR_QTY)} ${P.mat}`, `${fn(PO_VALUE)} AUD`]], note:`Requisition ${D.pr}: Follow-On Document Created`, hit:'r0',
-      cap:`At 07:00 the job finds requisition ${D.pr} with one valid source and creates PO ${D.po}: ${PR_QTY} packs at ${fn(K.price)}, ${fn(PO_VALUE)} AUD. No one typed it.`}
+      rows:[[D.po, 'Quellbrook Chemicals', `${pk(PR_QTY)} ${P.mat}`, `${fn(PO_VALUE)} AUD`]], note:`Requisition ${D.pr}: Follow-On Document Created · contract ${K.oa}, item ${K.oaItem}`, hit:'r0',
+      cap:`At ${D.poTime}, the first run after MRP, the job finds requisition ${D.pr} with one valid source and creates PO ${D.po}: ${PR_QTY} packs at ${fn(K.price)}, ${fn(PO_VALUE)} AUD. No one typed it.`}
   ]
 };
 
@@ -854,37 +875,41 @@ const JT = 'Joule · Store Replenishment Agent', JS = 'Proposes only';
 const cmp = rows => ({cols:['Field', 'Now', 'Proposed'], rows});
 const S3 = {
   b:[
-    {v:'list', title:MD04, cols:md04Cols, rows:[['3 Mar 2027', 'Stock', '', pk(0)], ['17 Mar 2027', 'Stock', '', pk(0)], ['today', 'Reorder point', '', pk(P.rop)]],
-      bad:1, chip:'Ran out twice in March',
-      cap:`Testing went up when the plant added a sampling point, and the lab now uses ${W.daily} packs a day. The reorder point of ${P.rop} was set on ${P.daily}, so the store runs dry before each delivery.`},
+    {v:'list', title:`Material documents · ${P.mat} · store ${T.slLab} · around the two stock-outs`, cols:['Date', 'Movement', 'Quantity', 'Stock after'], rows:OUT.map(r => [r[0], r[1], `${+r[2] > 0 ? '+' : ''}${pk(+r[2])}`, pk(+r[3])]),
+      note:'The other issues of May are not shown.', bad:1, hit:'r2', chip:'Ran out twice in May',
+      cap:`Testing went up when the plant added a sampling point, and the lab now uses ${W.daily} packs a day. Quellbrook's deliveries have slipped from ${P.lead} days to ${W.lead}. The reorder point of ${P.rop} was set on neither, so the store runs dry before each delivery.`},
     {v:'form', title:'Email · Can you spare some DPD?', items:[fld('To', 'Riverbend laboratory', 'cat'), fld('Message', 'Can you courier us 5 packs of DPD? We have run out again.', 'typed')],
       btns:['Send'], hit:'Send', type:1, bad:1, chip:'Stock borrowed, numbers unchanged',
-      cap:'The lab borrows from Riverbend and carries on. Nobody changes the reorder point, so it happens again next month.'}
+      cap:'The lab borrows from Riverbend, which still buys its pillows to the cost centre, so nothing is posted. Nobody changes the reorder point, and it happens again next month.'}
   ],
   a:[
-    {v:'joule', title:JT, sub:JS, msgs:[{tool:`Read 90 days of goods issues, ${P.mat}, store ${T.slLab}`},
-      {j:`The lab used ${W.daily} packs a day over the last 90 days, 31% more than the ${P.daily} the reorder point was set on. It ran out twice in March.`}],
-      card:{t:`Proposal · ${P.mat} · MRP area ${T.area}`, table:cmp([['Reorder point', pk(P.rop), pk(W.rop)], ['Maximum stock', pk(P.max), pk(W.max)]]),
-        note:`${P.safety} safety + ${W.daily} x ${P.lead} days; maximum = reorder point + ${P.maxDays} days' use.`, btns:['Approve', 'Reject', 'Ask why']},
-      hit:'Approve', chip:'Approved by the lab supervisor. Sent to master data',
-      cap:'The consumption watch runs the same arithmetic a person would and proposes new numbers, with the usage behind them. The lab supervisor approves.'},
-    pmd(2, [{t:`MRP area ${T.area} · ${T.areaTxt}`, fields:[fld('Reorder point', pk(W.rop), 'typed'), fld('Maximum stock', pk(W.max), 'typed'), fld('Changed from', `Proposal approved by the lab supervisor`, 'cat')]}],
-      {type:1, hit:'Save', chip:`Reorder point ${W.rop}, maximum ${W.max}`,
-      cap:'The master data team makes the change. The agent has no rights to change the product itself.'}),
-    {v:'joule', title:JT, sub:JS, msgs:[{j:`${CY.from}: cyclone season starts next month. Products flagged critical in the lab and chemicals stores need more cover. For ${P.mat} I propose ${CY.days} more days until ${CY.to}.`}],
+    {v:'joule', title:JT, sub:JS, msgs:[{tool:`Read goods issues and receipts, ${P.mat}, store ${T.slLab}, ${W.from} to ${W.to}`},
+      {j:`${W.date}: the lab used ${W.used} packs in the last 90 days, ${W.daily} a day, 31% more than the ${P.daily} the reorder point was set on. The last three deliveries took ${W.lead} days, not ${P.lead}. It ran out on ${OUT[0][0].slice(0, 6)} and ${OUT[2][0].slice(0, 6)}.`}],
+      card:{t:`Proposal · ${P.mat} · MRP area ${T.area}`, table:cmp([['Planned delivery time', `${P.lead} days`, `${W.lead} days`], ['Reorder point', pk(P.rop), pk(W.rop)], ['Maximum stock', pk(P.max), pk(W.max)]]),
+        note:`${P.safety} safety + ${W.daily} x ${W.lead} days; maximum = reorder point + ${P.maxDays} days' use.`, btns:['Approve', 'Reject', 'Ask why']},
+      hit:'Approve', chip:'Approved by the lab supervisor and the MRP controller',
+      cap:'The consumption watch runs the same arithmetic a person would, and checks the real delivery time as well as the use. The lab supervisor and the MRP controller approve. The buyer asks Quellbrook why it got slower.'},
+    pcr(W.cr, 2, [{t:`MRP area ${T.area} · ${T.areaTxt}`, fields:[fld('Reorder point', pk(W.rop), 'typed'), fld('Maximum stock', pk(W.max), 'typed'), fld('Planned delivery time', `${W.lead} days`, 'typed')]},
+      {t:'Reason for the change', fields:[fld('Note', `Agent proposal of ${W.date}, approved by the lab supervisor and ${T.mrpc}`, 'typed')]}],
+      {type:1, hit:'Save draft', chip:`Reorder point ${W.rop}, maximum ${W.max}, sent for the final check`,
+      cap:`On ${W.crDate} the master data team makes the change through change request ${W.cr}, and a second person compares it with the proposal before it goes live. The agent has no rights to change the product itself.`}),
+    con([{t:`Item ${K.oaItem}`, fields:[fld('Material', P.mat, 'cat'), fld('Target quantity', `${pk(K.target2)} (was ${K.target})`, 'typed'), fld('Planned delivery time', `${W.lead} days (was ${P.lead})`, 'typed'), fld('Net price', `${fn(K.price)} AUD, unchanged`, 'cat'), fld('Target value', `${fn(OA_VALUE2)} AUD`, 'cat')]}],
+      {type:1, hit:'Save', chip:'Sent to the cost centre manager',
+      cap:`More use means more spend. At ${W.daily} a day the ${K.target} packs would be gone about four months early, so the contracts officer raises it to ${fn(K.target2, 0)}, and the cost centre manager approves the new total. The ${W.lead} days go here too, because SAP normally takes them from the contract first.`}),
+    {v:'joule', title:JT, sub:JS, msgs:[{j:`${CY.from}: cyclone season starts next month. Products marked critical in the lab and chemicals stores need more cover. For ${P.mat} I propose ${CY.days} more days until ${CY.to}.`}],
       card:{t:`Cyclone season raise · ${P.mat}`, table:cmp([['Reorder point', pk(W.rop), pk(CY.rop)], ['Maximum stock', pk(W.max), pk(CY.max)], ['Extra stock', '', `${pk(CY_PACKS)} · ${fn(CY_VALUE)} AUD`]]),
         note:'Shelf space and cost shown first. Steps back down after the season.', btns:['Approve', 'Reject']},
-      hit:'Approve', chip:'Approved by the lab supervisor and the buyer',
-      cap:`Before the season the agent proposes a raise for flagged items, sized to the days a road closure could last: ${CY_PACKS} more packs, ${fn(CY_VALUE)} AUD. The lab supervisor and the buyer approve.`},
-    {v:'joule', title:JT, sub:JS, msgs:[{tool:'Cyclone watch issued for the plant\'s area'},
-      {j:`Deliveries may stop for days. I propose a one-off order of ${CY.watchQty} packs from Quellbrook before the roads close. I can't create it: the buyer decides.`}],
-      card:{t:'One-off order · for the buyer', table:{cols:['Item', 'Proposed'], rows:[['Product', P.mat], ['Quantity', pk(CY.watchQty)], ['Value', `${fn(CY.watchQty * K.price)} AUD`]]}, btns:['Pass to buyer', 'Dismiss']},
+      hit:'Approve', chip:'Approved. Change request to master data',
+      cap:`Before the season the agent proposes a raise for critical items, sized to the days a road closure could last: ${CY_PACKS} more packs, ${fn(CY_VALUE)} AUD. The lab supervisor and the MRP controller approve, and master data makes the change.`},
+    {v:'joule', title:JT, sub:JS, msgs:[{tool:`Cyclone watch for the plant's area, ${CY.watch}`},
+      {j:`The ${CY.stock} packs on the shelf last about 15 days. A new order takes ${W.lead}, too late to help. ${CY_OPEN} packs are already on order, due ${CY.due}. I suggest asking Quellbrook to send them now.`}],
+      card:{t:'Bring an open order forward · for the buyer', table:{cols:['Item', 'Now'], rows:[['Product', P.mat], ['On the shelf', pk(CY.stock)], ['On order', `${pk(CY_OPEN)}, due ${CY.due}`]]}, btns:['Pass to buyer', 'Dismiss']},
       hit:'Pass to buyer', chip:`With the buyer, purchasing group ${T.pg}`,
-      cap:'When a cyclone watch is issued, the agent proposes an extra order for flagged items. The buyer approves it and raises the order.'},
+      cap:'A cyclone watch gives one to two days\' notice, less than any delivery time. So the stock has to be there already, and all the agent can suggest is to hurry an order that is open. The buyer calls Quellbrook.'},
     {v:'joule', title:JT, sub:JS, msgs:[{j:`${CY.down}: the season is over. I propose stepping ${P.mat} back to ${W.rop} and ${W.max}, so the store isn't carrying cyclone stock all year.`}],
       card:{t:`Step down · ${P.mat}`, table:cmp([['Reorder point', pk(CY.rop), pk(W.rop)], ['Maximum stock', pk(CY.max), pk(W.max)]]), btns:['Approve', 'Reject']},
-      hit:'Approve', chip:'Approved. Back to normal levels',
-      cap:'After the season it proposes the step back down. Every change still goes through a person.'}
+      hit:'Approve', chip:'Approved. Change request to master data',
+      cap:'After the season it proposes the step back down. Nothing changes in SAP until a person has approved it and master data has made the change.'}
   ]
 };
 
@@ -895,194 +920,250 @@ const S4 = {
       cap:'The old way, the delivery goes straight to the cost centre. The shelf fills up but the system still shows no lab stock.'}
   ],
   a:[
-    {v:'form', title:'Post Goods Receipt for Purchasing Document', items:[fld('Purchase order', D.po, 'typed'), fld('Item', `10 ${P.mat}`, 'cat'), fld('Quantity', pk(PR_QTY), 'cat'),
+    {v:'form', title:'Post Goods Receipt for Purchasing Document', items:[fld('Purchase order', D.po, 'typed'), fld('Item', `10 ${P.mat}`, 'cat'), fld('Open quantity', pk(PR_QTY), 'cat'), fld('Delivered quantity, as counted', pk(PR_QTY), 'typed'),
       fld('Storage location', `${T.slLab} ${T.slLabTxt}`, 'cat'), fld('Movement type', '101 Goods receipt', 'cat')],
       btns:['Post'], hit:'Post', type:1, chip:`Material document ${D.gr} posted`,
-      cap:`On ${D.delDate} Quellbrook delivers. The plant store receives the ${PR_QTY} packs against PO ${D.po} straight into the laboratory store.`},
-    {v:'list', title:MD04, cols:md04Cols, rows:[[D.delDate, 'Stock', '', pk(P.max)], ['', 'Reorder point', '', pk(P.rop)]], note:'Above the reorder point: the next run creates nothing.',
-      cap:`The store is back at ${P.max}, its maximum. The next MRP run has nothing to do for it.`}
+      cap:`On ${D.delDate} Quellbrook delivers to the dock. The plant store counts the packs, posts ${PR_QTY} against PO ${D.po} into the laboratory store and takes them over. The lab checks the box against the docket.`},
+    {v:'list', title:MD04, cols:md04Cols, rows:[[D.delDate, 'Stock', '', pk(AFTER_GR)]], note:`Above the reorder point of ${P.rop}: the next run creates nothing.`, hit:'r0',
+      cap:`About ${ON_ARRIVAL} packs were left when the ${PR_QTY} arrived, so the store holds ${AFTER_GR}. It never quite reaches the maximum of ${P.max}, because the lab keeps testing while the order is on its way.`}
   ]
 };
 
 const BUILT = 4;
 const KEY = '<div class="sc-key"><span><i class="k-cat"></i>Filled by the system</span><span><i class="k-typed"></i>Typed by a person</span><span><i class="k-guess"></i>Guessed or missing</span></div>';
-const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>';
+const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>';
 const lead = (n, t, p) => `<section class="panel"><div class="sc-head"><h2>Stage ${n} · ${esc(t)}</h2></div><p class="sc-lead" style="margin-top:8px">${p}</p>`;
 const nextBox = (n, t, p) => `<section class="panel sc-next"><div class="sc-soon"><b>Next: stage ${n}, ${esc(t)}</b><span class="muted" style="font-size:.86rem">${p}</span></div><a class="btn primary" href="#stage${n}">Go to stage ${n}</a></section>`;
 const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
 const r3 = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
+const r4 = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
 const tbl = (head, rows) => `<div class="sc-tbl-wrap"><table class="sc-tbl"><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${rows}</table></div>`;
+const small = t => `<p style="margin-top:8px;font-size:.88rem">${t}</p>`, mute = t => `<p class="muted" style="margin-top:6px;font-size:.86rem">${t}</p>`;
 const LJ = 'https://learning.sap.com/learning-journeys/using-consumption-based-planning-in-sap-s-4hana/';
 const LC = 'https://learning.sap.com/courses/';
 const U = {
-  slMrp:['Simplification item: Storage Location MRP (SAP blog)', 'https://blogs.sap.com/2016/05/18/simplification-item-storage-location-mrp/'],
+  slMrp:['Simplification item: Storage Location MRP (SAP blog, 2016)', 'https://blogs.sap.com/2016/05/18/simplification-item-storage-location-mrp/'],
   areas:['Using MRP Areas (SAP Learning)', LJ + 'using-mrp-areas'],
   areaCust:['Customizing: MRP Areas (SAP Learning)', LC + 'exploring-basic-data-for-manufacturing-and-product-management-in-sap-s-4hana/customizing-mrp-areas'],
-  intra:['Improvements for MRP areas in S/4HANA: Intra-Plant view (SAP Community)', 'https://groups.community.sap.com/t5/enterprise-resource-planning-blogs-by-sap/improvements-for-mrp-areas-in-s-4hana-intra-plant-view/ba-p/13352172'],
+  intra:['Improvements for MRP areas in S/4HANA: Intra-Plant view (SAP Community blog)', 'https://groups.community.sap.com/t5/enterprise-resource-planning-blogs-by-sap/improvements-for-mrp-areas-in-s-4hana-intra-plant-view/ba-p/13352172'],
   keyQ:['Answering some Key Questions (SAP Learning)', LJ + 'answering-some-key-questions'],
   slCust:['Customizing Storage Location (SAP Learning)', LC + 'exploring-basic-data-for-manufacturing-and-product-management-in-sap-s-4hana/customizing-storage-location'],
-  mmc:['Manage Material Coverage (F0251) in the SAP Fiori apps reference library', "https://fioriappslibrary.hana.ondemand.com/sap/fix/externalViewer/#/detail/Apps('F0251')/S29PCE"],
   live:['Planning Using MRP Live (SAP Learning)', LC + 'consumption-based-planning-and-forecasting-in-sap-cloud-erp/planning-selected-materials-interactively'],
+  sched:['Exploring Scheduling (SAP Learning)', LC + 'consumption-based-planning-and-forecasting-in-sap-cloud-erp/exploring-scheduling'],
+  rop:['Reorder Point Planning Procedure (SAP Help, S/4HANA on-premise 2025.002)', 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/5997b6535fe6b74ce10000000a174cb4.html'],
+  kbaHb:['SAP Knowledge Base Article 3626431', 'https://userapps.support.sap.com/sap/support/knowledge/en/3626431'],
+  ddr:['Executing Demand-Driven Replenishment in SAP S/4HANA (SAP Learning)', LC + 'exploring-production-planning-in-sap-s-4hana/executing-demand-driven-replenishment-in-sap-s-4hana'],
   autoPo:['Creating Purchase Orders from Purchase Requisitions Automatically (SAP Learning)', LC + 'automating-procurement-processes/creating-purchase-orders-from-purchase-requisitions-automatically_b8ef4a72-74ae-4236-8f5f-a64a2ee52658'],
   forecast:['Using Forecast in Reorder Point Planning (SAP Learning)', LJ + 'using-forecast-in-reorder-point-planning'],
   mdgWf:['Learning Workflow Basics, MDG on S/4HANA (SAP Learning)', LC + 'master-data-governance-on-s-4hana/learning-workflow-basics_ca6792fb-8d70-4f68-ae9e-d2abdd0b5c56'],
   mdg:['Master Data Governance for S/4HANA Cloud Private Edition (SAP)', 'https://www.sap.com/products/erp/s4hana-cloud-private-edition-master-data-governance.html'],
   transfer:['Stock Transfer from Plant to MRP Area (SAP Help, release 4.6C)', 'https://help.sap.com/saphelp_46c/helpdata/en/55/eb4c24e00b11d1a6aa0000e83235d4/content.htm'],
   studio:['Joule Studio agent builder (SAP)', 'https://www.sap.com/products/technology-platform/joule-studio-agent-builder.html'],
-  classic:['Joule Studio, classic edition, agent builder (SAP)', 'https://www.sap.com/greece/products/financial-management/joule-studio-classic-edition-agent-builder.html'],
+  classic:['Joule Studio, classic edition, agent builder (SAP, page for Greece)', 'https://www.sap.com/greece/products/financial-management/joule-studio-classic-edition-agent-builder.html'],
   q1:['SAP Business AI release highlights Q1 2026 (SAP News)', 'https://news.sap.com/2026/04/sap-business-ai-release-highlights-q1-2026/'],
   q2:['SAP Business AI release highlights Q2 2026 (SAP News)', 'https://news.sap.com/2026/07/sap-business-ai-release-highlights-q2-2026/'],
-  q3:['AI Release Highlights Q3 2026 (SAP News)', 'https://news.sap.com/2026/10/ai-release-highlights-q3-2026/']
+  q3:['AI Release Highlights Q3 2026 (SAP News)', 'https://news.sap.com/2026/10/ai-release-highlights-q3-2026/'],
+  season:['Bureau of Meteorology, tropical cyclone climatology', 'https://www.bom.gov.au/cyclone/tropical-cyclone-knowledge-centre/history/climatology/'],
+  watch:['Bureau of Meteorology, Tropical cyclones: what you need to know', 'https://www.bom.gov.au/news-and-media/tropical-cyclones-what-you-need-to-know'],
+  sds:['Safe Work Australia, Using safety data sheets', 'https://www.safeworkaustralia.gov.au/safety-topic/hazards/chemicals/safety-data-sheets/using-safety-data-sheets']
 };
 const lk = k => src(U[k][0], U[k][1]);
+const CAT = (n, t) => `<a href="lean-services-catalog.html#stage${n}">${t}</a>`;
+const INVP = t => `<a href="inventory-exception-review.html">${t}</a>`;
+const FWP = t => `<a href="procurement-framework.html">${t}</a>`;
+const WAYS = t => `<a href="#stage4">${t}</a>`;
 
 function stage1HTML(){
-  return `${lead(1, STAGES[0].t, `A product only reorders itself once it has been asked for, approved, set up for the store that uses it and given a source of supply. Northgate's laboratory tests free chlorine in treated water every shift and goes through about ${P.weekly} packs of DPD reagent a week. Tavrell runs this through one governed request, so the lab asks once and the master data team builds everything the later stages depend on: the product, the lab's MRP area segment with a reorder point and a maximum stock, the store, and a source with Automatic PO.`)}
+  return `${lead(1, STAGES[0].t, `A product only reorders itself once it has been asked for, checked, set up for the store that uses it and given a source of supply. Northgate's laboratory tests free chlorine in treated water every shift, seven days a week, and goes through about ${P.weekly} packs of DPD reagent a week. The lab asks once. The master data team builds what the later stages depend on, and the cost centre manager approves one contract for all the orders to come. The page describes SAP S/4HANA 2025, private edition.`)}
     <div class="sc-who">
-      <div><small>Who</small>Lab supervisor, master data team, chemical safety review, buyer</div>
+      <div><small>Who</small>Lab supervisor, safety team, master data team, MRP controller, contracts officer, cost centre manager</div>
       <div><small>Company code and plant</small>${T.cc} ${esc(T.ccTxt)} · ${T.plant} ${esc(T.plantTxt)}</div>
-      <div><small>Product</small><span><span class="mono">${P.mat}</span> · ${esc(P.txt)}</span></div>
-      <div><small>Supplier and source</small>${K.sup} ${esc(K.supTxt)} · info record ${K.ir}, ${fn(K.price)} AUD a pack</div>
+      <div><small>Product</small><span><span class="mono">${P.mat}</span> · ${esc(P.txt)}. Change request ${P.cr}, ${P.crDate}</span></div>
+      <div><small>Supplier and source</small>${K.sup} ${esc(K.supTxt)} · contract ${K.oa}, ${fn(K.price)} AUD a pack, ${K.oaFrom} to ${K.oaTo}</div>
     </div>
-    <div class="sc-apps">${nameChip('Master data change request (MDG)')}${nameChip('Manage Product Master Data')}${nameChip('Manage Business Partner Master Data')}</div>
+    <div class="sc-apps">${nameChip('Master data change request (MDG)')}${nameChip('Manage Product Master Data')}${appChip('F1600A')}${nameChip('Manage Business Partner Master Data')}</div>
   </section>
-  ${playerHTML(KEY, ['An email and a plant-level product', '', 'Nothing plans the lab store'], ['One request, set up for the store', 'acc', '1 request, 2 approvals, 1 activation'])}
+  ${playerHTML(KEY, ['An email and a plant-level product', '', 'Nothing plans the lab store'], ['One request, one contract', 'acc', '1 request from the lab, 4 checks: safety, data, contract, start of planning'])}
+  <section class="panel">
+    <h3>Who agrees what, before the first order</h3>
+    ${tbl(['What', 'Who', 'Why there', 'Status'],
+      r4('The chemical may be stocked', 'Safety team', `Its data sheet goes into the chemical register. Suppliers check a sheet at least every five years and send the new one with the next delivery after a change. ${lk('sds')}, checked 2 Jan 2027`, SET) +
+      r4('Reorder point and maximum', `Lab supervisor and MRP controller ${T.mrpc}`, 'One knows the use, the other the lead time. Reviewed after 90 days (stage 3)', SET) +
+      r4('What master data typed', 'A second person in the master data team', 'A slip such as 300 for 30 would order ten times too much', SET) +
+      r4('The money', 'Cost centre manager', `${K.target} packs at ${fn(K.price)} is ${fn(OA_VALUE)} AUD. Tavrell approves the whole commitment, not each order, and the manager's limit on a contract is 50,000 AUD`, SET) +
+      r4('The price', 'Contracts officer, with three written quotes', `With GST the contract is worth ${fn(OA_VALUE * 1.1)} AUD, so the ${FWP('procurement framework')} asks for three. The manager sees them with the contract. The contracts officer doesn't create purchase orders, and buyer ${T.pg} doesn't change contracts`, SET) +
+      r4('The source list', 'Master data team, from the approved contract', 'One line, valid as long as the contract. It decides who the automatic orders go to, so a second person checks it', SET) +
+      r4('Self-billing off for this product', 'Master data team, and a second person', 'Quellbrook is paid without an invoice for bulk chemicals. Left on here, the packs could be paid for twice', SET + ' ' + INF) +
+      r4('Planning may start', 'Master data team, and a second person', 'Lifting the plant status switches the automatic orders on, so it goes through a change request like any other change', SET) +
+      r4('Automatic PO on the supplier', 'Master data team, and a second person approves', 'It covers every product from Quellbrook that also has its own flag, not only this one', SET))}
+  </section>
   <section class="panel">
     <h3>How Northgate's stores map to SAP</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Each plant is a plant; each store inside it is a storage location; each store that should reorder itself becomes its own MRP area. Storage location ${T.slLab} is added to the Tavrell design for this page. Plant ${T.plant2} ${esc(T.plant2Txt)} repeats the same design.</p>
-    ${tbl(['Store', 'SAP', 'Planned'], [
-      [`${T.slMain} ${T.slMainTxt}`, `Storage location ${T.slMain}`, 'At plant level. The dock receives here'],
-      [`${T.slLab} ${T.slLabTxt}`, `Storage location ${T.slLab}, MRP area ${T.area}`, 'On its own, reorder point'],
-      [`${T.slChem} ${T.slChemTxt}`, `Storage location ${T.slChem}, its own MRP area`, 'On its own, same pattern']
-    ].map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join(''))}
+    ${mute(`Each plant is a plant; each store inside it is a storage location; each store that should reorder itself becomes its own MRP area. Storage location ${T.slLab} and contract ${K.oa} are added to the Tavrell design for this page. Plant ${T.plant2} ${esc(T.plant2Txt)} can repeat the design, with its own MRP area, MRP controller, contract item and source list.`)}
+    ${tbl(['Store', 'SAP', 'Planned', 'Status'], [
+      [`${T.slMain} ${T.slMainTxt}`, `Storage location ${T.slMain}`, 'At plant level. The dock receives here', SET],
+      [`${T.slLab} ${T.slLabTxt}`, `Storage location ${T.slLab}, MRP area ${T.area}`, 'On its own, reorder point', SET],
+      [`${T.slChem} ${T.slChemTxt}`, `Storage location ${T.slChem}, its own MRP area`, 'On its own, reorder point. Bulk aluminium sulphate is called off a scheduling agreement, not ordered by the job in stage 2', `${SET} ${INF}`]
+    ].map(r => r4(r[0], esc(r[1]), esc(r[2]), r[3])).join(''))}
     <ol class="j-list" style="margin-top:10px">
       <li>Define one MRP area per point-of-use store, of type storage location, with its plant and receiving storage location: MRP area ${T.area}, receiving storage location ${T.slLab}. ${OK}</li>
       <li>Assign the storage location to it (more than one if the lab keeps a second cupboard as its own location). ${OK}</li>
-      <li>Leave the maintenance store in the plant MRP area. ${INF}</li>
-      <li>For every product the lab stocks, add an MRP area segment for ${T.area}. A product with no MRP area data is planned at plant level. ${OK}</li>
+      <li>Leave the maintenance store in the plant MRP area. ${SET}</li>
+      <li>For every product the lab stocks, add its data for MRP area ${T.area}. A product with no MRP area data is planned at plant level. ${OK}</li>
     </ol>
-    <p style="margin-top:8px;font-size:.88rem">When MRP plans the lab, it counts only the stock in the lab's storage locations, not the packs in the maintenance store. ${OK} Customising path: Production, Material Requirements Planning, Master Data, MRP Areas, Define MRP Areas. ${OK}</p>
+    ${small(`When MRP plans the lab, it counts only the stock in the lab's storage locations, not the packs in the maintenance store. ${OK} Customising path: Production, Material Requirements Planning, Master Data, MRP Areas, Define MRP Areas. ${OK}`)}
   </section>
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked on 19 Dec 2026. The mock screens are simplified for teaching.</p>
+    ${mute('The mock screens are simplified for teaching. Dates and sources are in the evidence table at the end of stage 4.')}
     ${tbl(['Step', 'What SAP says', 'Status'],
-      r3('Storage location MRP is gone', `Storage location MRP is not available in S/4HANA; planning at MRP area level replaces it. A store planned separately gets an MRP area segment with type ${P.mrpType}. ${lk('slMrp')}`, OK) +
+      r3('Storage location MRP is gone', `Storage location MRP is not available in S/4HANA; planning at MRP area level replaces it. SAP's own blog says so, for an early release. ${lk('slMrp')}`, INF) +
       r3('MRP type VB', `With VB the reorder point is set by a person; planning starts when available stock falls below it. ${lk('keyQ')}`, OK) +
-      r3(`Plant level ${P.plantMrpType}`, 'The plant is not planned; the stores are. From the source write-up, still to check.', INF) +
-      r3('Lot size HB', 'Replenishes to the maximum stock. No SAP page read for this page says it.', INF) +
+      r3(`Plant level ${P.plantMrpType}`, 'The plant is not planned; the stores are.', INF) +
+      r3('Lot size HB', `Orders the maximum stock less what is there and what is already on order. The only SAP page found is for Cloud Public Edition. ${lk('kbaHb')}`, INF) +
+      r3('Days', `Planned delivery time counts calendar days. ${lk('sched')}. Processing times for purchasing and goods receipt count working days; Tavrell leaves both at zero for the lab.`, `${OK} ${SET}`) +
       r3('The governed request', `In Master Data Governance the change request type sets the workflow. Rule-based workflow uses BRFplus decision tables for each step and who does it; validation, a final check and activation are steps, and a duplicate check runs. ${lk('mdgWf')}`, OK) +
-      r3('Routing the safety review', 'Hazardous chemicals go to chemical safety review; other products skip it. Tavrell\'s design.', INF) +
+      r3('Nothing is live before activation', 'The product data waits in the change request. That MRP area, storage location and valuation data fit in one change request is not checked. If they don\'t, they are added after activation, still under the plant status.', INF) +
+      r3('The plant status', `Status ${P.status} is Tavrell's own code. SAP lets a status stop MRP; the contract can still be entered.`, `${SET} ${INF}`) +
       r3('Asking in plain words', `SAP lists an AI feature for S/4HANA Cloud Private Edition that creates and updates master data change requests from natural language and summarises them. ${lk('mdg')}`, OK) +
       r3('Storage location data in advance', `It can be created in advance with MMSC, or automatically at the first goods receipt if customising allows it for the plant and movement type. ${lk('slCust')}`, OK) +
-      r3('Automatic PO flags', `Automatic PO allowed in the plant purchasing data (Manage Product Master Data), and Automatic PO on the supplier's purchasing data (Manage Business Partner Master Data). ${lk('autoPo')}`, OK))}
+      r3('Automatic PO flags', `Automatic PO allowed in the plant purchasing data (Manage Product Master Data), and Automatic PO on the supplier's purchasing data (Manage Business Partner Master Data). ${lk('autoPo')}`, OK) +
+      r3('Product type', `${P.type}, raw materials: Tavrell keeps every water chemical and reagent there. Many companies would use a type for operating supplies. The planning works the same way.`, `${SET} ${INF}`))}
   </section>
   <section class="panel">
     <h3>Two ways to fill the lab</h3>
-    ${tbl(['Option', 'What MRP creates', 'Best for'],
+    ${tbl(['Option', 'What MRP creates', 'Status'],
       r3('A. Straight to the lab', 'A purchase requisition with the lab as the store to deliver to. The supplier delivers for the lab. This page follows A.', INF) +
       r3('B. From the maintenance store', `A stock transfer reservation from the plant to the lab's MRP area; the maintenance store reorders on its own reorder point. ${lk('transfer')}. Not checked on the current release.`, INF))}
-    <p class="muted" style="margin-top:8px;font-size:.86rem">Pick one per product group, not per store. A is for products used in volume with a reliable supplier; B is for products held at plant level anyway.</p>
+    ${mute('Pick one per product group, not per store. A is for products used in volume with a reliable supplier; B is for products held at plant level anyway.')}
   </section>
   ${nextBox(2, STAGES[1].t.toLowerCase(), 'A goods issue takes the lab under its reorder point. MRP creates the requisition overnight and the hourly job turns it into a purchase order.')}`;
 }
 
 function stage2HTML(){
-  return `${lead(2, STAGES[1].t, `Once the lab is an MRP area with ${P.mrpType} on each product, its stock level, not a person, decides when to reorder. On ${D.giDate} a goods issue takes the store from ${D.before} to ${D.after} packs, under the reorder point of ${P.rop}. That night MRP Live creates requisition ${D.pr} for ${PR_QTY} packs, and in the morning the hourly job turns it into PO ${D.po}. No one types either document.`)}
+  return `${lead(2, STAGES[1].t, `Once the lab is an MRP area with ${P.mrpType} on each product, its stock level, not a person, decides when to reorder. On ${D.giDate} a goods issue takes the store from ${D.before} to ${D.after} packs, under the reorder point of ${P.rop}. That night MRP Live creates requisition ${D.pr} for ${PR_QTY} packs, and at ${D.poTime} the hourly job turns it into PO ${D.po}. No one types either document.`)}
     <div class="sc-who">
-      <div><small>Who</small>The system; the MRP controller (${T.mrpc}) and the buyer (${T.pg}) watch the exceptions</div>
+      <div><small>Who</small>The system. Each morning the MRP controller (${T.mrpc}) looks at late orders and the buyer (${T.pg}) at what the job left behind</div>
       <div><small>Goods issue</small>${D.gi} · ${D.giDate} · ${pk(D.giQty)} from store ${T.slLab}, MRP area ${T.area}</div>
       <div><small>Reorder point and maximum</small>${pk(P.rop)} · ${pk(P.max)}</div>
-      <div><small>Purchase order</small>${D.po} · ${fn(PO_VALUE)} AUD</div>
+      <div><small>Purchase order</small>${D.po} · ${fn(PO_VALUE)} AUD, from contract ${K.oa}</div>
     </div>
     <div class="sc-apps">${tcode('MD01N', 'MRP Live')}${nameChip('Schedule MRP Runs')}${appChip('F0251')}${tcode('MD04', 'Monitor Stock/Requirements List')}${appChip('F4686')}${appChip('F0842A')}</div>
   </section>
   ${playerHTML(KEY, ['Found on the shelf', '', 'Free text, sourced by hand, received to the cost centre'], ['The store reorders itself', 'acc', '1 goods issue, then 0 typing'])}
   <section class="panel">
+    <h3>The ${P.lead} days, pack by pack</h3>
+    ${tbl(['When', 'What happens', 'On the shelf'], [
+      [D.giDate, `The lab takes ${D.giQty} packs. The store is now below ${P.rop}`, pk(D.after)],
+      [`${D.mrpDate}, 02:00`, `MRP orders ${PR_QTY}: the maximum of ${P.max} less ${D.after}`, pk(D.after)],
+      [`${D.mrpDate}, ${D.poTime}`, 'The job creates the PO', pk(D.after)],
+      [`${D.mrpDate} to 1 Feb 2027`, `Five days of testing at ${P.daily} packs a day`, `about ${ON_ARRIVAL}, one under the safety stock of ${P.safety}`],
+      [D.delDate, `The ${PR_QTY} packs arrive`, `about ${AFTER_GR}`]
+    ].map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join(''))}
+    ${small(`So ${P.max} is the number an order is sized to, not a level the shelf reaches. Safety stock covers a day or two of bad luck: the trigger fires a pack late, or the lab tests more. It doesn't cover a delivery that is three days late. ${SET}`)}
+  </section>
+  <section class="panel">
     <h3>What counts, and what the MRP controller watches</h3>
     <ul class="j-list" style="margin-top:6px">
       <li>With VB or VM, reservations and other requirements are left out, because the reorder point is meant to cover them already, so the same use isn't planned twice. ${OK}</li>
-      <li>V1 (manual) and V2 (automatic) add external requirements on top, for a store with known demand such as a booked shutdown. ${OK} for V1 and V2; the shutdown example is ${INF}</li>
-      <li>A goods movement flags the product in the planning file for the next run. ${OK}</li>
-      <li>One run a night for the plant, plus a midday run for the chemicals store if it ever needs one. ${INF}</li>
-      <li>Manage Material Coverage shows coverage problems and can start a run for chosen products; MD04 shows supply and demand as they stand, and its Intra-Plant view shows every MRP area of a product on one screen while each is still planned on its own. ${OK}</li>
-      <li>With one valid source on the source list, relevant for MRP, the requisition is created with that supplier, and it carries the lab as the store to deliver to. ${INF}</li>
+      <li>V1 (manual) and V2 (automatic) add external requirements on top, for a store with known demand. ${OK}</li>
+      <li>A goods movement flags the product in the planning file for the next run. ${OK} A change to its planning data, such as a new reorder point, should do the same. ${INF}</li>
+      <li>One run a night for the plant, plus a midday run for the chemicals store if it ever needs one. ${SET}</li>
+      <li>Open purchase orders and firmed requisitions count as stock to come, so a second run doesn't order the same packs again. ${OK} It also means that a late order hides a shortage: MRP stays quiet because the packs are on their way. ${INF}</li>
+      <li>So each morning the MRP controller looks through the list of overdue purchase orders, and the buyer calls the supplier. ${SET} The ${INVP('inventory exception review')} shows what to do when the date moves.</li>
+      <li>MD04's Intra-Plant view shows every MRP area of a product on one screen, while each is still planned on its own. ${INF}</li>
+      <li>With one line on the source list, relevant for MRP, the requisition is created with that supplier and contract, and it carries the lab as the store to deliver to. ${INF}</li>
     </ul>
   </section>
   <section class="panel">
     <h3>When the job stops</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">The hourly job creates a PO only when every condition holds. If one fails, the requisition stays open and lands with the buyer.</p>
+    ${mute('The hourly job creates a PO only when every condition holds. If one fails, the requisition stays open. The buyer reads the job\'s result each morning.')}
     ${tbl(['Condition', 'Where it is set', 'Status'],
       r3('Automatic PO allowed on the product', 'Purchasing data for the plant, Manage Product Master Data', OK) +
       r3('Automatic PO on the supplier', 'Purchasing data for the purchasing organisation, Manage Business Partner Master Data', OK) +
-      r3('Exactly one valid source of supply', 'Found in order: source list, outline agreements, info records, quota arrangements', OK) +
-      r3('Requisition item approved, not blocked', 'Flexible workflow', OK) +
-      r3('Account assignment fields complete, if any', 'The requisition item', OK) +
-      r3('PO type linked to the requisition type', 'Customising', OK))}
-    <p style="margin-top:8px;font-size:.88rem">The job groups requisition items by purchasing organisation, supplier and purchasing group, and sets each requisition to Follow-On Document Created. ${OK} ME59N is the classic transaction for the same step. ${OK} Source: ${lk('autoPo')}.</p>
-    <p style="margin-top:8px;font-size:.88rem">Approvals: an MRP requisition for a stocked product with one valid source and a value under A$10,000 excluding GST (where Tavrell's <a href="lean-services-catalog.html#stage2">first approval workflow</a> stops) needs no approval step. Anything off the source list or over that value goes to the buyer. ${INF}</p>
+      r3('Exactly one valid source of supply', `It can come from a source list, an outline agreement, an info record or a quota arrangement. Here the source list names contract ${K.oa}`, OK) +
+      r3('Requisition item approved, not blocked', 'Flexible workflow, or no approval needed', OK) +
+      r3('Account assignment fields complete, if any', 'The requisition item. Stock has none', OK) +
+      r3('PO type linked to the requisition type', 'Customising', OK) +
+      r3('Something left on the contract', `When the ${K.target} packs or the end date are reached, the order needs a new contract or a higher target first`, INF))}
+    ${small(`The job groups requisition items by purchasing organisation, supplier and purchasing group, and sets each requisition to Follow-On Document Created. ${OK} ME59N is the classic transaction for the same step. ${OK} Source: ${lk('autoPo')}.`)}
   </section>
-  ${nextBox(3, STAGES[2].t.toLowerCase(), 'A reorder point set on day one is a guess. A Joule agent watches how fast the lab really uses each product and proposes new numbers, including a raise before cyclone season.')}`;
+  <section class="panel">
+    <h3>Why nobody approves the ${fn(PO_VALUE)} AUD</h3>
+    <ul class="j-list" style="margin-top:6px">
+      <li>Small orders add up. At ${P.daily} packs a day the lab spends about ${fn(Number(P.daily) * 365 * K.price, 0)} AUD a year on this one product. The cost centre manager approved that once, as contract ${K.oa}. ${SET}</li>
+      <li>An MRP requisition for a stocked product goes through with no approval step when that contract is its one source and the item is under 10,000 AUD excluding GST, where Tavrell's ${CAT(2, 'first approval workflow')} stops. ${SET} How SAP's workflow would recognise such a requisition is not checked; it may need Tavrell's own code. ${INF}</li>
+      <li>A change by hand to the quantity, the source or the date ends that: the requisition is no longer what MRP made, and it takes the normal workflow. ${SET} ${INF}</li>
+      <li>From 10,000 AUD it takes the normal workflow: the team leader, then the cost centre manager. A requisition with no source, or with a source that isn't a contract, goes to the buyer first and then to the normal workflow. ${SET} A stock item carries no cost centre, so the workflow has to find these two people another way, for example from the MRP controller or the product group. ${INF}</li>
+      <li>So neither the requisition nor the PO has an approval of its own. The approval on record is the contract's. Tavrell's monthly report of POs with no approval counts a PO as approved only when it comes from an unchanged MRP requisition on an approved contract. It lists every other PO with no approval of its own, and procurement reads it. ${SET}</li>
+      <li>The ${FWP('procurement framework')}'s agent never sees these requisitions, because MRP creates them. ${WAYS('Stage 4')} lists every other way in, and what checks it. ${SET}</li>
+    </ul>
+  </section>
+  ${nextBox(3, STAGES[2].t.toLowerCase(), 'A reorder point set on day one is a guess. A Joule agent watches how fast the lab really uses each product, and how long deliveries really take, and proposes new numbers.')}`;
 }
 
 function stage3HTML(){
-  const r4 = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td><td>${d}</td></tr>`;
-  return `${lead(3, STAGES[2].t, `The Store Replenishment Agent watches what the automatic flow leaves behind and proposes fixes. It never changes anything itself: a person approves every proposal and the master data team or the buyer makes the change. Its main job is the consumption watch: usage drifts, and a store that runs out or sits on twice what it needs costs money either way. Its second job is the calendar. Picture Northgate on a coast where roads close and deliveries stop for days in a cyclone. Australia's cyclone season runs from November to April (${src('Bureau of Meteorology', 'https://www.bom.gov.au/cyclone/tropical-cyclone-knowledge-centre/history/climatology/')}), and the agent asks for more stock before it starts.`)}
-    <p class="sp-honest" style="margin-top:10px"><b>Designed, not built.</b> It would be built in Joule Studio. Every row about the agent on this stage is ${INF}</p>
+  return `${lead(3, STAGES[2].t, `The Store Replenishment Agent watches what the automatic flow leaves behind and proposes fixes. It never changes anything itself: a person approves every proposal, and the master data team, the contracts officer or the buyer makes the change. Its main job is the consumption watch: use and delivery times drift, and a store that runs out or sits on twice what it needs costs money either way. Its second job is the calendar. Picture Northgate on a coast where roads close and deliveries stop for days in a cyclone. Australia's cyclone season runs from November to April (${lk('season')}, checked 19 Dec 2026), and the agent asks for more stock before it starts.`)}
+    <p class="sp-honest" style="margin-top:10px"><b>Designed, not built.</b> It would be built in Joule Studio. What the agent does on this stage is Tavrell's design, and nobody has run it: ${INF}</p>
     <div class="sc-who">
-      <div><small>Who</small>The agent proposes; the lab supervisor, the buyer and the master data team decide</div>
-      <div><small>Watches</small>Stock, goods issues, requisitions, POs and the calendar for MRP area ${T.area}</div>
-      <div><small>Consumption watch</small>${P.daily} to ${W.daily} packs a day: reorder point ${P.rop} to ${W.rop}, maximum ${P.max} to ${W.max}</div>
+      <div><small>Who</small>The agent proposes; the lab supervisor, the MRP controller, the contracts officer and the buyer decide; master data makes the change</div>
+      <div><small>Watches</small>Stock, goods movements, requisitions, POs and sources for MRP area ${T.area}, and the calendar</div>
+      <div><small>Consumption watch</small>${P.daily} to ${W.daily} packs a day, ${P.lead} to ${W.lead} days: reorder point ${P.rop} to ${W.rop}, maximum ${P.max} to ${W.max}</div>
       <div><small>Cyclone season raise</small>${CY.from} to ${CY.to}: ${CY_PACKS} more packs, ${fn(CY_VALUE)} AUD</div>
     </div>
   </section>
-  ${playerHTML(KEY, ['Numbers set once', '', 'Two stock-outs, nothing changes'], ['The agent proposes, a person approves', 'acc', '4 proposals, 4 approvals'])}
+  ${playerHTML(KEY, ['Numbers set once', '', 'Two stock-outs, nothing changes'], ['The agent proposes, a person decides', 'acc', '4 proposals, each decided by a person'])}
   <section class="panel">
-    <h3>What it watches, what it proposes, who says yes</h3>
-    ${tbl(['It watches', 'It proposes', 'Who approves', 'Status'],
-      r4('Requisitions the automatic PO job did not convert, for example no single source', 'The likely supplier from existing info records or contracts, with the reason the job stopped', 'Buyer', INF) +
-      r4('A store at zero before its delivery is due', 'A transfer from the maintenance store or Riverbend, or an urgent order', 'Lab supervisor', INF) +
-      r4('A reorder point that no longer fits 90 days of issues', 'A new reorder point and maximum stock, with the usage behind them', 'Lab supervisor, then master data changes it', INF) +
-      r4('A product used in the lab with no MRP area segment', 'Adding the segment so the product is planned for the store', 'Master data team', INF))}
+    <h3>What it watches, what it proposes, who decides</h3>
+    ${tbl(['It watches', 'It proposes', 'Who decides', 'Status'],
+      r4('Requisitions the automatic PO job did not convert, for example no single source', 'The likely supplier from existing contracts or info records, with the reason the job stopped', 'Buyer', SET) +
+      r4('Products with no valid source, or a contract near its target or end date', 'A new source or contract, before the job stops', 'Contracts officer, then the cost centre manager', SET) +
+      r4('A store that will run out before its delivery', 'A transfer from Riverbend where it stocks the product, or an urgent order', 'Lab supervisor; an order then takes the normal approval', SET) +
+      r4('A reorder point that no longer fits 90 days of issues and receipts', 'A new reorder point and maximum stock, with the use and delivery times behind them', 'Lab supervisor and MRP controller, then master data changes it', SET) +
+      r4('Stock that never moves', 'A count, because issues may not be posted', 'Someone from finance, as for the quarterly count', SET) +
+      r4('A product used in the lab with no MRP area data', 'Adding it, so the product is planned for the store', 'Lab supervisor, by a change request', SET))}
   </section>
   <section class="panel">
     <h3>The consumption watch</h3>
-    ${tbl(['Signal', 'What it proposes', 'Who approves', 'Status'],
-      r4('90-day use more than 20% above the level the reorder point was set on', 'Raise reorder point and maximum stock, old and new side by side', 'Lab supervisor, then master data', INF) +
-      r4('Use more than 20% below for 90 days, stock often near maximum', 'Lower both, freeing shelf space and cash', 'Lab supervisor', INF) +
-      r4('Two or more stock-outs in a month', 'More safety stock, and a check of the supplier\'s real lead time against the info record', 'Buyer', INF) +
-      r4('No use for 6 months', 'Ask whether the product should come off the store', 'Lab supervisor', INF))}
-    <p style="margin-top:8px;font-size:.88rem">SAP can do the arithmetic itself. With automatic reorder point planning (VM or V2) the forecast run calculates the reorder point and safety stock: reorder point = safety stock + average daily requirements × replenishment lead time, and safety stock uses the lead time, the service level on the product and the mean absolute deviation of past use. ${OK} ${lk('forecast')}</p>
-    <p style="margin-top:8px;font-size:.88rem">I would still keep the lab on VB and let the agent propose. Automatic recalculation changes the numbers with no one looking, and a sudden drop in use can be a sampling point taken out of service for a month, not a lasting change. The lab supervisor knows that; the forecast doesn't. ${INF}</p>
+    ${tbl(['Signal', 'What it proposes', 'Who decides', 'Status'],
+      r4('Two or more stock-outs in a month', 'First the supplier\'s real delivery time against the planned one. Then reorder point and maximum', 'Lab supervisor and MRP controller; the buyer calls the supplier', SET) +
+      r4('90-day use more than 20% above the level the reorder point was set on', 'Raise reorder point and maximum stock, old and new side by side', 'Lab supervisor and MRP controller', SET) +
+      r4('Use more than 20% below for 90 days, stock often near maximum', 'Lower both, freeing shelf space and cash', 'Lab supervisor and MRP controller', SET) +
+      r4('No use for 6 months', 'Ask whether the product should come off the store', 'Lab supervisor', SET))}
+    ${small(`In the case above both had changed. With ${W.daily} packs a day and the old ${P.lead} days the store would just hold out: 10.5 packs against a reorder point of ${P.rop}. With ${W.lead} days it needs 14.7 before the delivery lands. An agent that looked only at use would propose 15, and the store would still run out.`)}
+    ${small(`SAP can do part of the arithmetic itself. With automatic reorder point planning (VM or V2) the forecast run calculates the reorder point and safety stock: reorder point = safety stock + average daily requirements × replenishment lead time, and safety stock uses the lead time, the service level on the product and the mean absolute deviation of past use. ${OK} ${lk('forecast')}`)}
+    ${small(`Demand-driven replenishment goes further: it works out reorder points and maximum stock from average daily use, lead time and variability. ${OK} ${lk('ddr')} A company with hundreds of such products should look at it before building an agent.`)}
+    ${small(`I would still keep the lab on VB and let the agent propose. It is a few dozen products, and a sudden drop in use can be a sampling point taken out of service for a month, not a lasting change. The lab supervisor knows that; the forecast doesn't. And neither tool asks a supplier why it got slower. ${SET}`)}
   </section>
   <section class="panel">
     <h3>Cyclone season: stock up before it's needed</h3>
     <ol class="j-list" style="margin-top:6px">
-      <li><b>Flag the critical items.</b> The lab and the plant's operators mark which products they can't run without: test reagents, disinfection chemicals, gloves.</li>
-      <li><b>Propose a raise before the season.</b> In early October the agent proposes a higher reorder point and maximum stock for flagged items, sized to the days a road closure could last (${CY.days} here).</li>
+      <li><b>Mark the critical items.</b> The lab and the plant's operators keep a list of products they can't run without: test reagents, disinfection chemicals, gloves. It is Tavrell's own list, like the critical spare mark on the ${INVP('inventory page')}.</li>
+      <li><b>Propose a raise before the season.</b> In early October the agent proposes a higher reorder point and maximum stock for those items, sized to the days a road closure could last (${CY.days} here).</li>
       <li><b>Show space and money first.</b> How much more stock that means in each store, and what it costs, so the approver sees the trade-off.</li>
-      <li><b>Step back down.</b> After the season it proposes the normal levels again, so the store isn't carrying cyclone stock all year.</li>
-      <li><b>React to a warning.</b> When a cyclone watch is issued for the plant's area, it proposes a one-off order for flagged items, which the buyer approves and raises.</li>
+      <li><b>Use a cyclone watch to hurry what is open.</b> The Bureau issues a watch when gales are expected in the next 24 to 48 hours (${lk('watch')}, checked 2 Jan 2027). A new order can't arrive in that time, so the agent proposes none. It lists the days of cover and asks the buyer to bring open orders forward.</li>
+      <li><b>Step back down.</b> After the season it proposes the normal levels again. If nobody answers, or the agent is down, the MRP controller's calendar has the same date.</li>
     </ol>
-    <p style="margin-top:8px;font-size:.88rem">The SAP alternative is a seasonal forecast model on VM or V2, which learns a pattern from past years. That suits use that rises every year. A cyclone cuts off supply; it doesn't raise use, so I would keep the calendar rule too. ${INF}</p>
+    ${small(`The steps are Tavrell's design. ${SET} The SAP alternative is a seasonal forecast model on VM or V2, which learns a pattern from past years. That suits use that rises every year. A cyclone cuts off supply; it doesn't raise use, so I would keep the calendar rule too. ${INF}`)}
   </section>
   <section class="panel">
     <h3>Guardrails</h3>
     <ul class="j-list" style="margin-top:6px">
-      <li>Read access to stock, requisitions, POs and source data. No rights to create a PO, add a supplier or change a product.</li>
+      <li>Read access to stock, goods movements, requisitions, POs, contracts and source lists. No rights to create a PO, add a supplier or change a product.</li>
+      <li>The season dates and cyclone watches come from the Bureau of Meteorology, outside SAP. That connection would have to be built.</li>
       <li>Every proposal shows the data it used; every approval or rejection is logged against the person.</li>
-      <li>Above a value limit it only tells the buyer, and proposes nothing.</li>
+      <li>It proposes nothing that would put more than 10,000 AUD of extra stock on a shelf. That it only reports, to the MRP controller and the cost centre manager.</li>
       <li>Scope: stocked consumables in point-of-use MRP areas.</li>
       <li>The APIs it would call (stock, purchase requisition, product) are still to be confirmed on the SAP Business Accelerator Hub.</li>
     </ul>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">All ${INF}: my design.</p>
+    ${mute(`My design. ${SET}`)}
   </section>
   <section class="panel">
     <h3>What SAP offers today</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked on 19 Dec 2026, and SAP's Q3 2026 news on 30 Dec 2026.</p>
+    ${mute('Checked on 19 Dec 2026, and SAP\'s Q3 2026 news on 30 Dec 2026.')}
     ${tbl(['Fact', 'What SAP says', 'Status'],
       r3('Custom agents', `Joule Studio's agent builder lets business and IT users build custom agents that invoke APIs and are grounded in business data. AI Units are needed to use it. ${lk('studio')}`, OK) +
-      r3('Price', `The classic edition agent builder is free as a promotion until December 2026, then a premium AI feature. ${lk('classic')}`, OK) +
+      r3('Price', `On 19 Dec 2026 SAP's page gave the classic edition's agent builder as free until December 2026, and a premium AI feature after that. So expect to pay for it now. ${lk('classic')}`, OK) +
       r3('SAP\'s own agents', `The Q3 2026 release highlights name two that come close. The Purchase Requisition Creation Agent turns free-text requests or documents into purchase carts, and the Inventory Investment Allocation Agent recommends stock targets. Both are being released in phases, and SAP doesn't say there which S/4HANA edition they work with. ${lk('q3')}`, OK) +
       r3('What is left to build', `None of the Q1 to Q3 2026 highlights describes an agent that checks a store's reorder point against its use, so this one would still be custom. ${lk('q1')}; ${lk('q2')}; ${lk('q3')}`, OK) +
       r3('Around it', `Q2 2026 lists the Joule Work mobile app for approvals in a chat, Joule connecting several S/4HANA Cloud Private Edition systems, and a new Joule Studio in Early Adopter Care. By Q3 general availability of Joule Studio was under way in phases. ${lk('q2')}; ${lk('q3')}`, OK) +
@@ -1090,75 +1171,158 @@ function stage3HTML(){
   </section>
   <section class="panel">
     <h3>When a better reorder point isn't enough</h3>
-    <p style="margin-top:6px;font-size:.88rem">A supplier can move a delivery, or a planned delivery time can be wrong. The <a href="inventory-exception-review.html">inventory exception review</a> works through five cases like these and shows how an MRP controller decides each one.</p>
+    <p style="margin-top:6px;font-size:.88rem">A supplier can move a delivery, or a planned delivery time can be wrong. The ${INVP('inventory exception review')} works through five cases like these and shows how an MRP controller decides each one.</p>
   </section>
-  ${nextBox(4, STAGES[3].t.toLowerCase(), 'The delivery is received into the lab store, then the invoice and payment follow the catalog page.')}`;
+  ${nextBox(4, STAGES[3].t.toLowerCase(), 'The delivery is received into the lab store, then the invoice and payment follow the catalog page. Then every other way in, and what checks it.')}`;
 }
 
 const D19 = 'checked 19 Dec 2026', D30 = 'checked 30 Dec 2026';
+const ERP = 'An SAP Cloud ERP course; it doesn\'t say which edition';
+const NONE = 'No SAP source read for this page';
 const EVIDENCE = [
-  ['Storage location MRP is not available in S/4HANA; MRP areas replace it, with MRP area-specific type VB for separately planned stores', 'ok', `${lk('slMrp')}; ${D19}`],
-  ['An MRP area of type storage location needs a plant and a receiving storage location, and one or more storage locations can be assigned to it', 'ok', `${lk('areaCust')}; ${D19}`],
+  ['Storage location MRP is not available in S/4HANA; MRP areas replace it, with MRP area-specific type VB for separately planned stores', 'inf', 'Only a blog by SAP read.', `${lk('slMrp')}; ${D19}`],
+  ['An MRP area of type storage location needs a plant and a receiving storage location, and one or more storage locations can be assigned to it. The customising path is Production, Material Requirements Planning, Master Data, MRP Areas, Define MRP Areas', 'ok', `${lk('areaCust')}; ${D19}`],
   ['A product with no MRP area data is planned at plant level; planning by MRP area counts only the stock in that area\'s storage locations', 'ok', `${lk('areas')}; ${D19}`],
-  ['MD04\'s Intra-Plant view shows every MRP area of a product on one screen; each MRP area is still planned on its own', 'ok', `${lk('intra')}; ${D19}`],
+  ['MD04\'s Intra-Plant view shows every MRP area of a product on one screen; each MRP area is still planned on its own', 'inf', 'Only an SAP Community blog read.', `${lk('intra')}; ${D19}`],
   ['Storage location data can be created in advance with MMSC, or automatically at the first goods receipt if customising allows it', 'ok', `${lk('slCust')}; ${D19}`],
   ['With VB or VM, planning starts when available stock falls below the reorder point, and reservations and other requirements are left out; V1 and V2 include external requirements', 'ok', `${lk('keyQ')}; ${D19}`],
-  ['Plant level MRP type ND while the MRP area is planned with VB', 'inf', 'The source write-up says to check.', 'No SAP source read for this page'],
-  ['Lot size HB replenishes to the maximum stock level', 'inf', 'No SAP page opened for this page says it.', 'No SAP source read for this page'],
+  ['Plant level MRP type ND while the MRP area is planned with VB', 'inf', 'The source write-up says to check.', NONE],
+  ['Lot size HB orders the maximum stock less the stock and the open orders', 'inf', 'A knowledge base article for Cloud Public Edition only.', `${lk('kbaHb')}; ${D30}`],
+  ['Planned delivery time is counted in calendar days; purchasing and goods receipt processing times in working days', 'ok', `${lk('sched')}. ${ERP}; ${D30}`],
+  ['A planned delivery time on the contract is normally used before the one in the product', 'ok', `${lk('sched')}. ${ERP}; ${D30}`],
+  ['Open purchase orders and firmed requisitions count as receipts when MRP compares the stock with the reorder point', 'ok', `${lk('rop')}; ${D30}`],
+  ['The stock/requirements list of a reorder point product doesn\'t project daily use', 'inf', 'SAP\'s sum has no daily use in it, but the page doesn\'t say so outright.', `${lk('rop')}; ${D30}`],
   ['In SAP Master Data Governance the change request type sets the workflow; rule-based workflow uses BRFplus decision tables; validation, final check and activation are steps; a duplicate check runs', 'ok', `${lk('mdgWf')}; ${D19}`],
+  ['New product data stays in the change request until it is activated, and one change request can hold the MRP area, storage location and valuation data', 'inf', '', NONE],
+  ['A plant-specific status can stop MRP for a product while a contract is created for it', 'inf', '', NONE],
   ['An AI feature for S/4HANA Cloud Private Edition creates and updates master data change requests from natural language and summarises them', 'ok', `${lk('mdg')}; ${D19}`],
-  ['MRP Live is MD01N, scheduled with the Schedule MRP Runs app, and creates purchase requisitions for externally procured materials', 'ok', `${lk('live')}; ${D19}`],
-  ['A goods movement sets the product\'s flag in the planning file, so the next run plans it', 'ok', `${lk('live')}; ${D19}`],
-  ['Manage Material Coverage is app F0251; F0251A is its newer version', 'ok', `${lk('mmc')}; checked 30 Dec 2026`],
-  ['The requisition carries the supplier from a single MRP-relevant source list entry, and the store as its storage location', 'inf', 'The source write-up says to check.', 'No SAP source read for this page'],
-  ['Automatic PO creation needs Automatic PO on the product and the supplier, one valid source, an approved item, complete account assignment and a linked document type; it runs in Schedule Purchasing Jobs - Advanced (F4686)', 'ok', `${lk('autoPo')}; ${D19}`],
+  ['MRP Live is MD01N, scheduled with the Schedule MRP Runs app, and creates purchase requisitions for externally procured materials', 'ok', `${lk('live')}. ${ERP}; ${D19}`],
+  ['A goods movement sets the product\'s flag in the planning file, so the next run plans it', 'ok', `${lk('live')}. ${ERP}; ${D19}`],
+  ['A change to a product\'s planning data flags it for planning too', 'inf', '', NONE],
+  ['Manage Material Coverage is app F0251; F0251A is its newer version', 'ok', `SAP Help, S/4HANA on-premise 2025, Manage Material Coverage (F0251); ${D30}`],
+  ['The requisition carries the supplier and contract from a single MRP-relevant source list entry, and the store as its storage location', 'inf', 'The source write-up says to check.', NONE],
+  ['Automatic PO creation needs Automatic PO on the product and the supplier, one valid source, an approved item, complete account assignment and a linked document type; it runs in Schedule Purchasing Jobs - Advanced (F4686), and ME59N is the classic transaction', 'ok', `${lk('autoPo')}; ${D19}`],
+  ['The source can come from a source list, an outline agreement, an info record or a quota arrangement', 'ok', `${lk('autoPo')}; ${D19}`],
   ['The job groups items by purchasing organisation, supplier and purchasing group, and sets the requisition to Follow-On Document Created', 'ok', `${lk('autoPo')}; ${D19}`],
-  ['An MRP requisition for a stocked product goes through with no approval step under A$10,000 with one valid source', 'inf', 'Tavrell\'s workflow design.', 'No SAP source'],
+  ['An order past the contract\'s target quantity or end date stops, so the job creates no PO', 'inf', 'Whether SAP warns or stops is a setting.', NONE],
+  ['A workflow can tell an MRP requisition with a contract from any other, and let it through with no approval step', 'inf', 'It may need Tavrell\'s own code.', NONE],
   ['A stock transfer reservation from the plant to an MRP area (option B)', 'inf', 'Not checked on the current release.', `${lk('transfer')}; ${D19}`],
-  ['Reorder point = safety stock + average daily requirements × replenishment lead time; automatic reorder point planning calculates both in the forecast run', 'ok', `${lk('forecast')}; ${D19}`],
+  ['Reorder point = safety stock + average daily requirements × replenishment lead time; automatic reorder point planning calculates both in the forecast run, and safety stock uses the service level and the mean absolute deviation of past use', 'ok', `${lk('forecast')}; ${D19}`],
+  ['Demand-driven replenishment works out reorder points and maximum stock from average daily use, lead time and variability', 'ok', `${lk('ddr')}; ${D30}`],
+  ['SAP keeps change records that a monthly list can read', 'inf', '', NONE],
+  ['A seasonal forecast model on VM or V2 learns a pattern from past years', 'inf', '', NONE],
+  ['A contract can be approved by workflow, and a change to its price, quantity or end date starts the approval again', 'inf', '', NONE],
+  ['A contract item can be limited to one plant', 'inf', '', NONE],
+  ['A late order still counts as supply, so MRP proposes nothing new and a shortage stays hidden', 'inf', 'The sum is SAP\'s; the conclusion is ours.', `${lk('rop')}; ${D30}`],
+  ['A stock item carries no cost centre, so the workflow has to find its approvers another way', 'inf', '', NONE],
+  ['Changing an MRP requisition by hand can be recognised, and can start an approval', 'inf', '', NONE],
+  ['A requisition without the store is planned at plant level, outside the lab\'s MRP area', 'inf', '', NONE],
+  ['The receipt screen offers the open quantity, and a part delivery leaves the rest open', 'inf', '', NONE],
+  ['An invoice for more than was received posts, blocked for payment', 'inf', '', NONE],
+  ['A product of type ROH plans the same way as one kept as operating supplies', 'inf', '', NONE],
+  ['The same loop works without MRP areas, with VB at plant level', 'inf', '', NONE],
+  ['A goods receipt with a cost centre posts to consumption; one without posts to stock, and a price difference on the invoice goes to the stock value', 'inf', '', NONE],
+  ['Delivery Completed on the PO item takes the missing packs out of what MRP expects', 'inf', '', NONE],
+  ['A return posted against the PO opens its quantity again, so MRP counts the packs as on their way', 'inf', '', NONE],
+  ['Self-billing is switched on for the supplier, and one product can be taken out of it', 'inf', '', NONE],
   ['Joule Studio\'s agent builder lets business and IT users build custom agents that invoke APIs, grounded in business data; it needs AI Units', 'ok', `${lk('studio')}; ${D19}`],
-  ['The classic edition agent builder is free as a promotion until December 2026, then a premium AI feature', 'ok', `${lk('classic')}; ${D19}`],
+  ['The classic edition agent builder was free as a promotion until December 2026, then a premium AI feature', 'ok', `${lk('classic')}; ${D19}`],
   ['SAP\'s Q1 to Q3 2026 AI release highlights describe no agent that checks a store\'s reorder point against its use', 'ok', `${lk('q1')}; ${lk('q2')}; ${lk('q3')}; ${D30}`],
   ['The Q3 2026 highlights name a Purchase Requisition Creation Agent (free text or documents into purchase carts) and an Inventory Investment Allocation Agent (stock targets), both in a phased release with no S/4HANA edition given', 'ok', `${lk('q3')}; ${D30}`],
   ['Q2 2026 lists Joule Work approvals, multi-system S/4HANA Cloud Private Edition and the new Joule Studio in Early Adopter Care; Q3 says general availability of Joule Studio is under way in phases', 'ok', `${lk('q2')}; ${lk('q3')}; ${D30}`],
   ['SAP IBP explains recommended safety stock and reorder points for MRO stock in plain language (general availability, Q1 2026)', 'ok', `${lk('q1')}; ${D19}`],
-  ['The Store Replenishment Agent, its signals, thresholds and approvals', 'inf', 'Design only, not built.', 'No SAP source'],
-  ['Post Goods Receipt for Purchasing Document is F0843; Manage Purchase Orders is F0842A', 'ok', 'Fiori apps reference library, listed for S/4HANA 2025 FPS01 on-premise; checked 28 Nov 2026']
+  ['The Store Replenishment Agent can read what it needs and show its proposals in Joule', 'inf', 'Design only, not built.', 'No SAP source'],
+  ['Post Goods Receipt for Purchasing Document is F0843; Manage Purchase Orders is F0842A', 'ok', 'Fiori apps reference library, listed for S/4HANA 2025 FPS01 on-premise; checked 28 Nov 2026'],
+  ['Manage Purchase Contracts is F1600A', 'ok', 'SAP Help, S/4HANA on-premise 2025 FPS02; checked 2 Dec 2026']
 ];
+
+const WAYS_IN = [
+  ['Setting it up', [
+    ['A product created, extended or mass-changed without a change request', 'Only the master data team has the right to do it', 'The MRP controller reads a monthly list of changed reorder points, maximums, sources, plant status, and Automatic PO and self-billing settings, from SAP\'s change records', 'both'],
+    ['The plant status lifted before the list is complete', 'The second person who checks that change request', 'If it slips through, an order with no source or no flag waits for the buyer. A missing data sheet would not stop anything', 'set'],
+    ['Free text typed although the product exists', 'The product group has a contract, so the framework\'s Dodged free text step sends it to procurement first, then to the team leader', 'Missed if the lab picks the wrong product group. The monthly reports are the second net', 'both'],
+    ['A wrong number: a maximum of 300 for 30', 'The second person in master data', `If it slips through, ${300 - D.after} packs is over 10,000 AUD and stops for approval. An order for a maximum of 250 is not, and goes out`, 'set'],
+    ['The data sheet changes, or the chemical is bought for another store', 'The safety team, from the chemical register', 'Nothing in this set-up stops the next order. The safety team asks master data to set the plant status', 'both']]],
+  ['Ordering', [
+    ['An MRP requisition changed by hand before the job runs', 'The normal approval workflow: only an unchanged MRP requisition goes through without a step', 'Otherwise 19 could become 190 packs, still under 10,000 AUD, with nobody looking', 'both'],
+    ['A person raises a requisition for this product', 'The normal approval workflow, whatever the source', `MRP counts it only if it names store ${T.slLab}. Without the store, MRP orders the same packs again`, 'both'],
+    ['A person raises a PO with no requisition', 'The approver for its value, never the person who raised it', 'With no approval on record it is on the monthly report of POs with no approval', 'set'],
+    ['Someone starts MRP by hand in the day', 'The same rules as the nightly run', 'An open requisition or order counts, so the same packs aren\'t ordered twice', 'both'],
+    ['A PO changed after it went out', 'It goes back for approval when its value rises by more than 10%', 'A smaller rise goes through, and the invoice match doesn\'t see it', 'set'],
+    ['The contract\'s price, quantity or end date changes', 'The cost centre manager approves the contract again', 'A wrong price would agree on the PO, the receipt and the invoice, so this is the only place to catch it', 'both'],
+    ['Another plant orders on this contract', `The contract item is for plant ${T.plant} only`, `${T.plant2Txt} needs its own item, and its own manager's approval`, 'both'],
+    ['The source list changes to another supplier', 'The second person in master data. With no contract behind it: the buyer, then the normal workflow', 'With another approved contract it goes through, and the monthly list shows the change', 'set'],
+    ['Small orders add up over the year', `The contract's target of ${K.target} packs`, 'The agent, or the contracts officer\'s monthly look, warns before it is used up', 'both'],
+    ['The job or the MRP run doesn\'t run', 'The buyer reads the job\'s result each morning, the MRP controller the run\'s', 'A whole day without a run costs about two packs', 'set']]],
+  ['Receiving and using', [
+    ['Delivered straight to the lab, with no receipt', 'The order turns up on the overdue list, and the lab has the docket', 'Until the plant store counts and posts it, MRP thinks the packs are still coming and the invoice is blocked', 'both'],
+    ['Received into the maintenance store by mistake', 'The lab checks the delivery against the docket the same day', 'The PO is closed and the lab still looks empty, so MRP would order again. A transfer posting puts it right', 'both'],
+    ['A receipt posted for packs that never came', `A count every quarter by someone from finance, who neither receives nor uses the packs`, 'The store that posts the receipt also confirms the quantity on a blocked invoice, so it can\'t be the one that counts', 'set'],
+    ['Packs taken without a goods issue', 'The same count, and the agent\'s watch on stock that never moves', `Until then MRP thinks the shelf is full. Differences go to ${T.glDiff} ${T.glDiffTxt}, and the cost centre manager approves them`, 'both'],
+    ['Stock entered without a PO', 'Only the plant store may, and the cost centre manager approves it', 'The same count finds what was missed', 'set'],
+    ['Packs sent back after the receipt', 'The plant store posts the return against the PO', 'The packs may show as open on the PO again, so MRP waits for them. If Quellbrook sends a credit memo and no new packs, the buyer sets Delivery Completed', 'both'],
+    ['Old packs', 'The lab uses the oldest first and reads the date on the pack', 'Tavrell keeps no batches for this product, so the system doesn\'t know the date', 'both']]],
+  ['Paying', [
+    ['Billed for more packs than were received', 'Tavrell allows no difference in quantity: the invoice is blocked', 'An AP team lead releases it once the missing packs or a credit memo are in', 'both'],
+    ['An invoice with no PO', 'The cost centre manager approves it up to 10,000 AUD, the next level up above that, and it is recorded as a breach', `The plant store counts the packs in, or MRP doesn't know they are there. See the ${FWP('procurement framework')}`, 'set']]]
+];
+const WAY_LABEL = {set:SET, both:`${SET} ${INF}`};
 
 function stage4HTML(){
   const gap = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`;
-  return `${lead(4, STAGES[3].t, `The loop closes when the packs are received into the lab's storage location, which lifts the store back above its reorder point. The invoice and payment are the same as on the <a href="lean-services-catalog.html#stage5">catalog page</a>, so this stage only shows what is different for stock.`)}
+  return `${lead(4, STAGES[3].t, `The loop closes when the packs are received into the lab's storage location, which lifts the store back above its reorder point. The invoice and payment follow the ${CAT(5, 'catalog page')}, so this stage only shows what is different for stock. Then it lists every other way a case can start, and what checks it.`)}
     <div class="sc-apps">${appChip('F0843')}</div>
   </section>
-  ${playerHTML(KEY, ['Received to the cost centre', '', 'The shelf fills, the system stays empty'], ['Received into the lab store', 'acc', '1 receipt, stock back to maximum'])}
+  ${playerHTML(KEY, ['Received to the cost centre', '', 'The shelf fills, the system stays empty'], ['Received into the lab store', 'acc', '1 receipt, store above its reorder point'])}
   <section class="panel">
     <h3>Hand-off to the catalog page</h3>
     <ol class="j-list" style="margin-top:6px">
       <li>The PO goes to Quellbrook through the agreed output channel, for example email. ${INF}</li>
-      <li>Quellbrook delivers to the plant's dock, labelled for the lab. The goods receipt is posted against PO ${D.po} straight into storage location ${T.slLab} (material document ${D.gr}). ${INF} for the posting into the store; the app ID is ${OK}</li>
-      <li>The lab is back at ${pk(P.max)}, above its reorder point, so the next MRP run creates nothing for it. ${INF}</li>
-      <li><b>Supplier invoice:</b> follow the catalog page's <a href="lean-services-catalog.html#stage5">stage 5</a>. The one difference: the invoice is matched to the PO price and the goods receipt quantity, not to a service entry sheet. ${INF}</li>
-      <li><b>Payment:</b> follow the catalog page's <a href="lean-services-catalog.html#stage6">stage 6</a>. Quellbrook's terms in the Tavrell design are 2% 10 days, net 30.</li>
+      <li>Quellbrook delivers to the plant's dock, labelled for the lab. The plant store counts, and posts the goods receipt against PO ${D.po} straight into storage location ${T.slLab} (material document ${D.gr}). ${SET} ${INF}</li>
+      <li>The lab holds about ${pk(AFTER_GR)}, above its reorder point, so the next MRP run creates nothing for it. ${INF}</li>
+      <li><b>Supplier invoice:</b> accounts payable follows the catalog page's ${CAT(5, 'stage 5')}, and matches it to the PO price and the packs received. ${INF}</li>
+      <li><b>Payment:</b> follow the catalog page's ${CAT(6, 'stage 6')}. Quellbrook's terms are 2% 10 days, net 30, so this order is worth ${fn(PO_VALUE * 0.02)} AUD less, before GST, if the invoice is matched in time. ${SET}</li>
     </ol>
-    <p style="margin-top:8px;font-size:.88rem">One honest limit: the reorder point only works if every issue from the store is posted. Stock that walks off the shelf without a goods issue makes MRP think the lab is full. ${INF}</p>
+    ${tbl(['What differs', 'A service on the catalog page', 'Stock here', 'Status'],
+      r4('What confirms it', 'A service entry sheet, accepted by the requester', 'A goods receipt, posted by the plant store', SET) +
+      r4('Where the cost lands', 'On the cost centre, when the service is accepted', `In stock first, ${T.glStock} ${T.glStockTxt}. On the cost centre, ${T.glUse} ${T.glUseTxt}, when the lab takes the packs`, `${SET} ${INF}`) +
+      r4('A price difference', 'On the cost centre', 'In the stock value, while there is enough stock to carry it', INF) +
+      r4('A quantity difference', 'The requester', 'The plant store, which counted the packs', SET) +
+      r4('Self-billing', 'None', `Tavrell pays Quellbrook's bulk chemicals without an invoice. That setting sits on the supplier, so this product has to be taken out of it, or the same packs could be paid twice. The readiness list checks it`, `${SET} ${INF}`))}
+  </section>
+  <section class="panel">
+    <h3>When the delivery is late, short or billed in full</h3>
+    ${mute(`An ordinary bad day: ${BAD.got} of the ${PR_QTY} packs arrive, two days late, and the invoice is for ${PR_QTY}.`)}
+    ${tbl(['What happens', 'Who acts', 'What they do', 'Status'],
+      r4(`${D.delDate}: nothing arrives`, 'MRP controller, then the buyer', `The ${ON_ARRIVAL} packs left last less than two days. MRP says nothing, because the ${PR_QTY} still count as on their way. The controller sees the order on the overdue list, and the buyer calls Quellbrook`, `${SET} ${INF}`) +
+      r4(`${BAD.out}: the lab runs out`, 'Lab supervisor', 'Borrows from Riverbend and writes it down, because Riverbend doesn\'t hold this reagent in stock in SAP. Safety stock covers one or two bad days, not a late and short delivery', SET) +
+      r4(`${BAD.date}: ${BAD.got} packs arrive`, 'Plant store', `Counts them and overwrites the ${PR_QTY} the screen offers. ${PR_QTY - BAD.got} stay open on the PO`, `${SET} ${INF}`) +
+      r4(`The ${PR_QTY - BAD.got} aren't coming`, 'Buyer', 'Sets Delivery Completed on the PO item. Otherwise MRP waits for packs that never arrive and orders too late', INF) +
+      r4(`The invoice is for ${PR_QTY}`, 'Accounts payable, the plant store, then an AP team lead', `The invoice posts, blocked for quantity. The store confirms the count, and Quellbrook sends the ${PR_QTY - BAD.got} packs or a credit memo. Then an AP team lead, not the officer who posted it, releases the block. Nobody changes the receipt to fit the invoice`, `${SET} ${INF}`) +
+      r4('Some packs are damaged', 'Plant store', 'Refuses them at the dock, and counts only the good ones', SET) +
+      r4('It happens again', 'The agent, or the MRP controller without it', 'Compares real delivery times with the planned one (stage 3)', SET))}
+  </section>
+  <section class="panel">
+    <h3>Every other way in, and what checks it</h3>
+    ${mute('The player shows one way: MRP orders, and the plant store receives. Each control above misses the cases that start somewhere else. This is what catches them, and what still gets through.')}
+    ${WAYS_IN.map(([t, rows]) => `<h4 style="margin-top:12px">${esc(t)}</h4>${tbl(['Way in', 'What checks it', 'What to know', 'Status'], rows.map(([a, b, c, l]) => r4(a, esc(b), c.includes('<a ') ? c : esc(c), WAY_LABEL[l])).join(''))}`).join('')}
   </section>
   <section class="panel">
     <h3>Common design gaps</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">None of the set-up above is hard to build. What goes wrong is the small decisions around it. Each of these quietly stops the loop. Patterns from experience, ${INF}, except where a row says otherwise.</p>
+    ${mute('None of the set-up above is hard to build. What goes wrong is the small decisions around it. Each of these quietly stops the loop. They are patterns from experience, not from SAP.')}
     ${tbl(['Gap', 'What happens', 'What the design does about it'],
-      gap('Store stock expensed on receipt', 'Goods are received straight to a cost centre, so the system holds no store stock and MRP has nothing to plan. A goods receipt with a cost centre posts to consumption, not stock.', 'Store products are stock items in an MRP area (stages 1 and 2); only true one-off buys go to a cost centre') +
-      gap('Reorder points set once and never reviewed', 'Numbers chosen at go-live drift away from real use, and stores run out or overstock', 'The consumption watch proposes changes from 90 days of use, with a person approving each one') +
-      gap('Issues not posted', 'Stock leaves the shelf but nobody records it, so the system thinks the shelf is full and never reorders', 'Issuing is made quick at the store (scan or one tap), and the agent flags stores whose stock never moves') +
+      gap('Store stock expensed on receipt', 'Goods are received straight to a cost centre, so the system holds no store stock and MRP has nothing to plan', 'Store products are stock items in an MRP area (stages 1 and 2); only true one-off buys go to a cost centre') +
+      gap('Reorder points set once and never reviewed', 'Numbers chosen at go-live drift away from real use and real delivery times, and stores run out or overstock', 'The consumption watch proposes changes from 90 days of data, with a person approving each one') +
+      gap('Issues not posted', 'Stock leaves the shelf but nobody records it, so the system thinks the shelf is full and never reorders', 'Posting an issue has to be quick at the shelf, for example by scanning. A count every quarter finds the rest') +
       gap('Automatic PO flag missing', 'The flag is missing on the product or the supplier, so every requisition waits for the buyer', 'The flags are on the readiness list, and the agent reports requisitions sitting unconverted') +
-      gap('Source lists not kept up to date', 'Contracts change but the source list doesn\'t, so the job finds no single valid source and stops (SAP-confirmed in stage 2)', 'A contract change updates the source list in the same task, and the agent lists products with no valid source') +
+      gap('Source lists not kept up to date', 'A contract is renewed but the source list isn\'t, so the job finds no single valid source and stops', 'Renewing a contract includes the source list, and the agent lists products with no valid source') +
       gap('People working around the design', 'People order outside the process because nobody explained why it works the way it does', 'Training explains the reason behind each step, not only the clicks, and workarounds are treated as design feedback'))}
-    <p style="margin-top:8px;font-size:.88rem">The system does exactly what it is set up to do. Most of these gaps are set-up and habits, not software faults.</p>
-    <p style="margin-top:8px;font-size:.88rem">A small business with one site can run the same loop without MRP areas: VB at plant level, one store, Automatic PO on its main supplier, and a monthly look at the numbers in place of the agent. ${INF}</p>
+    ${small('The system does exactly what it is set up to do. Most of these gaps are set-up and habits, not software faults.')}
+    ${small(`A small business with one site on SAP can run the same loop without MRP areas: VB at plant level, one store, Automatic PO on its main supplier, and a monthly look at the numbers in place of the agent. ${INF}`)}
   </section>
   <section class="panel">
     <h3>Evidence behind this page</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Every claim the page makes about SAP, with its label and where and when it was checked. Checked 19 Dec 2026 unless a row says otherwise.</p>
+    ${mute('The claims the page makes about SAP, with their labels and where and when each was checked. Tavrell\'s own rules are design choices, so they carry no evidence label.')}
     ${tbl(['Claim', 'Label', 'Source'], EVIDENCE.map(e => { const [c, l] = e, more = e.length === 4 ? e[2] : '', s = e[e.length - 1]; return `<tr><td>${esc(c)}</td><td>${l === 'ok' ? OK : INF}${more ? ` ${esc(more)}` : ''}</td><td>${s}</td></tr>`; }).join(''))}
   </section>`;
 }

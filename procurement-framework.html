@@ -683,7 +683,7 @@ const RULES = [
     based:`SAP blog, ${lk('precond', 'custom workflow preconditions')} (BAdIs ${mono('SWF_WORKFLOW_CONDITION_DEF')}, ${mono('SWF_WORKFLOW_CONDITION_EVAL')})`, basedSb:'Common practice',
     ev:`${INF}. The blog is about S/4HANA Cloud and dates from 2019`},
   {id:'FR-REPORTS', name:'Spend reports', phase:3, by:'Reports',
-    what:'SAP\'s Off-Contract Spend, Contract Leakage, Purchase Requisition Item Types and Non-Managed Spend, plus two of Tavrell\'s own: invoices dated before their PO, and the breach log',
+    what:'SAP\'s Off-Contract Spend, Contract Leakage, Purchase Requisition Item Types and Non-Managed Spend, plus three of Tavrell\'s own: invoices dated before their PO, POs with no approval on record, and the breach log',
     whatSb:'Bills with no order behind them, and bills dated before their order',
     ent:'Monthly review by procurement. Bills that never have a PO are taken out of Non-Managed Spend first', sb:'A monthly look',
     based:`${lk('analytics', '"Using Analytical Apps"')} (SAP Learning; app names only, Fiori app IDs not checked)`, basedSb:'Common practice',
@@ -694,7 +694,7 @@ const COVER = [
   ['Asked through the intake agent', 'Every rule marked Agent, then approval', 'The buyer checks the source of supply again before the PO goes out', SET],
   ['Typed in the Fiori app', 'Approval, the Dodged free text step and the monthly reports', 'None of the agent\'s rules. The approver asks for the quote, the paperwork and the declaration. If the approver doesn\'t, the buyer asks before creating the PO', SET],
   ['Created from a maintenance order', `The planner enters the contract, or the quoted price and supplier, on each line. Then the Dodged free text step, approval, where the approver adds the order up first (${lk('order', 'work order walkthrough')}), and the monthly reports`, 'None of the agent\'s rules. The planner checks quotes, insurance and SWMS when planning the job', SET],
-  ['Created by MRP', `The product, its supplier and its reorder point were requested, checked and set up once (${lk('stock', 'stock to purchase order walkthrough')})`, 'With one valid source and a value under A$10,000 excluding GST, there is no approval step', INF],
+  ['Created by MRP', `The product, its supplier and its reorder point were requested, checked and set up once (${lk('stock', 'stock to purchase order walkthrough')})`, 'No approval step, when a contract that its approver has signed off is the one source and the item is under A$10,000 excluding GST. From A$10,000 it takes the normal approval. With no contract behind it, or once changed by hand, the buyer looks first, then the normal approval', `${SET} ${INF} for how SAP recognises it`],
   ['Changed after Create', 'Approval may start again', 'The framework check note still shows the old answers. Whoever changes the requisition adds a line to the note, and the approver compares the value and the supplier', INF],
   ['A bill that never has a PO: utilities, rates, insurance, fuel, travel, statutory fees', 'The cost centre manager approves it as a non-PO invoice, or the next level up when it is over their limit', 'Not a breach. No other kind of bill is on the list', `${SET} ${INF} for the approval step`],
   ['An emergency: safety or the water supply is at risk', 'Nothing beforehand: the contractor is called first', 'The retrospective path, recorded as an emergency and not as a breach. Nobody back-dates a PO. The invoice is charged to the maintenance order, so the cost stays with the asset', `${SET} ${INF} for the charging`]
