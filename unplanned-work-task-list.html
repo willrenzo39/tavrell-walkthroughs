@@ -495,19 +495,23 @@ const T = {
   cc:'1200 Tavrell Water Pty Ltd', plant:'1201 Northgate Treatment Plant', who:'Maintenance planner, Northgate',
   wc:'MECH-NTH', wcTxt:'Northgate mechanical', plg:'N01',
   eq:'10004219', eqTxt:'Raw water intake screen IS-02', fl:'1201-NTH-PS02',
-  oldOrder:'4100198', oldDate:'14 Nov 2026', ot:'TW01', otTxt:'Corrective maintenance',
+  oldOrder:'4100198', oldDate:'13 Nov 2026', ot:'TW01', otTxt:'Corrective maintenance',
   tl:'TW-IS01', tlc:'1', tlType:'A', tlTxt:'Clear intake screen after storm', keyDate:'14 Dec 2026',
   op10:'Isolate screen and inspect', op10Key:'PM01', op20:'Services', op20Key:'PM02',
-  req:'10003127', reqDate:'20 Feb 2027', reqTxt:'Intake screen IS-02 blocked after last night\'s storm',
-  order:'4100318', orderDate:'20 Feb 2027', workDate:'22 Feb 2027',
-  po:'4500018305', ses:'1000004612', gr:'5000017811',
-  inv:'CV-11873', invNet:6090, invGst:609, invGross:6699
+  req:'10003127', reqDate:'19 Feb 2027', reqTxt:'Intake screen IS-02 blocked after storm',
+  order:'4100318', orderDate:'19 Feb 2027', workDate:'22 Feb 2027', winTo:'26 Feb 2027',
+  kostl:'1200-MNT01', approver:'Team leader, Northgate maintenance', gl:'610000', glTxt:'Repairs and maintenance',
+  po:'4500018305', ses:'1000004339', sesGr:'5000017632', gr:'5000017633',
+  inv:'CV-11873', invNet:6090, invGst:609, invGross:6699, invDate:'22 Feb 2027', due:'24 Mar 2027', payRun:'23 Mar 2027', teco:'24 Feb 2027', clsd:'24 Mar 2027'
 };
 const K = {sup:'100074', supTxt:'Coalstone Vac Services Pty Ltd', oa:'TWC-0262', oaTxt:'Storm response, intake screens',
-  from:'1 Jul 2026', to:'30 Jun 2028', pg:'F02', mg:'SRV-WAST', mgTxt:'Waste and debris removal services', gl:'613000', glTxt:'Waste removal'};
-const CO = {item:'10', mat:'SV-40081', txt:'Intake screen clear-out call-out, per event', qty:1, unit:'EA', price:1850, pr:'10045181'};
-const LIM = {item:'20', txt:'Storm debris removal and disposal', exp:3400, limit:7500, pr:'10045182', actual:2960};
-const PN = {item:'30', mat:'NS-70412', txt:'Intake screen mesh panel, 316 stainless, 1200 x 600', qty:2, unit:'EA', price:640, pr:'10045183'};
+  type:'value contract', target:90000, from:'1 Jul 2026', to:'30 Jun 2028', porg:'P110', pg:'M01', mg:'SRV-WAST', mgTxt:'Waste and debris removal services'};
+const CO = {item:'10', mat:'SV-40081', txt:'Intake screen clear-out, per event', qty:1, unit:'EA', price:1850, pr:'10045181'};
+const RATES = [{item:'20', mat:'SV-40082', txt:'Vac truck and crew, per hour', qty:8, unit:'H', price:285},
+  {item:'40', mat:'SV-40083', txt:'Storm debris disposal, per tonne', qty:8, unit:'TO', price:85}];
+const LIM = {item:'20', txt:'Storm debris removal and disposal', exp:3400, limit:6000, pr:'10045182', actual:RATES.reduce((a, r) => a + r.qty * r.price, 0)};
+const LAB = {act:'MECH', hours:3, rate:110};
+const PN = {item:'30', mat:'NS-70412', txt:'Mesh panel, 316 stainless, 1200 x 600', qty:2, unit:'EA', price:640, pr:'10045183'};
 const FT = {txt:'Mesh panel stainless as per quote', qty:2, unit:'EA', price:720};
 
 const APP = {
@@ -515,16 +519,16 @@ const APP = {
   W0017:{n:'Change Maintenance Order', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. Its Operation Data tab has Create Task List.'},
   W0021:{n:'Change Task List', note:'Web Dynpro app on the SAP Web UI for Plant Maintenance. Lean services and non-stock components can be added to task list operations as of S/4HANA 2022.'},
   F5241:{n:'Manage Maintenance Orders', note:'The newer Fiori app for planning maintenance orders, named on stage 2 as the alternative to W0017. Its screen is not drawn on this page.',
-    chk:'App ID checked on learning.sap.com ("Planning, Approval and Preparation"), 9 Dec 2026'},
+    inf:1, chk:'SAP Learning says F5241 (9 Dec 2026), SAP Help says F5421 (1 Jan 2027). Not looked up in the Fiori apps reference library.'},
   F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 4: where the approver approves the three requisitions.'},
   F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 4: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
     chk:'App ID checked on learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), 9 Dec 2026'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 4: the PO the job created, and its Output Preview.'},
-  F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stage 5: the call-out and the limit recorded on one entry sheet.'},
-  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 5: the panels received against the PO.', chk:'App ID from the title of SAP KBA 2381460, checked 9 Dec 2026'},
+  F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stage 5: the call-out and the debris work recorded on one entry sheet.'},
+  F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 5: the panels received against the PO.', inf:1, chk:'App ID from the title of SAP KBA 2381460 only, checked 9 Dec 2026'},
   F0770:{n:'Manage Automatic Payments', note:'Stage 6: the payment run that pays Coalstone.'}
 };
-const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk || 'Checked on help.sap.com or in the Fiori apps reference library, S/4HANA 2025 FPS02 on-premise, 29 Nov to 1 Dec 2026')}">ID checked</span></span>`;
+const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip ${APP[id].inf ? 'watch' : 'good'}" title="${esc(APP[id].chk || 'Checked on help.sap.com or in the Fiori apps reference library, S/4HANA 2025 FPS02 on-premise, 29 Nov to 1 Dec 2026')}">${APP[id].inf ? 'ID not confirmed' : 'ID checked'}</span></span>`;
 
 const STAGES = [
   {t:'Turn last storm\'s order into a task list', who:'Maintenance planner'},
@@ -693,10 +697,10 @@ const ops = (sel, btns) => ({t:'Operations (2)', btns, table:{cols:opCols, rows:
 const OLD_LT = `Ring ${K.supTxt.replace(' Pty Ltd', '')} for the vac truck: call-out, then debris removal and disposal as quoted. Mesh panels as per quote.`;
 const oldHead = {t:`Maintenance Order ${T.oldOrder}`, sub:`${T.ot} ${T.otTxt} · ${T.eqTxt} · Functional location ${T.fl} · Created ${T.oldDate}`, btns:['Save', 'Check Entries']};
 const oldWo = (secs, extra) => Object.assign({v:'op', title:`Change ${T.otTxt}: ${T.oldOrder}`, head:oldHead, tabs:WO_TABS, tab:3, secs}, extra);
-const tlHead = {t:`Task List ${T.tlType}/${T.tl}/${T.tlc}`, sub:`${T.tlTxt} · Group ${T.tl} · Counter ${T.tlc} · Planning plant 1201 · Key date ${T.keyDate}`, btns:['Save', 'Check Entries']};
+const tlHead = {t:`Task List ${T.tlType}/${T.tl}/${T.tlc}`, sub:`${T.tlTxt} · Group ${T.tl} · Counter ${T.tlc} · Planning plant 1201 · Status released · Key date ${T.keyDate}`, btns:['Save', 'Check Entries']};
 const tl = (secs, extra) => Object.assign({v:'op', title:'Change General Maintenance Task List', head:tlHead, tabs:TL_TABS, tab:1, secs}, extra);
 const det = (tab, n) => `Details: operation 0020 ${T.op20} · ${tab}${n === undefined ? '' : ` (${n})`}`;
-const compCols = ['Component', 'Description', 'Qty', 'Price', 'Contract'];
+const compCols = ['Material', 'Description', 'Qty', 'Price', 'Contract'];
 const ftRow = s => ['', {v:FT.txt, s}, {v:`${FT.qty} ${FT.unit}`, s}, {v:`${fn(FT.price)} AUD`, s:'guess'}, {v:'none', s:'guess'}];
 const pnOrdRow = [{v:PN.mat, s:'cat'}, {v:PN.txt, s:'cat'}, {v:`${PN.qty} ${PN.unit}`, s:'cat'}, {v:'', s:'guess'}, {v:'', s:'guess'}];
 const svCols = ['Service', 'Item category', 'Qty', 'Price or limit', 'Contract'];
@@ -704,45 +708,45 @@ const coOrdRow = priced => [{v:`${CO.mat} ${CO.txt}`, s:'cat'}, {v:'Non-stock it
   priced ? {v:`${fn(CO.price)} AUD`, s:'cat'} : {v:'0.00 AUD', s:'guess'}, priced ? {v:`${K.oa} / ${CO.item}`, s:'typed'} : {v:'', s:'guess'}];
 const limRowS = s => [{v:LIM.txt, s}, {v:'Enhanced Limit (E)', s}, {v:'1 AU', s}, {v:`Limit ${fn(LIM.limit)} AUD`, s}, ''];
 const tlSvCols = ['Product', 'Description', 'Item category', 'Qty', 'Price or limit'];
-const tlCompCols = ['Component', 'Description', 'Qty'];
+const tlCompCols = ['Material', 'Description', 'Qty'];
 const coTlRow = s => [{v:CO.mat, s:'cat'}, {v:CO.txt, s:'cat'}, {v:'Non-stock item', s:'cat'}, {v:`${CO.qty} ${CO.unit}`, s}, {v:'0.00 AUD', s:'cat'}];
 const limTlRow = s => [{v:'', s}, ...limRowS(s).slice(0, 4)];
 const pnTlRow = qs => [{v:PN.mat, s:'cat'}, {v:PN.txt, s:'cat'}, {v:`${PN.qty} ${PN.unit}`, s:qs}];
 const svVH = {t:'Service product (product type group 2) · plant 1201 · "*intake screen*"', items:[[CO.mat, CO.txt]], sel:[0]};
 const matVH = {t:'Material (non-stock) · plant 1201 · "*mesh panel*"', items:[[PN.mat, PN.txt]], sel:[0]};
 const oaVH = (mat, item, txt) => ({t:`Outline agreement for ${mat} · plant 1201`, items:[[`${K.oa} / ${item}`, `${K.supTxt} · ${txt}`]], sel:[0]});
-const NEW_LT = `Clear storm debris from intake screen IS-02, inspect the mesh and replace damaged panels. The contractor's lines are on Services and Components; the contract is entered on each order.`;
+const NEW_LT = `Clear storm debris from intake screen IS-02, inspect the mesh and replace damaged panels. The contractor's lines are on Services and Materials; the contract is entered on each order.`;
 
 const S1 = {
   b:[
     oldWo([ops(1), {t:det('Operation Details'), fields:[fld('Long text', OLD_LT, 'typed')]}], {hit:'s1f0',
       cap:`Order ${T.oldOrder}, last November's storm, built by hand in Change Maintenance Order. The contractor is named only in the long text of operation 0020, with no price anyone can buy against.`}),
-    oldWo([ops(1), {t:det('Components', 1), table:{cols:compCols, rows:[ftRow('typed')]}}], {hit:'s1r0', bad:1, chip:'No contract, no supplier: off the framework',
-      cap:`The panels went on as a free-text component: a typed description and the quote's price, ${fn(FT.price)} AUD each. No material, no contract and no supplier, so its requisition reached the buyer's worklist with no source.`}),
-    oldWo([ops(1), {t:det('Services', 0), empty:'No services. The contractor work is only in the long text.'}], {hit:'Save', chip:`Order ${T.oldOrder} saved. Nothing on it can be reused`,
-      cap:'Nothing on the order is reusable as it stands. When the next storm comes, the planner starts from a blank order and types the job again from memory.'})
+    oldWo([ops(1), {t:det('Materials', 1), table:{cols:compCols, rows:[ftRow('typed')]}}], {hit:'s1r0', bad:1, chip:'No contract, no supplier: off the framework',
+      cap:`The panels went on as a free-text component: a typed description and the quote's price, ${fn(FT.price)} AUD each. No material, no contract and no supplier, so its requisition reached the buyer's worklist with no source (Inferred, not tested).`}),
+    oldWo([ops(1), {t:det('Services', 0), empty:'No services. The contractor work is only in the long text.'}], {hit:'Save', chip:`Order ${T.oldOrder} saved. Nothing on it a buyer can use`,
+      cap:'Nothing on the order is a service, a contract or a price a buyer can use. Copying this order for the next storm would copy the typed texts and the old quote with it, so the planner types the job again from memory.'})
   ],
   a:[
     oldWo([ops(-1, ['Create Task List'])], {hit:'Create Task List',
-      cap:`The planner opens last storm's order ${T.oldOrder} in Change Maintenance Order. On the Operation Data tab, Create Task List copies the order's operations and long texts into a new task list that no longer depends on the order.`}),
+      cap:`The planner opens last storm's order ${T.oldOrder} in Change Maintenance Order. On the Operation Data tab, Create Task List copies the order's operations and long texts into a new task list that no longer depends on the order (documented for SAP ERP 6.0; in S/4HANA 2025: Inferred, not tested).`}),
     {v:'form', title:`Create Task List from Order ${T.oldOrder}`, items:[
       fld('Task List Type *', 'General Maintenance Task List (A)', 'cat'), fld('Task List Group *', T.tl, 'typed'), fld('Group Counter', T.tlc, 'cat'),
-      fld('Description *', T.tlTxt, 'typed'), fld('Planning Plant', '1201', 'cat'), fld('Key Date', T.keyDate, 'cat')],
+      fld('Description *', T.tlTxt, 'typed'), fld('Planning Plant', '1201', 'cat'), fld('Status', 'Released (general)', 'typed'), fld('Key Date', T.keyDate, 'cat')],
       btns:['Create', 'Cancel'], hit:'Create', type:1, chip:`Task list ${T.tlType}/${T.tl}/${T.tlc} created from order ${T.oldOrder}`,
-      cap:`A general task list (type ${T.tlType}), because it belongs to the job, not to one asset: group ${T.tl}, counter ${T.tlc}, "${T.tlTxt}".`},
-    tl([ops(1), {t:det('Components', 1), btns:['Add', 'Delete'], table:{cols:compCols, rows:[ftRow('guess')], sel:0}}], {hit:'Delete', chip:'Free-text component deleted',
-      cap:'In Change Task List the copy is all there, including the free-text panel component. Left in, it would put the same unsourced line on every future order, so the planner deletes it first.'}),
+      cap:`A general task list (type ${T.tlType}), because it belongs to the job, not to one asset: group ${T.tl}, counter ${T.tlc}, "${T.tlTxt}". The planner sets its status to released, so orders can use it.`},
+    tl([ops(1), {t:det('Materials', 1), btns:['Add', 'Delete'], table:{cols:compCols, rows:[ftRow('guess')], sel:0}}], {hit:'Delete', chip:'Free-text component deleted',
+      cap:'In Change Task List the copy is all there. Here it includes the free-text panel line (Inferred, not tested). Left in, it would put the same unsourced line on every future order, so the planner looks for it first and deletes it.'}),
     tl([{t:det('Operation Details'), fields:[fld('Long text', NEW_LT, 'typed'), fld('Was (copied from the order)', OLD_LT, 'guess')]}], {type:2, hit:'s0f0',
       cap:'The copied long text still says to ring Coalstone. The planner rewrites it to say what has to happen. Who does it, and at what price, is decided on each order.'}),
     tl([{t:det('Services', 0), btns:['Select from Structure List'], empty:'No services yet.'}], {vh:svVH, hit:'vh-OK',
-      cap:`On the Services tab the planner searches the service products and picks ${CO.mat}, the call-out. The task list gets the service only: no contract and no supplier.`}),
+      cap:`On the Services tab the planner opens the search in the Product cell of an empty row and picks ${CO.mat}, the call-out. The task list gets the service only: no contract and no supplier.`}),
     tl([{t:det('Services', 2), btns:['Select from Structure List'], table:{cols:tlSvCols, rows:[coTlRow('cat'), limTlRow('typed')]}},
-      {t:'Line 20 · limit', fields:[fld('Expected value', `${fn(LIM.exp)} AUD`, 'typed'), fld('Overall limit', `${fn(LIM.limit)} AUD`, 'typed'), fld('Material group', `${K.mg} ${K.mgTxt}`, 'typed')]}], {type:1, hit:'s0r1',
-      cap:`The call-out comes in as a non-stock item, quantity ${CO.qty}, price 0.00: who does it and at what price is decided on each order. The variable part goes on an enhanced limit line the planner types: ${LIM.txt.toLowerCase()}, expected value ${fn(LIM.exp)} AUD, overall limit ${fn(LIM.limit)} AUD.`}),
-    tl([{t:det('Components', 0), btns:['Add', 'Delete'], empty:'No components.'}], {vh:matVH, hit:'vh-OK',
-      cap:`On the Components tab the planner adds the stainless mesh panel, non-stock material ${PN.mat}. Again no contract: the price comes with the contract on the order.`}),
-    tl([{t:det('Components', 1), btns:['Add', 'Delete'], table:{cols:tlCompCols, rows:[pnTlRow('typed')]}}], {type:1, hit:'Save', chip:`Task list ${T.tlType}/${T.tl}/${T.tlc} saved`,
-      cap:`Two panels, quantity typed. Saved with service ${CO.mat}, the limit line and one component line, ${PN.mat}, and no contract anywhere. The next storm order gets all three by pulling in this task list, and the planner adds Coalstone's contract there.`})
+      {t:'Line 20 · limit', fields:[fld('Expected value', `${fn(LIM.exp)} AUD`, 'typed'), fld('Overall limit', `${fn(LIM.limit)} AUD`, 'typed'), fld('Material group', `${K.mg} ${K.mgTxt}`, 'typed'), fld('Purchasing group', K.pg, 'typed')]}], {type:1, hit:'s0r1',
+      cap:`The call-out comes in as a non-stock item, quantity ${CO.qty}, price 0.00: who does it and at what price is decided on each order. The variable part goes on an enhanced limit line the planner types: ${LIM.txt.toLowerCase()}, expected value ${fn(LIM.exp)} AUD, overall limit ${fn(LIM.limit)} AUD, from what the last storms cost. Keeping those values on a task list is Inferred, not tested; if yours refuses them, they go on the order.`}),
+    tl([{t:det('Materials', 0), btns:['Add', 'Delete'], empty:'No materials.'}], {vh:matVH, hit:'vh-OK',
+      cap:`On the Materials tab the planner adds the stainless mesh panel, non-stock material ${PN.mat}. Again no contract: the price comes with the contract on the order.`}),
+    tl([{t:det('Materials', 1), btns:['Add', 'Delete'], table:{cols:tlCompCols, rows:[pnTlRow('typed')]}}], {type:1, hit:'Save', chip:`Task list ${T.tlType}/${T.tl}/${T.tlc} saved`,
+      cap:`Two panels, quantity typed. Saved with service ${CO.mat}, the limit line and one material line, ${PN.mat}, and no contract anywhere. The next storm order gets all three by pulling in this task list, and the planner adds Coalstone's contract there.`})
   ]
 };
 
@@ -766,40 +770,40 @@ const S2 = {
       fld('Description *', T.reqTxt, 'typed'), fld('Technical Object *', `${T.eq} ${T.eqTxt}`, 'typed'), fld('Functional Location', T.fl, 'cat'),
       fld('Priority', PRIO, 'typed'), fld('Malfunction Start', T.reqDate, 'cat')],
       btns:['Submit', 'Cancel'], hit:'Submit', type:1, chip:`Maintenance request ${T.req} created`,
-      cap:`The morning after the storm, the operator finds screen IS-02 blocked and reports it in Create Maintenance Request: what is wrong, on which asset, how urgent. Request ${T.req}.`},
+      cap:`On Friday morning, after the storm, the operator finds screen IS-02 blocked. The plant runs on the second screen, so this is urgent but not an emergency. Create Maintenance Request takes what is wrong, on which asset and how urgent. Request ${T.req}.`},
     {v:'op', title:`Maintenance Request ${T.req}`, head:{t:`Maintenance Request ${T.req}`, sub:`${T.reqTxt} · Equipment ${T.eq} · Priority ${PRIO} · Reported ${T.reqDate}`, btns:['Create Order']},
       tabs:['General Information', 'Technical Object', 'Attachments'], tab:0,
       secs:[{t:'Create Order', fields:[fld('Order Type', `${T.ot} ${T.otTxt}`, 'typed'), fld('Planner Group', T.plg, 'cat'), fld('Main Work Center', `${T.wc} ${T.wcTxt}`, 'cat')]}],
       type:1, hit:'Create Order', chip:`Order ${T.order} created from request ${T.req}`,
-      cap:`The planner creates corrective order ${T.order} from the request, for the same asset. The request's priority and final due date are copied to the order.`},
+      cap:`The planner first reviews the request: right asset, right priority, and no order open for it already. Then the planner creates corrective order ${T.order} from it, for the same asset. The request's priority and final due date are copied to the order (Inferred, not tested).`},
     so(0, [{t:'General Data', fields:[fld('Order Type', `${T.ot} ${T.otTxt}`, 'cat'), fld('Equipment', `${T.eq} ${T.eqTxt}`, 'cat'), fld('Functional Location', T.fl, 'cat'),
       fld('Maintenance Request', T.req, 'cat'), fld('Planner Group', T.plg, 'cat'), fld('Main Work Center', T.wc, 'cat')]}], {hit:'Select Task List',
       cap:`Order ${T.order} opens in Change Maintenance Order. Instead of typing the job, the planner selects the standard task list for it.`}),
     so(0, [{t:'General Data', fields:[fld('Order Type', `${T.ot} ${T.otTxt}`, 'cat'), fld('Equipment', `${T.eq} ${T.eqTxt}`, 'cat'), fld('Functional Location', T.fl, 'cat')]}], {
       vh:{t:`Select Task List · General Maintenance Task List (${T.tlType}) · Group ${T.tl}`, items:[[`${T.tl} / ${T.tlc}`, `${T.tlTxt} · key date ${T.keyDate}`]], sel:[0]}, hit:'vh-OK',
-      cap:`A general task list is selected directly, by group ${T.tl} and counter ${T.tlc}. The system copies it into the order.`}),
+      cap:`A general task list is selected by group ${T.tl} and counter ${T.tlc}. The system copies it into the order, with the services and materials on its operations.`}),
     so(3, [{t:'Operations (2)', table:{cols:opCols, rows:[['0010', {v:T.op10, s:'cat'}, {v:`${T.op10Key} Internal`, s:'cat'}, {v:T.wc, s:'cat'}], ['0020', {v:T.op20, s:'cat'}, {v:`${T.op20Key} External`, s:'cat'}, {v:T.wc, s:'cat'}]], sel:1}}], {hit:'s0r1', chip:`Task list ${T.tlType}/${T.tl}/${T.tlc} copied into order ${T.order}`,
       cap:`Both operations arrive with the wording of the task list: ${T.op10.toLowerCase()} (internal), and the Services operation that holds the contractor lines.`}),
     so(3, [{t:det('Services', 2), table:{cols:svCols, rows:[coOrdRow(false), limRowS('cat')]}},
-      {t:'Line 20 · limit', fields:[fld('Expected value', `${fn(LIM.exp)} AUD`, 'cat'), fld('Overall limit', `${fn(LIM.limit)} AUD`, 'cat'), fld('Material group', `${K.mg} ${K.mgTxt}`, 'cat')]}], {hit:'s0r0',
+      {t:'Line 20 · limit', fields:[fld('Expected value', `${fn(LIM.exp)} AUD`, 'cat'), fld('Overall limit', `${fn(LIM.limit)} AUD`, 'cat'), fld('Material group', `${K.mg} ${K.mgTxt}`, 'cat'), fld('Purchasing group', K.pg, 'cat')]}], {hit:'s0r0',
       cap:`Services arrive as the task list holds them: the call-out ${CO.mat} at 0.00 with no contract, and the limit line for debris removal, expected value ${fn(LIM.exp)} AUD, overall limit ${fn(LIM.limit)} AUD. Nothing typed, and nothing priced yet.`}),
     so(3, [{t:det('Services', 2), table:{cols:svCols, rows:[coOrdRow(false), limRowS('cat')]}}], {
       vh:oaVH(CO.mat, CO.item, `${fn(CO.price)} AUD per ${CO.unit}`), hit:'vh-OK',
-      cap:`On the call-out line the planner enters the contract. The outline agreement search is narrowed to service ${CO.mat}, so it shows Coalstone's contract ${K.oa} item ${CO.item}.`}),
+      cap:`On the call-out line the planner enters the contract. The outline agreement search is narrowed to service ${CO.mat} (Inferred, not tested), so it shows Coalstone's contract ${K.oa} item ${CO.item}.`}),
     so(3, [{t:det('Services', 2), table:{cols:svCols, rows:[coOrdRow(true), limRowS('cat')]}}], {hit:'s0r0', chip:`Contract ${K.oa} item ${CO.item}: ${fn(CO.price)} AUD, supplier ${K.sup}`,
-      cap:`The contract brings the price, ${fn(CO.price)} AUD per event, and Coalstone as supplier. The limit line stays description-only, as on the task list.`}),
-    so(3, [{t:det('Components', 1), table:{cols:compCols, rows:[pnOrdRow]}}], {hit:'s0r0',
-      cap:`Components: the mesh panel ${PN.mat}, ${PN.qty} ${PN.unit}, with no price and no contract yet. Stage 3 compares two ways to price it on the order. No free-text line, because the task list has none.`}),
-    so(3, [{t:'Details: operation 0020 Services · checked by the planner', fields:[fld('Earliest start', T.workDate, 'typed'), fld('Call-out quantity', `${CO.qty} ${CO.unit}`, 'cat'),
-      fld('Panels', `${PN.qty} ${PN.unit}`, 'cat'), fld('Limit, expected value', `${fn(LIM.exp)} AUD`, 'cat'), fld('Contract on the call-out line', `${K.oa} item ${CO.item}`, 'cat')]}],
-      {type:1, hit:'Save', chip:`Order ${T.order} saved`,
-      cap:`The planner checks what the task list can't know: the date Coalstone can come, ${T.workDate}, and that one call-out and two panels fit this storm. Then saves. The panels are priced in stage 3, before release in stage 4.`})
+      cap:`The contract brings the price, ${fn(CO.price)} AUD per event, and Coalstone as supplier (Inferred, not tested). The limit line has no contract yet; it gets one just before release, in stage 4.`}),
+    so(3, [{t:det('Materials', 1), table:{cols:compCols, rows:[pnOrdRow]}}], {hit:'s0r0',
+      cap:`Materials: the mesh panel ${PN.mat}, ${PN.qty} ${PN.unit}, with no price and no contract yet. Stage 3 compares two ways to price it on the order. No free-text line, because the task list has none.`}),
+    so(3, [{t:'Details: operation 0020 Services · dates and quantities', fields:[fld('Order, basic start date', T.workDate, 'typed'), fld('Service lines, Align Requirement Date', 'Manual Requirement Date', 'typed'),
+      fld('Start and end date', `${T.workDate} to ${T.winTo}`, 'typed'), fld('Call-out quantity', `${CO.qty} ${CO.unit}`, 'cat'), fld('Panels', `${PN.qty} ${PN.unit}`, 'cat'), fld('Limit, expected value', `${fn(LIM.exp)} AUD`, 'cat')]}],
+      {type:1, hit:'Check Entries', chip:'Checked. The panels still need a price (stage 3)',
+      cap:`The planner sets what the task list can't know. Coalstone can come on Monday ${T.workDate}; both service lines get the whole week, to ${T.winTo}, because these dates become the PO period and the entry sheet only accepts work inside it. One call-out and two panels fit this storm. The order is saved once the panels are priced, in stage 3.`})
   ]
 };
 
 const CASES = [['A', 'Free-text component'], ['B', 'Contract-backed component']];
 const FT_TOTAL = FT.qty * FT.price, PN_TOTAL = PN.qty * PN.price, DRIFT = FT_TOTAL - PN_TOTAL;
-const comps = (n, rows, extra) => Object.assign({t:det('Components', n), btns:['Add', 'Delete'], table:{cols:compCols, rows}}, extra || {});
+const comps = (n, rows, extra) => Object.assign({t:det('Materials', n), btns:['Add', 'Delete'], table:{cols:compCols, rows}}, extra || {});
 const pnPricedRow = [{v:PN.mat, s:'cat'}, {v:PN.txt, s:'cat'}, {v:`${PN.qty} ${PN.unit}`, s:'cat'}, {v:`${fn(PN.price)} AUD`, s:'cat'}, {v:`${K.oa} / ${PN.item}`, s:'typed'}];
 const S3L = [
   so(3, [comps(1, [pnOrdRow], {table:{cols:compCols, rows:[pnOrdRow], sel:0}})], {hit:'Delete',
@@ -812,46 +816,47 @@ const S3L = [
 ];
 const S3A = {b:S3L, a:[
   so(3, [{t:'What the free-text line asks purchasing for (its requisition, created on release in stage 4)', fields:[fld('Short text', FT.txt, 'cat'), fld('Quantity', `${FT.qty} ${FT.unit}`, 'cat'),
-    fld('Valuation price', `${fn(FT.price)} AUD`, 'guess'), fld('Material', 'none', 'guess'), fld('Fixed supplier', 'none', 'guess'), fld('Outline agreement', 'none', 'guess')]}], {hit:'s0f5',
-    cap:`On release the free-text line becomes requisition ${PN.pr} for the panels, as the other lines do. It carries the typed text and price, and no material, supplier or contract. So it has no source of supply (Inferred, not tested).`}),
+    fld('Valuation price', `${fn(FT.price)} AUD`, 'guess'), fld('Material group', 'General maintenance', 'guess'), fld('Purchasing group', K.pg, 'typed'), fld('Material', 'none', 'guess'), fld('Fixed supplier', 'none', 'guess'), fld('Outline agreement', 'none', 'guess')]}], {hit:'s0f7',
+    cap:`On release the free-text line becomes requisition ${PN.pr} for the panels, as the other lines do. It carries the typed text and price, a guessed material group, and no material, supplier or contract. So it has no source of supply (Inferred, not tested).`}),
   {v:'lr', title:'Purchase requisitions to process', filters:[fld('Purchasing Group', K.pg, 'cat'), fld('Source of Supply', 'Not assigned', 'cat')], tbtns:['Assign Supplier'],
     table:{title:'Requisition items without a source (1)', cols:['Requisition', 'Short text', 'Quantity', 'Valuation price'],
       rows:[[PN.pr, {v:FT.txt, s:'cat'}, `${FT.qty} ${FT.unit}`, {v:`${fn(FT.price)} AUD`, s:'guess'}]], sel:0}, hit:'tc0',
-    cap:`With no source it goes to the buyer's worklist. Who supplies the panels, and at what price, is on the planner's quote, but the requisition doesn't carry it: naming the supplier is the planner's job, and the free-text line leaves it undone. So the buyer has to chase the planner for it, then assign a supplier and order at the typed price. The job waits for that step (Inferred, not tested).`},
+    cap:`The list is simplified; a buyer may use Manage Purchase Requisitions or ME21N. With no source the line waits here. Who supplies the panels, and at what price, is on the planner's quote, but the requisition doesn't carry it: naming the supplier is the planner's job, and the free-text line leaves it undone. So the buyer has to chase the planner for it, then assign a supplier and order at the typed price. The job waits for that step.`},
   {v:'list', title:`Panels on order ${T.order}: the typed price against contract ${K.oa}`, cols:['Panels', 'Each', 'Quantity', 'Line value'],
     rows:[[esc('Free-text component, from the quote'), `${fn(FT.price)} AUD`, `${FT.qty} ${FT.unit}`, `${fn(FT_TOTAL)} AUD`],
       [esc(`Contract ${K.oa} item ${PN.item}, ${PN.mat}`), `${fn(PN.price)} AUD`, `${PN.qty} ${PN.unit}`, `${fn(PN_TOTAL)} AUD`],
       ['<b>Paid over the contract</b>', `${fn(FT.price - PN.price)} AUD`, `${FT.qty} ${FT.unit}`, `<b>${fn(DRIFT)} AUD</b>`]],
     note:'The same habit on the next storm order repeats it. Nothing on the order shows the contract price was there to use.', hit:'r2', bad:1, chip:`${fn(DRIFT)} AUD over the contract on one order`,
-    cap:`The quote's ${fn(FT.price)} AUD drifted from the contract's ${fn(PN.price)} AUD, so this order pays ${FT.qty} x ${fn(FT.price - PN.price)} = ${fn(DRIFT)} AUD more for the same panels. Tavrell's framework catches the line at approval or in the monthly spend reports, after the fact.`}
+    cap:`The quote's ${fn(FT.price)} AUD drifted from the contract's ${fn(PN.price)} AUD, so this order pays ${FT.qty} x ${fn(FT.price - PN.price)} = ${fn(DRIFT)} AUD more for the same panels. Tavrell's framework has two nets for it. A procurement review before the approver catches it only if the guessed material group is one with a contract. The monthly spend reports see it after the money is spent.`}
 ]};
 const S3B = {b:S3L, a:[
-  so(3, [{t:det('Components', 1), table:{cols:compCols, rows:[pnOrdRow], sel:0}}], {hit:'s0r0',
+  so(3, [{t:det('Materials', 1), table:{cols:compCols, rows:[pnOrdRow], sel:0}}], {hit:'s0r0',
     cap:`The panel line as stage 2 left it: ${PN.mat}, ${PN.qty} ${PN.unit}, copied from the task list with no price and no contract. The planner opens it to enter the contract, as on the call-out line.`}),
-  so(3, [{t:det('Components', 1), table:{cols:compCols, rows:[pnOrdRow], sel:0}}], {vh:oaVH(PN.mat, PN.item, `${fn(PN.price)} AUD per ${PN.unit}`), hit:'vh-OK',
+  so(3, [{t:det('Materials', 1), table:{cols:compCols, rows:[pnOrdRow], sel:0}}], {vh:oaVH(PN.mat, PN.item, `${fn(PN.price)} AUD per ${PN.unit}`), hit:'vh-OK',
     cap:`The outline agreement search, narrowed to material ${PN.mat}, shows Coalstone's contract ${K.oa} item ${PN.item}.`}),
-  so(3, [{t:det('Components', 1), table:{cols:compCols, rows:[pnPricedRow]}}, {t:`Line: ${PN.mat}`, fields:[fld('Price', `${fn(PN.price)} AUD each`, 'cat'),
+  so(3, [{t:det('Materials', 1), table:{cols:compCols, rows:[pnPricedRow]}}, {t:`Line: ${PN.mat}`, fields:[fld('Price', `${fn(PN.price)} AUD each`, 'cat'),
     fld('Supplier', `${K.sup} ${K.supTxt}`, 'cat'), fld('Contract', `${K.oa} item ${PN.item}`, 'typed'), fld('Line value', `${fn(PN_TOTAL)} AUD`, 'cat')]}],
     {hit:'s0r0', chip:`Contract ${K.oa} item ${PN.item}: ${fn(PN.price)} AUD, supplier ${K.sup}`,
-    cap:`The contract brings the price, ${fn(PN.price)} AUD a panel, and Coalstone as supplier (on a component line: Inferred, not tested). The panel line keeps its material and quantity from the task list: ${PN.qty} x ${fn(PN.price)} = ${fn(PN_TOTAL)} AUD.`}),
+    cap:`The contract brings the price, ${fn(PN.price)} AUD a panel, and Coalstone as supplier (Inferred, not tested). The panel line keeps its material and quantity from the task list: ${PN.qty} x ${fn(PN.price)} = ${fn(PN_TOTAL)} AUD.`}),
   {v:'list', title:`Order ${T.order}: the priced lines release will send to purchasing`, cols:['Line', 'Price or limit', 'Source'],
     rows:[[esc(`${CO.mat} call-out`), `${fn(CO.price)} AUD`, `${K.oa} / ${CO.item}`],
-      [esc(LIM.txt), `Expected ${fn(LIM.exp)} AUD`, esc('Description only (stage 4)')],
+      [esc(LIM.txt), `Expected ${fn(LIM.exp)} AUD`, esc('None yet (stage 4)')],
       [esc(`${PN.mat} panels`), `${PN.qty} x ${fn(PN.price)} = ${fn(PN_TOTAL)} AUD`, `${K.oa} / ${PN.item}`]],
-    note:'All three lines came from the task list; the contracts were entered on the order. Each line becomes its own requisition on release (as Tavrell\'s order type is set up), and the panels stay a priced line of their own, so the supplier sees them itemised.', hit:'r2', chip:`Order ${T.order} saved`,
+    note:'All three lines came from the task list; the contract is entered on the order. Each line becomes its own requisition on release (as Tavrell\'s order type is set up), and the panels stay a priced line of their own, so the supplier sees them itemised.', hit:'r2', chip:`Order ${T.order} saved`,
     cap:`Saved. The panels go to purchasing as their own priced line with the contract's supplier and price, beside the call-out and the limit. Stage 4 releases the order and turns the lines into a PO.`}
 ]};
 
 const PO_TOTAL = CO.qty * CO.price + LIM.exp + PN.qty * PN.price;
+const MAX_TOTAL = PO_TOTAL - LIM.exp + LIM.limit;
 const tcode = (code, name) => `<span class="sc-app"><b>${esc(name)}</b> <span class="mono">${code}</span></span>`;
 const soS = (status, secs, extra, btns = ['Save', 'Check Entries', 'Set System Status']) => Object.assign({v:'op', title:`Change ${T.otTxt}: ${T.order}`, head:soHead(status, btns), tabs:WO_TABS, tab:3, secs}, extra);
-const limOrdRow = oa => [{v:LIM.txt, s:'cat'}, {v:'Enhanced Limit (E)', s:'cat'}, {v:'1 AU', s:'cat'}, {v:`Limit ${fn(LIM.limit)} AUD`, s:'cat'}, oa ? {v:`${K.oa} / ${LIM.item}`, s:'typed'} : {v:'', s:'guess'}];
+const limOrdRow = oa => [{v:LIM.txt, s:'cat'}, {v:'Enhanced Limit (E)', s:'cat'}, {v:'1 AU', s:'cat'}, {v:`Limit ${fn(LIM.limit)} AUD`, s:'cat'}, oa ? {v:K.oa, s:'typed'} : {v:'', s:'guess'}];
 const limFields = oa => ({t:'Line 20 · limit', fields:[fld('Expected value', `${fn(LIM.exp)} AUD`, 'cat'), fld('Overall limit', `${fn(LIM.limit)} AUD`, 'cat'),
-  fld('Contract for Limit', oa ? `${K.oa} item ${LIM.item}` : '', oa ? 'typed' : 'guess')]});
-const limVH = {t:`Contract for limit · material group ${K.mg} · plant 1201`, items:[[`${K.oa} / ${LIM.item}`, `${K.supTxt} · ${LIM.txt} (limit item)`]], sel:[0]};
+  fld('Purchasing group', K.pg, 'cat'), fld('Outline agreement', oa ? `${K.oa}, no item` : '', oa ? 'typed' : 'guess')]});
+const limVH = {t:`Outline agreement · material group ${K.mg} · plant 1201`, items:[[K.oa, `${K.supTxt} · ${K.oaTxt}`]], sel:[0]};
 const PRS = [
   {pr:CO.pr, txt:`${CO.mat} ${CO.txt}`, val:`${fn(CO.qty * CO.price)} AUD`, src:`${K.oa} / ${CO.item}`, f:[fld('Contract', `${K.oa} item ${CO.item}`), fld('Quantity and price', `${CO.qty} ${CO.unit} × ${fn(CO.price)} AUD`)]},
-  {pr:LIM.pr, txt:LIM.txt, val:`Expected ${fn(LIM.exp)} AUD`, src:`${K.oa} / ${LIM.item}`, f:[fld('Contract for Limit', `${K.oa} item ${LIM.item}`), fld('Expected value', `${fn(LIM.exp)} AUD`), fld('Overall limit', `${fn(LIM.limit)} AUD`)]},
+  {pr:LIM.pr, txt:LIM.txt, val:`Expected ${fn(LIM.exp)} AUD`, src:K.oa, f:[fld('Contract for Limit', K.oa), fld('Expected value', `${fn(LIM.exp)} AUD`), fld('Overall limit', `${fn(LIM.limit)} AUD`)]},
   {pr:PN.pr, txt:`${PN.mat} ${PN.txt}`, val:`${fn(PN.qty * PN.price)} AUD`, src:`${K.oa} / ${PN.item}`, f:[fld('Contract', `${K.oa} item ${PN.item}`), fld('Quantity and price', `${PN.qty} ${PN.unit} × ${fn(PN.price)} AUD`)]}
 ];
 const prInbox = (j, extra) => Object.assign({v:'inbox', title:`My Inbox · Purchase requisitions (${PRS.length - j})`,
@@ -860,40 +865,40 @@ const prInbox = (j, extra) => Object.assign({v:'inbox', title:`My Inbox · Purch
 const prRows = () => PRS.map(x => [x.pr, esc(x.txt), x.val, x.src]);
 const poCols = ['Item', 'Short text', 'Qty', 'Net value', 'Contract'];
 const poRows = [['10', {v:CO.txt, s:'cat'}, {v:`${CO.qty} ${CO.unit}`, s:'cat'}, {v:`${fn(CO.qty * CO.price)} AUD`, s:'cat'}, {v:`${K.oa} / ${CO.item}`, s:'cat'}],
-  ['20', {v:`${LIM.txt} (E)`, s:'cat'}, {v:'—', s:'cat'}, {v:`Expected ${fn(LIM.exp)} AUD`, s:'cat'}, {v:`${K.oa} / ${LIM.item}`, s:'cat'}],
+  ['20', {v:`${LIM.txt} (E)`, s:'cat'}, {v:'—', s:'cat'}, {v:`Expected ${fn(LIM.exp)} AUD`, s:'cat'}, {v:K.oa, s:'cat'}],
   ['30', {v:`${PN.mat} ${PN.txt}`, s:'cat'}, {v:`${PN.qty} ${PN.unit}`, s:'cat'}, {v:`${fn(PN.qty * PN.price)} AUD`, s:'cat'}, {v:`${K.oa} / ${PN.item}`, s:'cat'}]];
 const S4 = {
   b:[
     {v:'list', title:`Create Purchase Order (ME21N) · document overview · released requisitions, purchasing group ${K.pg}`, cols:['Requisition', 'Line', 'Value', 'Source'], rows:prRows(), hit:'r0',
       cap:`The common practice: the approved requisitions wait in the buyer's document overview until a buyer reaches them, although contract ${K.oa} already fixes the source of all three (Inferred, not tested).`},
     {v:'form', title:`Create Purchase Order (ME21N) · requisitions ${CO.pr} to ${PN.pr} adopted`, items:[
-      fld('Supplier', `${K.sup} ${K.supTxt}`, 'cat'), fld('Outline agreement', `${K.oa} items ${CO.item}, ${LIM.item} and ${PN.item}`, 'cat'), fld('Items', `${PRS.length}: call-out, limit, panels`, 'cat'),
+      fld('Supplier', `${K.sup} ${K.supTxt}`, 'cat'), fld('Outline agreement', `${K.oa}: items ${CO.item} and ${PN.item}, and the limit`, 'cat'), fld('Items', `${PRS.length}: call-out, limit, panels`, 'cat'),
       fld('Net value', `${fn(PO_TOTAL)} AUD`, 'cat'), fld('Account assignment', `Order ${T.order} (F)`, 'cat')],
       btns:['Save'], hit:'Save', chip:'Purchase order created by the buyer',
-      cap:`The buyer adopts all three requisitions into one PO, checks each price against the contract and saves. The PO is the same as the job's; what differs is the wait for the buyer and the buyer's time.`},
+      cap:`The buyer adopts all three requisitions into one PO, checks each price against the contract and saves. The PO is the same as the job's; what differs is the wait for the buyer and the buyer's time. The buyer is also a second pair of eyes, which the job is not.`},
     {v:'list', title:`Order ${T.order}: two routes to the same PO`, cols:['', 'A buyer in ME21N', 'The automatic job'],
       rows:[['Who creates the PO', 'A buyer, one worklist at a time', 'The job, at its next run'], ['What the buyer checks', esc('Prices the contract already set'), 'Nothing on these lines'],
         ['Lines without a source', 'The buyer assigns one', 'Left in the worklist for a buyer']], hit:'r0',
-      cap:'Both routes end with one PO from one contract. The job only takes a requisition that has a valid, unique source (SAP-confirmed), which is why stage 3 and this stage enter the contract on each line. What happens to a line without one is Inferred, not tested.'}
+      cap:'Both routes end with one PO from one contract. The job only takes a requisition that has a valid, unique source, and needs the automatic PO indicator on the supplier and the material (SAP-confirmed). That is why stage 3 and this stage enter the contract on each line. What happens to a line without a source is Inferred, not tested.'}
   ],
   a:[
     soS('CRTD', [{t:det('Services', 2), table:{cols:svCols, rows:[coOrdRow(true), limOrdRow(false)]}}, limFields(false)], {vh:limVH, hit:'vh-OK',
-      cap:`Before release, the planner gives the limit line the contract too: Contract for Limit ${K.oa}, item ${LIM.item}, the contract's limit item for debris removal. Without it the limit requisition has no source, and the automatic job would leave it for a buyer (Inferred, not tested).`}),
+      cap:`Before release, the planner gives the limit line the contract too: outline agreement ${K.oa}, with no item, so the entry sheet can use any of the contract's rates (stage 5). Without a contract the limit requisition has no source, and the automatic job would leave it for a buyer. SAP makes the item optional on a limit line.`}),
     soS('CRTD', [{t:det('Services', 2), table:{cols:svCols, rows:[coOrdRow(true), limOrdRow(true)]}}, limFields(true)], {hit:'Set System Status', chip:`Order ${T.order} released`,
-      cap:`Every priced line now names contract ${K.oa}: the call-out, the limit and, on Components, the panels from stage 3. The planner releases the order with Set System Status.`}),
+      cap:`Every priced line now names contract ${K.oa}: the call-out, the limit and, on Materials, the panels from stage 3. The planner releases the order with Set System Status.`}),
     {v:'list', title:`Order ${T.order} · requisitions created on release, awaiting approval`, cols:['Requisition', 'Line', 'Value', 'Source'], rows:prRows(), hit:'r1',
-      cap:`Release creates one requisition per line, as Tavrell's order type is set up: ${CO.pr} to ${PN.pr}. Each carries its contract item as the source and the order as account assignment.`},
+      cap:`Release creates one requisition per line, as Tavrell's order type is set up: ${CO.pr} to ${PN.pr}. Each carries the contract as its source and the order as account assignment. Operation 0020 itself has no price or purchasing data, so nothing is bought for it (Inferred, not tested).`},
     {v:'home', title:'Home · approver', items:[{k:'all', label:'My Inbox', n:String(PRS.length)}, {k:'mpr', label:'My Purchase Requisitions'}, {k:'mo', label:'Manage Maintenance Orders'}], hit:'all',
-      cap:`All three requisitions reach one inbox: the approver for the cost centre the order settles to.`},
-    prInbox(0, {chip:`Approved: ${CO.pr} released`, cap:`The call-out at the contract price, ${fn(CO.price)} AUD, on order ${T.order}. Nothing to query, so the approver approves.`}),
-    prInbox(1, {chip:`Approved: ${LIM.pr} released`, cap:`The limit line shows the expected value, ${fn(LIM.exp)} AUD, the overall limit, ${fn(LIM.limit)} AUD, and the contract's limit item: what the debris work is expected to cost, and the most it may cost.`}),
-    prInbox(2, {chip:`Approved: ${PN.pr} released`, cap:`The panels, ${PN.qty} x ${fn(PN.price)} AUD from contract item ${PN.item}. Three approvals in one sitting; the storm job waits hours for its PO, not days.`}),
+      cap:`All three requisitions reach one inbox: ${T.approver}, for cost centre ${T.kostl}, which the order settles to. Finding that cost centre from the order is Inferred, not tested.`},
+    prInbox(0, {chip:`Approved: ${CO.pr} released`, cap:`The call-out at the contract price, ${fn(CO.price)} AUD, on order ${T.order}. Tavrell's approvers add up an order's requisitions before approving the first: at most ${fn(MAX_TOTAL)} AUD here, under the team leader's 10,000.`}),
+    prInbox(1, {chip:`Approved: ${LIM.pr} released`, cap:`The limit line: the expected value, ${fn(LIM.exp)} AUD, is what the debris work should cost, and the overall limit, ${fn(LIM.limit)} AUD, the most it may cost. Approving it approves up to the limit. That My Inbox shows both is Inferred, not tested.`}),
+    prInbox(2, {chip:`Approved: ${PN.pr} released`, cap:`The panels, ${PN.qty} x ${fn(PN.price)} AUD from contract item ${PN.item}. Three approvals in one sitting on Friday, so the PO is out before Monday's job.`}),
     {v:'op', title:'Schedule Purchasing Jobs - Advanced', head:{t:'Automatic Creation of Purchase Orders from Requisitions', sub:'Job template · recurring job · log of the latest run', btns:['Schedule Job']}, tabs:['Job Details', 'Log'], tab:1,
-      secs:[{fields:[fld('Purchasing group', K.pg, 'cat'), fld('Plant', '1201', 'cat'), fld('Status', 'Finished', 'cat')]},
+      secs:[{fields:[fld('Purchasing organisation', K.porg, 'cat'), fld('Purchasing group', K.pg, 'cat'), fld('Plant', '1201', 'cat'), fld('Status', 'Finished', 'cat')]},
         {t:'Requisition items processed (3)', table:{cols:['Requisition', 'Item', 'Result'], rows:PRS.map((x, j) => [x.pr, '10', {v:`PO ${T.po} item ${(j + 1) * 10}`, s:'cat'}])}}],
       hit:'s1r2', chip:`Purchase order ${T.po} created from ${PRS.length} requisitions`,
-      cap:`At its next run the job finds three released requisitions with a source each and one supplier, and puts them on one PO, ${T.po}. For lean service and limit lines from an order: Inferred, not tested.`},
-    {v:'op', title:'Manage Purchase Orders', head:{t:`Purchase Order ${T.po}`, sub:`${K.supTxt} · purchasing group ${K.pg} · created by the automatic job`, btns:['Output Preview', 'Edit']}, tabs:['General Information', 'Items', 'Notes'], tab:1,
+      cap:`At its next run the job finds three released requisitions with a source each and one supplier, and puts them on one PO, ${T.po}. That it takes lean service and limit lines from an order is Inferred, not tested. If it skips the limit line, which has no material to carry the indicator, a buyer orders that one and Coalstone gets two POs.`},
+    {v:'op', title:'Manage Purchase Orders', head:{t:`Purchase Order ${T.po}`, sub:`${K.supTxt} · ${K.porg} · purchasing group ${K.pg} · created by the automatic job`, btns:['Output Preview', 'Edit']}, tabs:['General Information', 'Items', 'Notes'], tab:1,
       secs:[{fields:[fld('Net value', `${fn(PO_TOTAL)} AUD`, 'cat'), fld('Account assignment', `Order ${T.order} (F)`, 'cat')]},
         {t:`Items (${poRows.length})`, table:{cols:poCols, rows:poRows}}],
       hit:'s1r2', cap:`Three priced lines: the call-out, ${fn(CO.price)} AUD; the limit at its expected value, ${fn(LIM.exp)} AUD (the overall limit stays on the PO, internal: SAP-confirmed); the panels, ${PN.qty} x ${fn(PN.price)} = ${fn(PN.qty * PN.price)} AUD. Net value ${fn(PO_TOTAL)} AUD.`},
@@ -907,36 +912,45 @@ const S4 = {
 
 const SES_TABS = ['General Information', 'Items', 'Notes', 'Attachments'];
 const SES_NAME = `IS-02 storm clear-out, ${T.workDate}`;
-const sesRows = s => [['10', {v:CO.txt, s:'cat'}, {v:`${CO.qty} ${CO.unit}`, s:'cat'}, {v:`${fn(CO.qty * CO.price)} AUD`, s:'cat'}],
-  ['20', {v:LIM.txt, s:'cat'}, {v:'1 AU', s}, {v:`${fn(LIM.actual)} AUD`, s}]];
-const sesCols = ['PO item', 'Description', 'Quantity', 'Value'];
+const sesCols = ['PO item', 'Description', 'Quantity', 'Price', 'Value'];
+const sesCo = ['10', {v:CO.txt, s:'cat'}, {v:`${CO.qty} ${CO.unit}`, s:'cat'}, {v:fn(CO.price), s:'cat'}, {v:fn(CO.qty * CO.price), s:'cat'}];
+const sesRows = s => [sesCo, ...RATES.map(r => [LIM.item, {v:r.txt, s:'cat'}, {v:`${r.qty} ${r.unit}`, s}, {v:fn(r.price), s:'cat'}, {v:fn(r.qty * r.price), s:'cat'}])];
+const SES_TOTAL = CO.qty * CO.price + LIM.actual;
 const S5 = {
   b:[
     {v:'home', title:'Home · maintenance planner', items:[{k:'gr', label:'Post Goods Receipt for Purchasing Document'}, {k:'ses', label:'Manage Service Entry Sheets - Lean Services'}, {k:'mo', label:'Manage Maintenance Orders'}], hit:'gr',
       cap:`Coalstone fitted ${PN.qty} mesh panels on ${T.workDate}. The panels are a material line on the PO, so they are received with a goods receipt, not on the entry sheet.`},
     {v:'form', title:'Post Goods Receipt for Purchasing Document', items:[
       fld('Purchasing Document *', T.po, 'typed'), fld('Item', `${PN.item} · ${PN.mat} ${PN.txt}`, 'cat'), fld('Quantity', `${PN.qty} ${PN.unit}`, 'typed'),
-      fld('Movement type', '101 Goods receipt', 'cat'), fld('Account assignment', `Order ${T.order} (F)`, 'cat'), fld('Plant', '1201', 'cat')],
+      fld('Movement type', '101 Goods receipt', 'cat'), fld('Account assignment', `Order ${T.order} (F)`, 'cat'), fld('G/L account', `${T.gl} ${T.glTxt}`, 'cat'), fld('Plant', '1201', 'cat')],
       btns:['Post', 'Cancel'], hit:'Post', type:1, chip:`Material document ${T.gr} posted`,
-      cap:`The planner enters PO ${T.po}; item ${PN.item} and its order come from the PO. Two panels received, posted as material document ${T.gr} to order ${T.order}.`},
-    soS('REL', [{t:det('Components', 1), table:{cols:['Component', 'Ordered', 'Received', 'Purchase order'], rows:[[{v:PN.mat, s:'cat'}, `${PN.qty} ${PN.unit}`, {v:`${PN.qty} ${PN.unit}`, s:'cat'}, `${T.po} / ${PN.item}`]]}}], {hit:'s00_2',
-      cap:'Back on the order, the panel line shows both panels received. The invoice can now be matched to the receipt (stage 6).'}, ['Save'])
+      cap:`The planner enters PO ${T.po}; item ${PN.item} and its order come from the PO. Two panels received. Material document ${T.gr} posts ${fn(PN.qty * PN.price)} AUD to account ${T.gl} on order ${T.order}; nothing goes into stock.`},
+    soS('REL', [{t:det('Materials', 1), table:{cols:['Material', 'Ordered', 'Received', 'Purchase order'], rows:[[{v:PN.mat, s:'cat'}, `${PN.qty} ${PN.unit}`, {v:`${PN.qty} ${PN.unit}`, s:'cat'}, `${T.po} / ${PN.item}`]]}}], {hit:'s00_2',
+      cap:'Back on the order, the panel line shows both panels received (on a material line: Inferred, not tested). The invoice can now be matched to the receipt (stage 6).'}, ['Save'])
   ],
   a:[
     {v:'home', title:'Home · maintenance planner', items:[{k:'ses', label:'Manage Service Entry Sheets - Lean Services'}, {k:'gr', label:'Post Goods Receipt for Purchasing Document'}, {k:'mo', label:'Manage Maintenance Orders'}], hit:'ses',
-      cap:`Coalstone cleared intake screen IS-02 on ${T.workDate}: one call-out, and debris removal and disposal of ${fn(LIM.actual)} AUD on its docket. The planner, who saw the work, records it.`},
+      cap:`Coalstone cleared intake screen IS-02 on ${T.workDate}: one call-out, ${RATES[0].qty} hours of the vac truck and ${RATES[1].qty} tonnes of debris on its docket. The planner, who saw the work and signed the docket, records it.`},
     Object.assign({v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:''}, tabs:SES_TABS, tab:0,
       secs:[{fields:[fld('Service entry sheet name *', SES_NAME, 'typed'), fld('Supplier invoice *', T.inv, 'typed'), fld('Purchase order *', T.po, 'typed')]}]}, {type:1, hit:'s0f2',
-      cap:`A name, the invoice number from Coalstone's docket and PO ${T.po}. Choosing the PO brings across Coalstone and the PO's service lines.`}),
+      cap:`A name, Coalstone's invoice number and PO ${T.po}. The contract has Coalstone print its invoice number on the docket, so the work can be recorded before the invoice arrives. Choosing the PO brings across Coalstone and the PO's service lines.`}),
     {v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:`${SES_NAME} · Purchase order ${T.po}`}, tabs:SES_TABS, tab:1,
-      secs:[{info:`PO item 20 is a limit: expected value ${fn(LIM.exp)} AUD, overall limit ${fn(LIM.limit)} AUD.`, table:{cols:sesCols, rows:sesRows('typed')}}],
+      secs:[{info:`PO item ${LIM.item} is a limit: expected value ${fn(LIM.exp)} AUD, overall limit ${fn(LIM.limit)} AUD.`, table:{cols:sesCols, rows:[sesCo]}}],
+      vh:{t:`Add · Item from Purchase Contract · ${K.oa}`, items:[[CO.item, CO.txt], ...RATES.map(r => [r.item, r.txt])], sel:[1, 2]}, hit:'vh-OK',
+      cap:`Item 10, the call-out, comes from the PO at ${fn(CO.price)} AUD. For the limit item the planner picks the rates the contract already has: ${RATES.map(r => `item ${r.item}, ${r.txt.toLowerCase()}`).join(', and ')}.`},
+    {v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:'New Service Entry Sheet', sub:`${SES_NAME} · Purchase order ${T.po}`}, tabs:SES_TABS, tab:1,
+      secs:[{fields:[fld('Performance period, each line', `${T.workDate} to ${T.workDate}`, 'typed'), fld('Final Entry, each line', 'Yes', 'typed')]}, {t:'Items (3)', table:{cols:sesCols, rows:sesRows('typed')}}],
       foot:{btns:['Create', 'Cancel']}, type:1, hit:'Create',
-      cap:`Item 10, the call-out, comes at the contract price, ${fn(CO.price)} AUD. On the limit item the planner types what the docket says: ${fn(LIM.actual)} AUD, inside the ${fn(LIM.exp)} AUD expected value, so no warning.`},
+      cap:`The planner types what the docket says: ${RATES.map(r => `${r.qty} ${r.unit}`).join(' and ')}. The contract sets the prices, so the limit item comes to ${fn(LIM.actual)} AUD, inside the ${fn(LIM.exp)} AUD expected value: no warning. The job is finished, so Final Entry is ticked now, before the sheet is accepted.`},
     {v:'op', title:'Manage Service Entry Sheets - Lean Services', head:{t:`Service Entry Sheet ${T.ses}`, sub:`${SES_NAME} · Status: Created`, btns:['Accept', 'Withdraw', 'Edit']}, tabs:SES_TABS, tab:1,
-      secs:[{fields:[fld('Supplier invoice', T.inv), fld('Purchase order', T.po), fld('Supplier', `${K.sup} ${K.supTxt}`)]}, {t:'Items (2)', table:{cols:sesCols, rows:sesRows('cat')}}],
-      hit:'Accept', chip:`Accepted: goods receipt posted to order ${T.order}`,
-      cap:`Entry sheet ${T.ses}, ${fn(CO.qty * CO.price + LIM.actual)} AUD. Accept confirms the work; with no approval workflow on Tavrell's entry sheets, as on the EAM page, the receipt posts to order ${T.order}.`},
-    {v:'list', title:`Purchase order ${T.po} · limit item 20`, cols:['Overall limit', 'Expected value', 'Recorded', 'Left of the expected value'],
+      secs:[{fields:[fld('Supplier invoice', T.inv), fld('Purchase order', T.po), fld('Supplier', `${K.sup} ${K.supTxt}`), fld('Total', `${fn(SES_TOTAL)} AUD`)]}, {t:'Items (3)', table:{cols:sesCols, rows:sesRows('cat')}}],
+      hit:'Accept', chip:`Accepted: goods receipt ${T.sesGr} posted to order ${T.order}`,
+      cap:`Entry sheet ${T.ses}, ${fn(SES_TOTAL)} AUD. Accept confirms the work. Tavrell has no approval workflow on entry sheets, as on the planned work page, so the receipt posts straight away.`},
+    {v:'list', title:`Service entry sheet ${T.ses} · document flow`, cols:['Document', 'Number', 'Posting'],
+      rows:[['Purchase order', T.po, `Items ${CO.item} and ${LIM.item}`], ['Service entry sheet', T.ses, `Automatically Approved · invoice ${T.inv}`], ['Goods receipt', T.sesGr, 'Movement type 101'],
+        ['Journal entry', 'With the receipt', `Debit ${T.gl} ${T.glTxt} on order ${T.order}: ${fn(SES_TOTAL)} AUD`]], hit:'r3',
+      cap:`The cost lands on order ${T.order}, not on the cost centre. The order settles to ${T.kostl} at month end (stage 6).`},
+    {v:'list', title:`Purchase order ${T.po} · limit item ${LIM.item}`, cols:['Overall limit', 'Expected value', 'Recorded', 'Left of the expected value'],
       rows:[[`${fn(LIM.limit)} AUD`, `${fn(LIM.exp)} AUD`, `${fn(LIM.actual)} AUD`, `${fn(LIM.exp - LIM.actual)} AUD`]], hit:'r0',
       cap:`${fn(LIM.actual)} AUD recorded, ${fn(LIM.exp - LIM.actual)} AUD under the expected value. More than the expected value would have warned; more than the overall limit would have stopped the entry sheet (stage 7's triage table).`}
   ]
@@ -944,7 +958,7 @@ const S5 = {
 
 const INV_LINES = [
   {item:CO.item, what:'call-out', by:`Entry sheet ${T.ses}`, v:CO.qty * CO.price},
-  {item:LIM.item, what:'limit', by:`Entry sheet ${T.ses}`, v:LIM.actual},
+  {item:LIM.item, what:'debris work', by:`Entry sheet ${T.ses}`, v:LIM.actual},
   {item:PN.item, what:'panels', by:`Goods receipt ${T.gr}`, v:PN.qty * PN.price}
 ];
 const RECEIVED = INV_LINES.reduce((a, x) => a + x.v, 0);
@@ -954,13 +968,16 @@ const CAP_TABS = ['Header', 'Line items', 'Exceptions', 'Invoice image', 'Histor
 const capRead = cap => ({v:'op', title:CAP_T, head:{t:`Capture document for ${T.inv}`, sub:`PO invoice · captured from email · ${T.cc}`}, tabs:CAP_TABS, tab:0,
   secs:[{info:'Read from the PDF by OCR. Fields in grey were read, not typed.', fields:[fld('Vendor', `${K.sup} ${K.supTxt}`, 'cat'), fld('Reference', T.inv, 'cat'),
     fld('Net amount', `${fn(T.invNet)} AUD`, 'cat'), fld('GST 10%', `${fn(T.invGst)} AUD`, 'cat'), fld('Gross amount', `${fn(T.invGross)} AUD`, 'cat'), fld('Purchase order (on the invoice)', T.po, 'cat')]}], hit:'s0f5', cap});
-const costRows = () => [...INV_LINES.map(x => [`${x.item} · ${x.what}`, `${fn(x.item === LIM.item ? LIM.exp : x.v)} AUD`, `${fn(x.v)} AUD`]),
-  ['<b>Contractor lines</b>', `<b>${fn(PO_TOTAL)} AUD</b>`, `<b>${fn(RECEIVED)} AUD</b>`]];
-const costSec = {t:'Costs · contractor lines, plan and actual', table:{cols:['PO item', 'Plan', 'Actual'], rows:costRows()}};
+const LAB_V = LAB.hours * LAB.rate;
+const COST_PLAN = PO_TOTAL + LAB_V, COST_ACT = RECEIVED + LAB_V;
+const costRows = () => [[`Crew · ${LAB.hours} H at ${fn(LAB.rate)}`, `${fn(LAB_V)} AUD`, `${fn(LAB_V)} AUD`],
+  ...INV_LINES.map(x => [`PO item ${x.item} · ${x.what}`, `${fn(x.item === LIM.item ? LIM.exp : x.v)} AUD`, `${fn(x.v)} AUD`]),
+  ['<b>Total</b>', `<b>${fn(COST_PLAN)} AUD</b>`, `<b>${fn(COST_ACT)} AUD</b>`]];
+const costSec = {t:'Costs · plan and actual', table:{cols:['Cost', 'Plan', 'Actual'], rows:costRows()}};
 const closeWo = (status, secs, extra) => Object.assign({v:'op', title:`Change ${T.otTxt}: ${T.order}`, head:soHead(status, ['Save', 'Set System Status']), tabs:WO_TABS, tab:5, secs}, extra);
 const S6 = {
   b:[
-    capRead(`Suppose Coalstone's invoice ${T.inv} arrives before the planner has recorded the work. The capture tool reads it as usual: ${fn(T.invGross)} AUD with GST, and PO ${T.po} printed on it.`),
+    capRead(`Suppose Coalstone's emailed invoice ${T.inv} arrives before the planner has recorded the work. The capture tool reads it as usual: ${fn(T.invGross)} AUD with GST, and PO ${T.po} printed on it.`),
     {v:'op', title:CAP_T, head:{t:`Capture document for ${T.inv}`, sub:`${K.supTxt} · Status: Exception`}, tabs:CAP_TABS, tab:2,
       secs:[{info:`Goods receipt missing: nothing received yet on PO ${T.po}, items ${CO.item}, ${LIM.item} and ${PN.item}.`, warn:1, fields:[fld('Routed to', 'Maintenance planner', 'cat'), fld('Action', 'Record the work, then the tool checks again', 'cat')]}],
       hit:'s0f0', bad:1, chip:'Exception sent to the planner',
@@ -970,75 +987,108 @@ const S6 = {
       cap:`Until stage 5's entry sheet and goods receipt are posted, invoice ${T.inv} stays parked and its due date gets closer. Recording the work on the day it is done is what lets the invoice post first time.`}
   ],
   a:[
-    capRead(`Coalstone emails invoice ${T.inv} for the job on ${T.workDate}. The capture tool reads it: Coalstone, ${fn(T.invNet)} AUD plus GST of ${fn(T.invGst)} AUD, ${fn(T.invGross)} AUD in all, and PO ${T.po} printed on the invoice. Nobody keys it.`),
+    capRead(`Coalstone emails invoice ${T.inv} on ${T.invDate}, the day the job is done. The capture tool reads it: Coalstone, ${fn(T.invNet)} AUD plus GST of ${fn(T.invGst)} AUD, ${fn(T.invGross)} AUD in all, and PO ${T.po} printed on the invoice. Nobody keys it.`),
     {v:'op', title:CAP_T, head:{t:`Capture document for ${T.inv}`, sub:`${K.supTxt} · Status: Posted`}, tabs:CAP_TABS, tab:1,
       secs:[{info:'Matched to the PO, its entry sheet and its goods receipt. No exception, so the capture tool posts it.', fields:[fld('Gross amount', `${fn(T.invGross)} AUD`, 'cat'), fld('Balance', '0.00 AUD', 'cat')]},
         {t:`Matched lines (${INV_LINES.length})`, table:{cols:['PO item', 'Received by', 'Amount'], rows:INV_LINES.map(x => [`${x.item} · ${x.what}`, x.by, `${fn(x.v)} AUD`])}}],
-      hit:'s1r1', chip:`Invoice ${T.inv} posted by the capture tool`,
+      hit:'s1r1', chip:`Invoice ${T.inv} posted by the capture tool, due ${T.due}`,
       cap:`Each PO item is matched to what stage 5 received. The limit line is invoiced at the ${fn(LIM.actual)} AUD recorded on the entry sheet, not its ${fn(LIM.exp)} AUD expected value, so the invoice comes to ${fn(T.invNet)} AUD, not the PO's ${fn(PO_TOTAL)} AUD.`},
-    {v:'lr', title:'Manage Automatic Payments', filters:[fld('Company code', '1200', 'cat'), fld('Supplier', K.sup, 'typed')],
-      table:{title:'Payment proposal (1)', cols:['Supplier', 'Invoice', 'Amount', 'Status'], rows:[[esc(K.supTxt), T.inv, `${fn(T.invGross)} AUD`, 'Paid']]}, type:1, hit:'tr0',
-      cap:`Tavrell pays Coalstone on 30-day terms, in the Tuesday and Friday payment runs. The run that falls before the due date pays ${fn(T.invGross)} AUD to Coalstone.`},
-    {v:'list', title:`Purchase order ${T.po} · limit item ${LIM.item}`, cols:['Overall limit', 'Expected value', 'Received and invoiced', 'Left of the expected value'],
-      rows:[[`${fn(LIM.limit)} AUD`, `${fn(LIM.exp)} AUD`, `${fn(LIM.actual)} AUD`, `${fn(LIM.exp - LIM.actual)} AUD`]], hit:'r0',
-      cap:`The debris work is finished, so the rest of the limit should not stay open on the order. The planner marks the last entry sheet Final Entry, or purchasing sets Delivery Completed on item ${LIM.item}, as on the EAM page.`},
-    closeWo('REL', [costSec, {t:'Set System Status', fields:[fld('Status', 'Complete Technically', 'typed'), fld('Reference date', T.workDate, 'typed'), fld('Assigned notifications', `Complete request ${T.req} too`, 'cat')]}],
+    {v:'list', title:`Purchase order ${T.po} · limit item ${LIM.item}`, cols:['Overall limit', 'Expected value', 'Received and invoiced', 'Delivery Completed'],
+      rows:[[`${fn(LIM.limit)} AUD`, `${fn(LIM.exp)} AUD`, `${fn(LIM.actual)} AUD`, 'Yes, from Final Entry']], hit:'r0',
+      cap:`The debris work is finished, so the unused ${fn(LIM.exp - LIM.actual)} AUD should not stay committed on the order. Final Entry on the entry sheet (stage 5) has set Delivery Completed on item ${LIM.item}. If nobody ticked it, purchasing sets Delivery Completed on the PO. Both are Inferred, not tested.`},
+    closeWo('REL', [costSec, {t:'Set System Status', fields:[fld('Status', 'Complete Technically', 'typed'), fld('Reference date', T.teco, 'typed'), fld('Assigned notifications', `Complete request ${T.req} too`, 'cat')]}],
       {type:1, hit:'Set System Status', chip:`Order ${T.order} technically completed (TECO)`,
-       cap:`The contractor lines cost ${fn(RECEIVED)} AUD against ${fn(PO_TOTAL)} AUD planned. The crew's own hours on operation 0010 are confirmed as on the EAM page; then the planner completes the order technically, and request ${T.req} with it.`}),
+       cap:`The crew confirmed its ${LAB.hours} hours on operation 0010, as on the planned work page: ${fn(LAB_V)} AUD. With the contractor's ${fn(RECEIVED)} AUD the job cost ${fn(COST_ACT)} AUD against ${fn(COST_PLAN)} AUD planned. The planner completes the order technically on ${T.teco}, and request ${T.req} with it.`}),
     {v:'list', title:'Actual Settlement: Orders (KO8G) · period 008/2027', cols:['Fiscal period', 'Order', 'Receiver', 'Settled'],
-      rows:[['008/2027 (Feb 2027)', T.order, 'Maintenance cost centre, Northgate', `${fn(RECEIVED)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r0',
-      cap:`Month-end settlement for February moves the order's costs to Northgate's maintenance cost centre, as the order's settlement rule says. The order's balance is zero.`},
+      rows:[['008/2027 (Feb 2027)', T.order, `Cost centre ${T.kostl}`, `${fn(COST_ACT)} AUD`], ['', '', '<b>Balance on the order</b>', '<b>0.00 AUD</b>']], hit:'r0',
+      cap:`Month-end settlement for February moves the order's costs, crew and contractor, to cost centre ${T.kostl}, as the order's settlement rule says. The order's balance is zero.`},
+    {v:'op', title:'Manage Automatic Payments', head:{t:`Payment run ${T.payRun} · Tavrell Water`, sub:'Company code 1200 · payment method bank transfer · proposal', btns:['Release Proposal', 'Edit Proposal']}, tabs:['Proposal', 'Exceptions', 'Log'], tab:0,
+      secs:[{t:'Proposal items', table:{cols:['Supplier', 'Invoice', 'Amount', 'Due'], rows:[[esc(K.supTxt), T.inv, `${fn(T.invGross)} AUD`, T.due]]}}],
+      hit:'Release Proposal', chip:`Payment posted: ${fn(T.invGross)} AUD to Coalstone`,
+      cap:`Tavrell pays Coalstone on 30-day terms, so the invoice is due on ${T.due}. Payment runs are on Tuesdays and Fridays, and each pays what falls due before the next one. Friday 26 March is Good Friday, so that run moves to Thursday; Tuesday's ${T.payRun} run picks up this invoice and pays ${fn(T.invGross)} AUD.`},
     closeWo('TECO', [costSec, {t:'Set System Status', fields:[fld('Status', 'Complete (Business)', 'typed')]}], {type:1, hit:'Set System Status', chip:`Order ${T.order} closed (CLSD)`,
-      cap:'Settled, paid, and nothing left open, so the planner closes the order. Nothing more can be posted to it. The next storm order starts from the task list again.'})
+      cap:`On ${T.clsd} the order is settled and nothing is left open on its PO, so the planner closes it. SAP doesn't need the payment first. Tavrell waits for it, because a late credit or correction can't post to a closed order (both: Inferred, not tested). The next storm order starts from the task list again.`})
   ]
 };
 const BUILT = 7;
 const KEY = '<div class="sc-key"><span><i class="k-cat"></i>Filled by the system</span><span><i class="k-typed"></i>Typed by the planner</span><span><i class="k-guess"></i>Guessed, copied or missing</span></div>';
-const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>';
+const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>';
 const lead = (n, t, chip, p) => `<section class="panel"><div class="sc-head"><h2>Stage ${n} · ${esc(t)}</h2>${chip ? `<span class="chip watch">${chip}</span>` : ''}</div><p class="sc-lead" style="margin-top:8px">${p}</p>`;
 const who = () => `<div class="sc-who">
       <div><small>Who</small>${esc(T.who)}</div>
       <div><small>Company code and plant</small>${esc(T.cc)} · ${esc(T.plant)}</div>
       <div><small>Asset</small>${esc(T.eqTxt)}, equipment ${T.eq}, functional location ${T.fl}</div>
-      <div><small>Contract</small>${K.oa} ${esc(K.oaTxt)}, ${esc(K.supTxt)} (supplier ${K.sup}), ${K.from} to ${K.to}</div>
+      <div><small>Contract</small>${K.oa} ${esc(K.oaTxt)}, ${esc(K.supTxt)} (supplier ${K.sup}). A ${K.type} of ${fn(K.target, 0)} AUD, ${K.from} to ${K.to}</div>
     </div>`;
 const nextBox = (n, t, p) => `<section class="panel sc-next"><div class="sc-soon"><b>Next: stage ${n}, ${esc(t)}</b><span class="muted" style="font-size:.86rem">${p}</span></div><a class="btn primary" href="#stage${n}">Go to stage ${n}</a></section>`;
 const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
 const H = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/';
 const LS = 'https://learning.sap.com/courses/';
+const AUTO_PO = LS + 'automating-procurement-processes/creating-purchase-orders-from-purchase-requisitions-automatically_b8ef4a72-74ae-4236-8f5f-a64a2ee52658';
+const MANAGE_PO = H + 'af9ef57f504840d2b81be8667206d485/ecc316567879bf45e10000000a4450e5.html?version=2025.002';
+const ADD_LEAN = H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html';
+const SES_APPR = H + 'e72f747389b340229f7fa343975bfa57/d666fe062088406b8fc8be1cb8dba0c7.html';
+const PROC_TL = H + 'e72f747389b340229f7fa343975bfa57/1454645764646a2be10000000a441470.html';
+const WORK_TL = H + 'e72f747389b340229f7fa343975bfa57/63158c45866341dc8f406d8b343062c4.html';
+const EXT_WORK = H + 'e72f747389b340229f7fa343975bfa57/59d6984797b141a496745e5205b56602.html';
+const REQ_PLAN = H + 'efc7922405fd4d56b7571930c5eaa798/68c7b65334e6b54ce10000000a174cb4.html';
+const SES_HELP = H + 'af9ef57f504840d2b81be8667206d485/4ac8acf820ad41a8a5841420085ba68d.html';
+const SES_LIMIT = H + 'af9ef57f504840d2b81be8667206d485/10a32cd0f95544e18937b254668a7b74.html?version=2025.002';
+const SES_REQ = H + 'af9ef57f504840d2b81be8667206d485/e175f4d47c13445793593da3fc2d5c98.html?version=2025.002';
+const CT_ITEM = H + 'f5d3e1005efd4e86acf9a65abf428082/4fcc8b6c568f42ed9459808eb765722e.html?version=2025.000';
+const SYS_STATUS = H + 'e72f747389b340229f7fa343975bfa57/8816295411158c24e10000000a4450e5.html';
+const SETTLE = H + 'e72f747389b340229f7fa343975bfa57/b1cc9b3e5fbe43a7b01d212586f805c9.html';
+const PHASE_LEAN = H + 'e72f747389b340229f7fa343975bfa57/0547e360c48c4e7d8b119f183cdc497a.html';
 
 function stage1HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
-  return `${lead(1, STAGES[0].t, '', `The EAM page shows <a href="eam-work-order-services.html">planned work</a>: services on a task list that a maintenance plan calls. A storm is not planned, yet Northgate's raw water intake screen IS-02 blocks with debris several times a year, and each time the same contractor clears it. Last November the planner built order ${T.oldOrder} by hand. Before the next storm season, the planner turns that order into a standard task list, then replaces the typed lines with the call-out service and the mesh panel material, and adds a limit line for the variable work. The task list names no contract, because contracts change more often than task lists: the planner enters Coalstone's contract ${K.oa} on each order (stage 2).`)}
+  return `${lead(1, STAGES[0].t, '', `The <a href="eam-work-order-services.html">planned work page</a> shows services on a task list that a maintenance plan calls. A storm is not planned, yet Northgate's raw water intake screen IS-02 blocks with debris several times a year, and each time the same contractor clears it. Last November the planner built order ${T.oldOrder} by hand. Before the next storm, the planner turns that order into a standard task list, then replaces the typed lines with the call-out service and the mesh panel material, and adds a limit line for the variable work. The task list names no contract, because contracts change more often than task lists: the planner enters Coalstone's contract ${K.oa} on each order (stage 2).`)}
     ${who()}
     <div class="sc-apps">${appChip('W0017')}${appChip('W0021')}</div>
     <p class="muted" style="margin-top:10px;font-size:.86rem">Create Task List copies what the order holds, the habits included. The copy is only worth keeping once the free-text panel line and the contractor in the long text are gone and the service and panel lines are on it.</p>
   </section>
   ${playerHTML(KEY, ['Last storm, by hand', '', 'Contractor in the long text, panels as free text'], ['A standard task list, no contract', 'acc', '1 copy, 1 deletion, 2 searches and a limit, once'])}
   <section class="panel">
+    <h3>What the contract prices</h3>
+    <p style="margin-top:6px;font-size:.88rem">${K.oa} is a ${K.type}: a target value of ${fn(K.target, 0)} AUD on the header and a price on every item. The call-out covers one storm job, however many days it takes, fitting any panels included. Hours and tonnes change with every storm, so they are rates, and the order carries them as one limit line. ${SET}</p>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Contract item</th><th>Product</th><th>Price</th><th>Line on the order</th></tr>
+      <tr><td>${CO.item}</td><td>${CO.mat} ${esc(CO.txt)}</td><td>${fn(CO.price)} AUD per ${CO.unit}</td><td>Service line</td></tr>
+      ${RATES.map(r => `<tr><td>${r.item}</td><td>${r.mat} ${esc(r.txt)}</td><td>${fn(r.price)} AUD per ${r.unit}</td><td>Limit line, recorded at this rate in stage 5</td></tr>`).join('')}
+      <tr><td>${PN.item}</td><td>${PN.mat} ${esc(PN.txt)}</td><td>${fn(PN.price)} AUD per ${PN.unit}</td><td>Material line</td></tr>
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Where the contractor lines sit</h3>
+    <p style="margin-top:6px;font-size:.88rem">Tavrell keeps the contractor lines on their own operation, 0020 Services, with control key PM02, as on the planned work page. ${SET} An SAP practitioner will object, because PM02 usually means the operation itself is bought (${src('External work', EXT_WORK)}, checked 1 Dec 2026). Here the operation has no price or purchasing data of its own, and only the lines on it are bought. SAP's help allows PM02 operations on an order set up for lean services and doesn't support PM03. ${OK} It doesn't say that a PM02 operation can hold the lines without being bought itself, so that is ${INF}. To avoid the question, put the lines on the crew's operation 0010 instead; what is bought stays the same. ${INF}</p>
+    <p style="margin-top:6px;font-size:.88rem">Either way, the order type needs <b>Enhanced Procurement Mode</b> switched on for the planning plant. Without it, outside work can only go on the order as an external operation. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027. ${OK}</p>
+  </section>
+  <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for the plan on 9 Dec 2026, and on 1 Dec 2026 for the EAM page.</p>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">Stage 7 has the full list, with every source.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
-      ${row('Create Task List from an order', 'The Operation Data tab of a maintenance order has a Create Task List button. It copies the order\'s operations, long texts and service packages into a new task list that is independent of the order. Source: help.sap.com, task list enhancements in the SAP Web UI (business function Simplified Management of EAM Functions 4).', OK)}
-      ${row('Non-stock components on task lists', `Non-stock components can be assigned to task lists as of S/4HANA 2022, are copied to the order, and are copied too when a task list is created from an order. ${src('Non-stock materials in maintenance task lists', 'https://blogs.sap.com/2023/03/14/non-stock-materials-in-maintenance-task-lists/')} (SAP blog, 14 Mar 2023)`, OK)}
-      ${row('Lean services on task lists', `Lean services can be added to task list operations as of S/4HANA 2022 and are copied into the order; item category N by default, a limit is possible. ${src('Process Task List', H + 'e72f747389b340229f7fa343975bfa57/1454645764646a2be10000000a441470.html')}`, OK)}
-      ${row('A contract on the task list is possible, and left out', 'The task list Services tab has an Outline Agreement column and, as of 2023 FPS02, Select from Contract, so a task list could carry a contract (checked on help.sap.com on 1 Dec 2026 for the EAM page). Tavrell leaves it empty, as on the EAM page: contracts change more often than task lists, so the contract is entered on each order.', OK)}
-      ${row('The free-text component habit', 'Typing parts as free-text components so the supplier sees them itemised on the PO is a common workaround, from practitioner experience. It takes the line off the contract: with no contract and no supplier, its requisition has no source and goes to the buyer\'s worklist.', INF)}
+      ${row('Create Task List from an order', 'SAP\'s help for the Web UI in SAP ERP 6.0 describes the button: it copies the order\'s operations, long texts and service packages into a new, independent task list. The S/4HANA 2025 help has not been read for it.', INF)}
+      ${row('The free-text line in the copy', 'That page doesn\'t mention lines with no material number. If yours leaves them out, there is nothing to delete.', INF)}
+      ${row('Lean services on task lists', `Lean services can be added to task list operations as of S/4HANA 2022, with item category N by default or E for a limit. ${src('Process Task List', PROC_TL)}, checked 1 Dec 2026.`, OK)}
+      ${row('Limit values on a task list', 'The same page says only quantity and unit can be changed on a service line, and nothing about an expected value, an overall limit or a material group. If your system refuses them on the task list, keep the line\'s text there and type the values on each order.', INF)}
+      ${row('Non-stock materials on task lists', `Possible as of S/4HANA 2022, according to an SAP blog: ${src('Non-stock materials in maintenance task lists', 'https://blogs.sap.com/2023/03/14/non-stock-materials-in-maintenance-task-lists/')}, 14 Mar 2023. A blog is not product documentation.`, INF)}
+      ${row('A contract on the task list is possible, and left out', 'The task list\'s Services tab has an Outline Agreement column and, as of 2023 FPS02, Select from Contract (SAP Help, 1 Dec 2026, page title not kept). So a task list could carry a contract.', INF)}
+      ${row('The free-text habit', 'Typing parts as free text so the supplier sees them itemised on the PO is a common workaround, from practitioner experience. It takes the line off the contract.', INF)}
     </table></div>
   </section>
   <section class="panel">
     <h3>Why the task list names no contract</h3>
-    <p style="margin-top:6px;font-size:.88rem">Contracts are replaced, extended and re-tendered more often than the job changes. With no contract on the task list, a new contract needs no task list change: planners enter the new one on the next order. The cost is one entry on each priced line of every order, which stage 2 shows, and a line left without one stops at release with Enter Valuation Price (stage 7's triage table).</p>
+    <p style="margin-top:6px;font-size:.88rem">Contracts are replaced, extended and re-tendered more often than the job changes. With no contract on the task list, a new contract needs no task list change: planners enter the new one on the next order. The cost is one entry on each priced line of every order, which stage 2 shows, and a service line left without a contract or a price stops with an error ${INF} (stage 7's triage table).</p>
+    <p style="margin-top:10px;font-size:.88rem">Why not copy the last storm's order instead? An order can be created from an earlier one, but it brings last time's prices, dates and typed texts with it. ${INF} The task list holds only what stays the same from storm to storm.</p>
   </section>
   ${nextBox(2, STAGES[1].t.toLowerCase(), 'An operator reports the blocked screen, the planner creates the order from the request and pulls in the task list.')}`;
 }
 function stage2HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
-  return `${lead(2, STAGES[1].t, '', `On ${T.reqDate}, after a night of storms, intake screen IS-02 is blocked again. The operator reports it with Create Maintenance Request, and the planner creates corrective order ${T.order} from the request. Then, instead of typing the job, the planner pulls the standard task list ${T.tl}/${T.tlc} into the order in Change Maintenance Order, and the operations arrive with the call-out service, the limit line and the panel component. None carries a contract, because the task list has none, so the planner enters Coalstone's contract ${K.oa} on the call-out line, which brings the price and supplier. The panels are priced in stage 3. Change Maintenance Order (W0017) or the newer Manage Maintenance Orders (F5241) is the place to pull in the task list.`)}
+  return `${lead(2, STAGES[1].t, '', `On Friday ${T.reqDate}, after a night of storms, intake screen IS-02 is blocked again. The plant draws water through the second screen until it is cleared, so the job can wait for a purchase order. The operator reports it with Create Maintenance Request, and the planner reviews the request and creates corrective order ${T.order} from it. Then, instead of typing the job, the planner pulls the standard task list ${T.tl}/${T.tlc} into the order in Change Maintenance Order, and the operations arrive with the call-out service, the limit line and the panels. None carries a contract, because the task list has none, so the planner enters Coalstone's contract ${K.oa} on the call-out line, which brings the price and supplier ${INF}. The panels are priced in stage 3. Tavrell pulls in the task list in Change Maintenance Order (W0017); doing it in the newer Manage Maintenance Orders app is ${INF}.`)}
     <div class="sc-who">
       <div><small>Who</small>Operator, then the maintenance planner, Northgate</div>
       <div><small>Request</small><span><span class="mono">${T.req}</span> · ${esc(T.reqTxt)}</span></div>
-      <div><small>Order</small>${T.order} · ${T.ot} ${T.otTxt} · work on ${T.workDate}</div>
+      <div><small>Order</small>${T.order} · ${T.ot} ${T.otTxt} · work on Monday ${T.workDate}</div>
       <div><small>Task list</small>${T.tlType}/${T.tl}/${T.tlc} ${esc(T.tlTxt)}</div>
     </div>
     <div class="sc-apps">${appChip('F1511A')}${appChip('W0017')}${appChip('F5241')}</div>
@@ -1047,22 +1097,27 @@ function stage2HTML(){
   <section class="panel">
     <h3>What the planner still checks</h3>
     <ul class="j-list" style="margin-top:6px">
-      <li>The date the contractor can come (here ${T.workDate}), because the task list carries no date.</li>
+      <li>The date the contractor can come, here ${T.workDate}, and the dates on the service lines. They become the PO period ${INF}, and the entry sheet only accepts work inside it ${OK}, so Tavrell gives the contractor the whole week.</li>
       <li>The quantities for this storm: one call-out, ${PN.qty} panels. The limit covers the variable debris work, so its expected value only changes if this storm is clearly bigger.</li>
       <li>That the contract entered is the current one, ${K.oa}. When it is replaced, planners enter the new one; the task list needs no change.</li>
+      <li>That operation 0010 comes first. If the panels can only be counted once the screen is open, leave them off and add them then (stage 7's triage table).</li>
     </ul>
   </section>
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for this stage on 9 Dec 2026. The order and request screens are simplified for teaching: they show the fields this story needs, not SAP's full layout.</p>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The order and request screens are simplified for teaching: they show the fields this story needs, not SAP's full layout.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
-      ${row('Report the malfunction', `Create Maintenance Request is app F1511A. ${src('Initiation and Screening', LS + 'exploring-functions-and-innovations-in-sap-s-4hana-asset-management/initiation-and-screening_d7d86a9c-ab33-4dd9-9f04-f774dd672be2')} (learning.sap.com)`, OK)}
-      ${row('Create the order from the request', `The request's priority and final due date are copied to the order when it is created. Same source.`, OK)}
-      ${row('Pull the task list into the order', 'In change mode, a task list can be selected into an order directly (a general task list by group and counter) or by the order\'s object, and the system copies the task list into the order. Source: help.sap.com, "Selecting a Task List Directly" (SAP ERP 6.0 documentation).', OK)}
-      ${row('Services and components come with it', 'Lean services on task list operations and non-stock components on task lists are copied into the order (stage 1\'s sources).', OK)}
-      ${row('Enter the contract on the order', `On an order's service line, the outline agreement search lists the contracts for that service; the outline agreement and item bring price and supplier and are copied into the requisition. A line with neither a contract nor a price stops with Enter Valuation Price. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')} (checked 1 Dec 2026 for the EAM page)`, OK)}
-      ${row('The same step in Manage Maintenance Orders', `F5241 is SAP's newer app for planning maintenance orders (${src('Planning, Approval and Preparation', LS + 'exploring-advanced-functions-in-maintenance-processing/planning-approval-and-preparation_de567946-5d7b-42a3-b6fc-1093fb656d6e')}, learning.sap.com). The app ID is SAP-confirmed; what is inferred is pulling in a task list there, which no SAP page read for this plan describes. This page does not draw its screen.`, INF)}
-      ${row('Typing repeat jobs again in IW32', 'Rebuilding a repeat job from memory in IW32, with the contractor in the long text, is a common practice, from practitioner experience.', INF)}
+      ${row('Report the malfunction', 'Create Maintenance Request is app F1511A (Fiori apps reference library, checked 1 Dec 2026).', OK)}
+      ${row('Priority and due date on the order', `Both are copied from the request when the order is created: ${src('Initiation and Screening', LS + 'exploring-functions-and-innovations-in-sap-s-4hana-asset-management/initiation-and-screening_d7d86a9c-ab33-4dd9-9f04-f774dd672be2')} (learning.sap.com, checked 9 Dec 2026). That lesson is about orders processed in phases. Order type ${T.ot} is not one of them.`, INF)}
+      ${row('The task list brings its services and materials', `Assigning a task list copies its data into the order, and its operations bring linked resources such as components and services. ${src('Working with Task Lists', WORK_TL)}, checked 1 Dec 2026.`, OK)}
+      ${row('Select it by group and counter', 'SAP\'s help for ERP 6.0 describes selecting a general task list straight into an existing order. The S/4HANA 2025 help has not been read for it.', INF)}
+      ${row('Enter the contract on the order', `A planned service line takes the outline agreement and its item, and both are copied into the requisition. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027.`, OK)}
+      ${row('What the contract brings', 'The price and the supplier, and a search that lists only the contracts for that service. SAP\'s page says data is copied from the agreement, and not which.', INF)}
+      ${row('A service line with no contract and no price', 'Stops with Enter Valuation Price, from practitioner experience.', INF)}
+      ${row('Where an unpriced line stops', 'On saving the order, or only on release. This page prices every line before the first save, so either way it works.', INF)}
+      ${row('Dates on the service lines', `The default is the operation's start date. Manual Requirement Date lets the planner set both dates, and they don't move when the order is rescheduled. Without business function Simplified Management of EAM Functions 16 it is a checkbox, which SAP ticks when you change a date; this page's screen assumes the function is on. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027.`, OK)}
+      ${row('The same step in Manage Maintenance Orders', `SAP's newer app for maintenance orders can add lean services too (${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027). ${OK} Pulling in a task list there is inferred, and so is the app ID: ${src('SAP Learning', LS + 'exploring-advanced-functions-in-maintenance-processing/planning-approval-and-preparation_de567946-5d7b-42a3-b6fc-1093fb656d6e')} says F5241, that SAP Help page says F5421. This page does not draw its screen.`, INF)}
+      ${row('Typing repeat jobs again in IW32', 'Rebuilding a repeat job from memory, with the contractor in the long text, is a common practice, from practitioner experience.', INF)}
     </table></div>
   </section>
   ${nextBox(3, STAGES[2].t.toLowerCase(), 'Two ways to price the panels as their own line on the PO: a free-text component at a typed price, or contract item 30 entered on the panel line from the task list.')}`;
@@ -1075,7 +1130,7 @@ function stage3HTML(){
   const caseA = S.case === 0;
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
   return `${lead(3, STAGES[2].t, '', caseA
-      ? `Suppliers want the parts itemised and priced on the PO, and a limit line does not itemise. A common workaround ${INF} is to type the parts as a free-text component at the price on the supplier's quote. On order ${T.order} that means deleting the unpriced panel line the task list brought and typing "${esc(FT.txt)}" at ${fn(FT.price)} AUD each. The supplier sees the panels on the PO, but the line has left the contract: no supplier, no contract, and a price that has drifted from contract ${K.oa}'s ${fn(PN.price)} AUD. Tavrell's <a href="${FW}">procurement framework</a> catches such lines with its free-text controls: Dodged free text at approval, and the monthly spend reports.`
+      ? `Suppliers want the parts itemised and priced on the PO, and a limit line does not itemise. A common workaround ${INF} is to type the parts as free text at the price on the supplier's quote. On order ${T.order} that means deleting the unpriced panel line the task list brought and typing "${esc(FT.txt)}" at ${fn(FT.price)} AUD each. The supplier sees the panels on the PO, but the line has left the contract: no supplier, no contract, and a price that has drifted from contract ${K.oa}'s ${fn(PN.price)} AUD. Tavrell's <a href="${FW}">procurement framework</a> has two controls for such lines: Dodged free text, a review before the approver that depends on the material group, and the monthly spend reports.`
       : `The panel line from the task list already has the material, ${PN.mat}, and the quantity, ${PN.qty} ${PN.unit}. All it lacks is the contract, which the planner enters on the order as on the call-out line in stage 2: ${K.oa} item ${PN.item}. That brings ${fn(PN.price)} AUD a panel and Coalstone as supplier ${INF}, so the panels reach the PO as their own priced line, itemised for the supplier and on the contract.`)}
     ${casesNav(2, CASES)}
     <div class="sc-apps">${appChip('W0017')}</div>
@@ -1086,6 +1141,7 @@ function stage3HTML(){
     <h3>Two ways to itemise the panels</h3>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th></th><th>Case A · free-text component</th><th>Case B · contract-backed component</th></tr>
       ${row('The line', esc(`"${FT.txt}", typed`), esc(`${PN.mat} ${PN.txt}, from the task list`))}
+      ${row('Material group', 'Guessed by the planner', `From the material`)}
       ${row('Price', `${fn(FT.price)} AUD each, typed from the quote`, `${fn(PN.price)} AUD each, from ${K.oa} item ${PN.item}`)}
       ${row('Supplier and contract', 'None', `${K.sup} ${esc(K.supTxt)}, ${K.oa} item ${PN.item}`)}
       ${row('After release (stage 4)', `No source: the requisition waits in the buyer's worklist ${INF}`, `The contract is its source, so no buyer has to find one ${INF} (how the PO is created is stage 4)`)}
@@ -1096,12 +1152,12 @@ function stage3HTML(){
   </section>
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for the plan on 9 Dec 2026, and on 1 Dec 2026 for the EAM page.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
-      ${row('The panel line comes from the task list', 'Non-stock components on task lists are copied into the order (stage 1\'s sources).', OK)}
-      ${row('Enter the contract on a service line', `On an order's service line, the outline agreement and item bring price and supplier and are copied into the requisition. ${src('Adding Lean Services', H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html')} (checked 1 Dec 2026 for the EAM page)`, OK)}
-      ${row('The same entry on a non-stock component line', `This page enters ${K.oa} item ${PN.item} on the panel component the same way. No SAP page read for this plan describes it for component lines.`, INF)}
-      ${row('The free-text component habit', 'Typing parts as free-text components so the supplier sees them itemised on the PO is a common workaround, from practitioner experience. So is suppliers asking for parts itemised rather than inside a limit.', INF)}
+      ${row('The panel line comes from the task list', `Task list operations bring their components into the order (${src('Working with Task Lists', WORK_TL)}, checked 1 Dec 2026).`, OK)}
+      ${row('Enter the contract on a service line', `A planned service line takes the outline agreement and its item, and both are copied into the requisition. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027. That they bring the price and the supplier is inferred (stage 2).`, OK)}
+      ${row('The same entry on a material line', `This page types ${K.oa} item ${PN.item} on the panel line the same way. No SAP page read for this page describes that for a material line that is already there.`, INF)}
+      ${row('SAP\'s documented way for materials', 'Select from Contract on the order operation\'s Materials tab copies a contract\'s material to the operation as a new line (learning.sap.com, "Select Materials and Services from Purchase Contract", checked 9 Dec 2026). If the outline agreement can\'t be typed on the line, delete it, pick item 30 that way and set the quantity.', OK)}
+      ${row('The free-text habit', 'Typing parts as free text so the supplier sees them itemised on the PO is a common workaround, from practitioner experience. So is suppliers asking for parts itemised rather than inside a limit.', INF)}
       ${row('A requisition with no source goes to the buyer', 'With no material, supplier or contract, the requisition has no source of supply and waits for a buyer to assign one.', INF)}
       ${row('Framework control: Dodged free text', `A custom flexible workflow precondition adds a procurement review step before the approver. Label as on the <a href="${FW}">procurement framework page</a>.`, `${OK} for S/4HANA Cloud; on Private Edition, ${INF}`)}
       ${row('Framework control: Spend reports', `A monthly review of off-contract spend with SAP's analytical apps. Label as on the <a href="${FW}">procurement framework page</a>.`, OK)}
@@ -1109,36 +1165,50 @@ function stage3HTML(){
   </section>
   ${nextBox(4, STAGES[3].t.toLowerCase(), 'The planner releases the order, the approver approves the requisitions, and the PO is created with the call-out, the limit and the panels as priced lines.')}`;
 }
-const AUTO_PO = LS + 'automating-procurement-processes/creating-purchase-orders-from-purchase-requisitions-automatically_b8ef4a72-74ae-4236-8f5f-a64a2ee52658';
-const MANAGE_PO = H + 'af9ef57f504840d2b81be8667206d485/ecc316567879bf45e10000000a4450e5.html?version=2025.002';
-const ADD_LEAN = H + 'e72f747389b340229f7fa343975bfa57/84b443ea2d964eb0a69f7308d132bc6c.html';
 function stage4HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
-  return `${lead(4, STAGES[3].t, '', `Before release the planner enters the contract on the last line without one, the limit line: Contract for Limit ${K.oa}, item ${LIM.item} ${INF}. Then every requisition release creates has its source. The approver approves the three in My Inbox, and the recommended route takes it from there: the job Automatic Creation of Purchase Orders from Requisitions, scheduled in Schedule Purchasing Jobs - Advanced, creates PO ${T.po} with the call-out, the limit's expected value and the panels as priced lines, ${fn(PO_TOTAL)} AUD in all. No buyer touches it, so the storm job waits hours for its PO, not days. The common practice, a buyer converting each requisition in ME21N, is on the left.`)}
+  return `${lead(4, STAGES[3].t, '', `Before release the planner enters the contract on the last line without one, the limit line: outline agreement ${K.oa}, with no item ${OK}. Then every requisition release creates has its source. The team leader approves the three in My Inbox, and the recommended route takes it from there: the job Automatic Creation of Purchase Orders from Requisitions, scheduled in Schedule Purchasing Jobs - Advanced, creates PO ${T.po} with the call-out, the limit's expected value and the panels as priced lines, ${fn(PO_TOTAL)} AUD in all. No buyer has to touch it, so an order released on Friday has its PO before Monday's job. The common practice, a buyer converting each requisition in ME21N, is on the left.`)}
     <div class="sc-who">
-      <div><small>Who</small>Maintenance planner, then the approver for the cost centre the order settles to</div>
+      <div><small>Who</small>Maintenance planner, then the approver: ${esc(T.approver.replace('Team', 'team'))}, cost centre ${T.kostl}</div>
       <div><small>Requisitions</small><span><span class="mono">${CO.pr}</span> call-out · <span class="mono">${LIM.pr}</span> limit · <span class="mono">${PN.pr}</span> panels</span></div>
       <div><small>Purchase order</small><span><span class="mono">${T.po}</span> · ${fn(PO_TOTAL)} AUD · ${esc(K.supTxt)}</span></div>
-      <div><small>Contract</small>${K.oa} items ${CO.item}, ${LIM.item} and ${PN.item}</div>
+      <div><small>Contract</small>${K.oa}: items ${CO.item} and ${PN.item}, and the limit</div>
     </div>
     <div class="sc-apps">${appChip('W0017')}${appChip('F0401A')}${appChip('F4686')}${appChip('F0842A')}${tcode('ME21N', 'Create Purchase Order')}</div>
   </section>
   ${playerHTML(KEY, ['A buyer converts them in ME21N', '', 'The common practice'], ['Release, approve, automatic PO', 'acc', `1 contract entry, 1 release, 3 approvals, ${fn(PO_TOTAL)} AUD on one PO`])}
   <section class="panel">
     <h3>Why the limit line needs the contract before release</h3>
-    <p style="margin-top:6px;font-size:.88rem">The job creates a PO only for a requisition with a valid, unique source of supply ${OK}. The call-out and the panels got theirs in stages 2 and 3. The limit line came from the task list description-only, so without a contract its requisition would have no source and wait in a buyer's worklist while the other two were ordered ${INF}. Entering ${K.oa} item ${LIM.item} as its Contract for Limit on the order is the same habit as on every other line: the task list names no contract, the order does. An SAP knowledge base article points to a Contract for Limit field on limit requisitions, but only its title and symptom were read ${INF}. No SAP page read for this page shows the field on an order's limit line, so that step is ${INF} too.</p>
+    <p style="margin-top:6px;font-size:.88rem">The job creates a PO only for a requisition with a valid, unique source of supply ${OK}. The call-out and the panels got theirs in stages 2 and 3. Without a contract, the limit requisition would wait in a buyer's worklist while the other two were ordered ${INF}. A limit line can name a contract and leave its item blank, on the order and on the PO ${OK}. That is what this job needs: the debris work uses two of the contract's rates, and nobody knows the hours or the tonnes yet.</p>
+  </section>
+  <section class="panel">
+    <h3>What the automatic job needs switched on</h3>
+    <ul class="j-list" style="margin-top:6px">
+      <li>The automatic PO indicator on supplier ${K.sup} and on materials ${CO.mat} and ${PN.mat}. ${OK} for the indicators; Tavrell's master data team sets them for contract suppliers. ${SET}</li>
+      <li>The same purchasing organisation (${K.porg}) and purchasing group (${K.pg}) on all three lines, because the job groups by them. ${OK}</li>
+      <li>The limit line has no material, so it can't carry the indicator. Whether the supplier's is enough is ${INF}. Try this one in your own system first. If the job skips the line, the buyer orders it, and Coalstone gets two POs.</li>
+      <li>Somebody reads the log. Purchasing group ${K.pg}'s purchasing officer checks it every day for lines the job left behind. ${SET}</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <h3>Which approver, and for how much</h3>
+    <p style="margin-top:6px;font-size:.88rem">The PO is worth ${fn(PO_TOTAL)} AUD, but the contractor lines can cost up to ${fn(CO.qty * CO.price)} + ${fn(LIM.limit)} + ${fn(PN.qty * PN.price)} = <b>${fn(MAX_TOTAL)} AUD</b>, because the limit line can be used up to its overall limit. Tavrell's approval limits go by the total commitment, and the team leader may approve under 10,000 AUD, so one approver covers the whole job. ${SET}</p>
+    <p style="margin-top:10px;font-size:.88rem">With a requisition per line, SAP checks each line by itself. A bigger storm could split into three requisitions that each pass under the team leader's limit while together they don't. ${INF} At Tavrell the approver looks at the order's total first, and sends a job that can go past 10,000 AUD up a level. ${SET} To have SAP enforce it, set the order type to put all lines on one requisition, and use a document type that is approved as a whole. That both exist is ${OK}; for orders like this one the combination is ${INF}. Even then SAP would most likely add up the expected values, not the overall limits, so the approver still has to look at the most the order can cost.</p>
   </section>
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for this stage on 10 Dec 2026, unless a row says otherwise.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
-      ${row('Contract for Limit on a limit requisition', 'Requisitions with item category E (enhanced limit) have a Contract for Limit field on their enhanced limit tab. Source: SAP KBA 3503063, "Contract for Limit field in Enhanced PR" (title and symptom only; the full note needs an S-user).', INF)}
-      ${row('The same entry on an order\'s limit line', `This page enters ${K.oa} item ${LIM.item} on the limit line in Change Maintenance Order and expects it to reach the requisition. No SAP page read for this page describes that.`, INF)}
-      ${row('One requisition per line on release', 'Tavrell\'s order type creates a requisition for each priced line on release, as on the EAM page. The default and whether lines share a requisition are order type settings.', INF)}
-      ${row('Approve in My Inbox', 'My Inbox - Approve Purchase Requisitions is app F0401A (checked 29 Nov 2026 for the EAM page).', OK)}
+      ${row('The contract on the order\'s limit line', `To copy from a contract, an unplanned service line needs only the outline agreement; the item is optional. What is entered is copied into the requisition. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027.`, OK)}
+      ${row('Contract for Limit on a PO', `A limit item can name a contract as its source of supply, with or without a contract item. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, ${src('New Field: Contract Item for Limit', CT_ITEM)}, checked 29 Dec 2026.`, OK)}
+      ${row('The same field on a requisition', 'Where the order\'s outline agreement should arrive. SAP KBA 3503063, "Contract for Limit field in Enhanced PR" (title and symptom only, checked 10 Dec 2026; the full note needs an S-user).', INF)}
+      ${row('When the requisitions are created', `On release by default. Whether the lines share one requisition is an order type setting. ${src('Requirements Planning', REQ_PLAN)}, checked 1 Dec 2026. Tavrell's order type creates one for each priced line.`, OK)}
+      ${row('Approve in My Inbox', 'My Inbox - Approve Purchase Requisitions is app F0401A (checked 29 Nov 2026).', OK)}
+      ${row('Finding the approver', `The requisition is charged to the order, not to a cost centre. That the workflow finds the approver of cost centre ${T.kostl} through the order may need its own set-up.`, INF)}
+      ${row('What the workflow tests on a limit line', 'Most likely the expected value, not the overall limit, as on the Service Catalogue page.', INF)}
       ${row('Automatic PO creation', `The job needs a valid, unique source of supply for each requisition item and the automatic PO indicator on both the material and the supplier. It runs from the template Automatic Creation of Purchase Orders from Requisitions in Schedule Purchasing Jobs - Advanced (F4686), and groups items by purchasing organisation, supplier and purchasing group into as few POs as possible. ${src('Creating Purchase Orders from Purchase Requisitions Automatically', AUTO_PO)} (learning.sap.com, checked 9 Dec 2026)`, OK)}
-      ${row('The same for these three lines', 'That the job takes lean service and limit lines from a maintenance order, and puts the call-out, the limit and the panels on one PO. The SAP page above does not cover service or limit items.', INF)}
-      ${row('What the supplier sees', `SAP's standard PO output prints a limit item's expected value; the overall limit stays internal. ${src('Manage Purchase Orders', MANAGE_PO)} (checked 2 Dec 2026 for the enhanced limit page)`, OK)}
+      ${row('The same for these three lines', 'That the job takes lean service and limit lines from a maintenance order, and puts the call-out, the limit and the panels on one PO. The SAP page above does not cover service or limit items, or a line with no material.', INF)}
+      ${row('Approving the PO', 'A PO the job creates from approved requisitions at contract prices is not approved a second time.', SET)}
+      ${row('What the supplier sees', `SAP's standard PO output prints a limit item's expected value; the overall limit stays internal. ${src('Manage Purchase Orders', MANAGE_PO)}, checked 29 Dec 2026.`, OK)}
       ${row('Hiding that value', 'Limit items have no Print Price switch. SAP KBA 3531788, public preview only, full article not read (2 Dec 2026).', INF)}
       ${row('A buyer converting requisitions in ME21N', 'Converting approved requisitions by hand, even when a contract fixes the source, is a common practice, from practitioner experience.', INF)}
     </table></div>
@@ -1147,124 +1217,175 @@ function stage4HTML(){
 }
 function stage5HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
-  return `${lead(5, STAGES[4].t, '', `Coalstone clears intake screen IS-02 on ${T.workDate} and fits two new mesh panels. The planner, who saw the work, records it against PO ${T.po} in two places: the call-out and the debris work on lean service entry sheet ${T.ses}, and the panels, a material line, with goods receipt ${T.gr}. The debris work came to ${fn(LIM.actual)} AUD, inside the limit's ${fn(LIM.exp)} AUD expected value. Both post to order ${T.order}.`)}
+  return `${lead(5, STAGES[4].t, '', `Coalstone clears intake screen IS-02 on ${T.workDate} and fits two new mesh panels. The planner, who saw the work, records it against PO ${T.po} in two places: the call-out and the debris work on lean service entry sheet ${T.ses}, and the panels, a material line, with goods receipt ${T.gr}. The debris work took ${RATES[0].qty} hours at ${fn(RATES[0].price)} and ${RATES[1].qty} tonnes at ${fn(RATES[1].price)}, ${fn(LIM.actual)} AUD at the contract's rates, inside the limit's ${fn(LIM.exp)} AUD expected value. Both post to order ${T.order}.`)}
     <div class="sc-who">
-      <div><small>Who</small>${esc(K.supTxt)}, then the ${esc(T.who.toLowerCase())}</div>
-      <div><small>Entry sheet</small><span><span class="mono">${T.ses}</span> · call-out ${fn(CO.qty * CO.price)} AUD, limit ${fn(LIM.actual)} AUD</span></div>
+      <div><small>Who</small>${esc(K.supTxt)}, then the maintenance planner, Northgate</div>
+      <div><small>Entry sheet</small><span><span class="mono">${T.ses}</span> · call-out ${fn(CO.qty * CO.price)} AUD, debris work ${fn(LIM.actual)} AUD</span></div>
       <div><small>Goods receipt</small><span><span class="mono">${T.gr}</span> · ${PN.qty} ${PN.unit} ${PN.mat}</span></div>
       <div><small>Posted to</small>Order ${T.order}</div>
     </div>
     <div class="sc-apps">${appChip('F2027')}${appChip('F0843')}</div>
   </section>
-  ${playerHTML(KEY, ['The panels · goods receipt', '', `${PN.qty} ${PN.unit} received against item ${PN.item}`], ['The call-out and the limit · entry sheet', 'acc', `${fn(CO.qty * CO.price + LIM.actual)} AUD recorded, inside the limit`])}
+  ${playerHTML(KEY, ['The panels · goods receipt', '', `${PN.qty} ${PN.unit} received against item ${PN.item}`], ['The call-out and the debris work · entry sheet', 'acc', `${fn(SES_TOTAL)} AUD recorded, at contract rates`])}
+  <section class="panel">
+    <h3>One person orders, records and accepts</h3>
+    <p style="margin-top:6px;font-size:.88rem">The planner picks the contract, releases the order, accepts the entry sheet and receives the panels. No buyer sees the PO, and the invoice posts by itself when it matches. So the match rests on the planner's word for the hours, the tonnes and the panels. Tavrell takes that risk on small jobs, because the planner saw the work, with the signed docket attached to the entry sheet. It is an exception to Tavrell's own rule that nobody approves what they entered. Where an order can cost 10,000 AUD or more, the team leader checks the docket and accepts the entry sheet, and the store receives the panels. ${SET} An auditor may want that on every job.</p>
+    <p style="margin-top:6px;font-size:.88rem">SAP's help has the person who did the work submit the entry sheet for approval. A workflow can start on maintenance orders and send the sheet to the person responsible in the order's header, who then approves every entry sheet of that order. ${OK} A second pair of eyes needs somebody other than the planner there. It does nothing for the panels, which come in by goods receipt. ${INF}</p>
+  </section>
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked for this stage on 10 Dec 2026, unless a row says otherwise.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
-      ${row('Record lean services', `Manage Service Entry Sheets - Lean Services is app F2027. Once the entry sheet is approved, the goods receipt posts and the received quantity is updated in the maintenance order. ${src('Adding Lean Services', ADD_LEAN)} (checked 1 Dec 2026 for the EAM page)`, OK)}
-      ${row('Going past the overall limit', `An error, if the aggregated amount exceeds the limit item's overall limit. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, read 29 Dec 2026.`, OK)}
-      ${row('Going past the expected value only', `A warning. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, read 29 Dec 2026.`, OK)}
+      ${row('Record lean services', `Once the entry sheet is approved, the goods receipt posts and the received quantity is updated in the maintenance order. ${src('Adding Lean Services', ADD_LEAN)}, checked 1 Jan 2027.`, OK)}
+      ${row('Take the rates from the contract', `If the limit item names a contract, Item from Purchase Contract lists the contract's items to pick from, and the contract sets the price per unit. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, checked 29 Dec 2026.`, OK)}
+      ${row('The performance period', `The work must fall inside the period on the PO item. ${src('Requirements for the Creation of Service Entry Sheets', SES_REQ)}, checked 29 Dec 2026.`, OK)}
+      ${row('Going past the overall limit', `An error, if the aggregated amount exceeds the limit item's overall limit. ${src('Planned and Unplanned Services in Service Entry Sheets', SES_LIMIT)}, checked 29 Dec 2026.`, OK)}
+      ${row('Going past the expected value only', `A warning. Same source.`, OK)}
       ${row('Saving with that warning', 'The entry sheet can still be saved. SAP KBA 3579514, public preview only, full article not read (2 Dec 2026).', INF)}
-      ${row('The call-out and the limit on one entry sheet', 'One entry sheet with two items of the same PO, one of them a limit item.', INF)}
-      ${row('Receive the panels', 'Post Goods Receipt for Purchasing Document is app F0843 (SAP KBA 2381460, title).', OK)}
+      ${row('The call-out and the debris work on one entry sheet', 'One entry sheet with an ordinary item and a limit item of the same PO.', INF)}
+      ${row('An approval workflow for entry sheets', `Start condition: account assignment category Maintenance Order. Approver: Person Responsible for Maintenance Order, or a named user. An automatic release step is the other choice. ${src('Approving Service Entry Sheets for Lean Services', SES_APPR)}, checked 1 Jan 2027.`, OK)}
+      ${row('Accept posts the receipt', 'With no approval workflow on entry sheets, the status goes straight to Automatically Approved.', SET)}
+      ${row('Final Entry', `Sets Delivery Completed on the PO item, so the rest of the limit is released. ${src('Lean Services in the Phase Model', PHASE_LEAN)}, checked 1 Dec 2026, says so for orders processed in phases, which this one is not. Tick it before Accept: an accepted sheet has to be revoked first.`, INF)}
+      ${row('Receive the panels', 'Post Goods Receipt for Purchasing Document is app F0843, going by the title of SAP KBA 2381460. Not looked up in the Fiori apps reference library.', INF)}
       ${row('Panels by goods receipt, services by entry sheet', 'The panels are a non-stock material line on the PO, so they are received with a goods receipt, while the service lines are recorded on the entry sheet.', INF)}
+      ${row('The account', `Services and panels post to ${T.gl} ${T.glTxt} on the order. The requisition takes the account from the product's set-up.`, INF)}
     </table></div>
   </section>
   ${nextBox(6, STAGES[5].t.toLowerCase(), 'Coalstone invoices. Accounts payable matches the invoice to the PO, the entry sheet and the goods receipt, the payment run pays it, and the order is closed.')}`;
 }
-const SES_HELP = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/af9ef57f504840d2b81be8667206d485/4ac8acf820ad41a8a5841420085ba68d.html';
-const SES_LIMIT = H + 'af9ef57f504840d2b81be8667206d485/10a32cd0f95544e18937b254668a7b74.html?version=2025.002';
-const SYS_STATUS = H + 'e72f747389b340229f7fa343975bfa57/8816295411158c24e10000000a4450e5.html';
-const SETTLE = H + 'e72f747389b340229f7fa343975bfa57/b1cc9b3e5fbe43a7b01d212586f805c9.html';
-const PHASE_LEAN = H + 'e72f747389b340229f7fa343975bfa57/0547e360c48c4e7d8b119f183cdc497a.html';
 
 function stage6HTML(){
   const row = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
-  return `${lead(6, STAGES[5].t, '', `Coalstone emails its invoice, ${T.inv}, and the invoice capture tool ${INF} reads it, matches it to PO ${T.po}, entry sheet ${T.ses} and goods receipt ${T.gr}, and posts it because nothing is out of line. The weekly payment run pays it. Then the planner closes the job: what is left on the limit line is released, the order is completed technically, month-end settlement moves its costs to the maintenance cost centre, and the order is closed. Kept short, because it runs as on the EAM page.`)}
+  return `${lead(6, STAGES[5].t, '', `Coalstone emails its invoice, ${T.inv}, and the invoice capture tool ${INF} reads it, matches it to PO ${T.po}, entry sheet ${T.ses} and goods receipt ${T.gr}, and posts it because nothing is out of line. Meanwhile the planner completes the order technically, and month-end settlement moves its costs, the crew's hours included, to the maintenance cost centre. The invoice is paid in the last run before it falls due, and then the order is closed. Kept short, because the order closes as on the planned work page.`)}
     <div class="sc-who">
       <div><small>Who</small>Accounts payable, then the maintenance planner</div>
-      <div><small>Invoice</small><span><span class="mono">${T.inv}</span> · ${fn(T.invNet)} AUD + GST ${fn(T.invGst)} = ${fn(T.invGross)} AUD</span></div>
+      <div><small>Invoice</small><span><span class="mono">${T.inv}</span>, ${T.invDate}, due ${T.due} · ${fn(T.invNet)} AUD + GST ${fn(T.invGst)} = ${fn(T.invGross)} AUD</span></div>
       <div><small>Matched to</small>PO ${T.po}, entry sheet ${T.ses}, goods receipt ${T.gr}</div>
       <div><small>Order</small>${T.order}: completed, settled, closed</div>
     </div>
     <div class="sc-apps">${appChip('F0770')}${appChip('W0017')}${tcode('KO8G', 'Actual settlement, collective')}</div>
-    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell captures supplier invoices with an invoice capture tool, a third-party add-on to SAP, as on the enhanced limit page. Nobody keys PO invoices into SAP: the capture tool reads the PDF, posts it when it matches, and sends only the exceptions to people. Its screens here are generic; the real ones depend on the tool and its set-up.</p>
+    <p class="muted" style="margin-top:10px;font-size:.86rem">Tavrell captures supplier invoices with an invoice capture tool, a third-party add-on to SAP, as on the enhanced limits page. Nobody keys PO invoices into SAP: the capture tool reads the PDF, posts it when it matches, and sends only the exceptions to people. Its screens here are generic; the real ones depend on the tool and its set-up.</p>
   </section>
   ${playerHTML(KEY, ['Before the work is recorded', '', 'Nothing to match, the invoice is parked'], ['Matched, paid and closed', 'acc', `1 invoice, ${fn(T.invGross)} AUD paid, 1 order closed`])}
   <section class="panel">
     <h3>What SAP confirms, and what is inferred</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Checked on 1 Dec 2026 for the EAM page, unless a row says otherwise.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Step</th><th>What SAP says</th><th>Status</th></tr>
       ${row('Capture, match, exceptions', 'The invoice capture tool reads the invoice, matches it to the PO and what was received, posts it when it matches, and routes exceptions such as a missing receipt to people by role. It is a third-party add-on, not SAP standard; its screens, exception names and roles depend on the tool and its set-up.', INF)}
-      ${row('Receipt before invoice', `Once the entry sheet is approved, the goods receipt is created, and only then can the invoice be created, checked and posted. ${src('Manage Service Entry Sheets - Lean Services', SES_HELP)}`, OK)}
-      ${row('The payment run', 'Manage Automatic Payments is app F0770 (checked 29 Nov to 1 Dec 2026 for the EAM page).', OK)}
-      ${row('Releasing the rest of the limit', `Final Entry on the last entry sheet sets Delivery Completed on the PO item after approval. ${src('Lean Services in the Phase Model', PHASE_LEAN)}`, OK)}
-      ${row('Complete, settle, close', `The Set System Status menu sets Complete Technically and Complete (Business); the settlement rule comes from the order type's settlement profile. ${src('Changing the System Status in the Order', SYS_STATUS)}, ${src('Settle the Maintenance Order', SETTLE)}`, OK)}
-      ${row('Request completed with the order', `Completing request ${T.req} in the same step as the order's technical completion, as the EAM page does.`, INF)}
+      ${row('Receipt before invoice', `For lean services, the invoice can be posted once the entry sheet is approved and its goods receipt created. ${src('Manage Service Entry Sheets - Lean Services', SES_HELP)}, checked 1 Dec 2026.`, OK)}
+      ${row('The same for the panels', 'Tavrell ticks goods receipt based invoice verification on every PO line, so an invoice matches what was received, line by line.', SET)}
+      ${row('The payment run', 'Manage Automatic Payments is app F0770 (checked 29 Nov to 1 Dec 2026). The terms and the run days are Tavrell\'s.', OK)}
+      ${row('What stays committed on the limit', 'The unused part of the expected value, until Delivery Completed is set.', INF)}
+      ${row('Complete, settle, close', `The Set System Status menu sets Complete Technically and Complete (Business); the settlement rule comes from the order type's settlement profile. ${src('Changing the System Status in the Order', SYS_STATUS)}, ${src('Settle the Maintenance Order', SETTLE)}, checked 1 Dec 2026.`, OK)}
+      ${row('Request completed with the order', `Completing request ${T.req} in the same step as the order's technical completion, as on the planned work page.`, INF)}
     </table></div>
   </section>
   ${nextBox(7, STAGES[6].t.toLowerCase(), 'What to do when an order, requisition or entry sheet looks wrong, the habits worth keeping, a note for a small business, and the evidence behind every step.')}`;
 }
-const D9 = 'checked 9 Dec 2026';
 const EVIDENCE = [
-  ['A task list is selected into an order in change mode, directly (general task list by group and counter) or relative to the order\'s object, and "the system copies the task list into the order"', 'ok', '',
-    `help.sap.com, SAP ERP 6.0, "Selecting a Task List Directly"; ${D9}`],
-  ['The order\'s Operation Data tab has a Create Task List button that copies operations, long texts and service packages into a new task list, independent of the order', 'ok', '',
-    `help.sap.com, EHP7 Web UI task list enhancements (Simplified Management of EAM Functions 4); ${D9}`],
-  ['Non-stock components can be assigned to task lists (S/4HANA 2022 and later), are copied to the order, and are kept when a task list is created from an order', 'ok', '',
-    `${src('SAP blog, "Non-stock materials in maintenance task lists"', 'https://blogs.sap.com/2023/03/14/non-stock-materials-in-maintenance-task-lists/')}, 14 Mar 2023; ${D9}`],
-  ['Lean services can be added to task list operations (S/4HANA 2022 and later) and are copied into the order; default item category N, limit possible', 'ok', '',
-    `${src('help.sap.com 2025 FPS02', H + 'e72f747389b340229f7fa343975bfa57/1454645764646a2be10000000a441470.html')}, checked 1 Dec 2026 (EAM page). An SAP Community answer says task lists accept only materials; the page follows SAP Help`],
-  ['Select from Contract in Change Maintenance Order on the Materials and Services tabs copies contract materials and services to the operation (additional function CONTRACTWD)', 'ok', '',
-    `learning.sap.com, "Select Materials and Services from Purchase Contract"; ${D9}`],
-  ['On an order\'s service line, the outline agreement and item (picked from a search narrowed to that service) bring price and supplier and are copied into the requisition; a line with neither contract nor price stops with Enter Valuation Price', 'ok', '',
-    `${src('help.sap.com, "Adding Lean Services"', ADD_LEAN)} (EAM page, checked 1 Dec 2026)`],
-  ['The same outline agreement entry on a non-stock component line of the order', 'inf', '', 'No SAP source read for this page'],
-  ['Manage Maintenance Orders is app F5241', 'ok', '', `learning.sap.com, "Planning, Approval and Preparation"; ${D9}`],
-  ['Automatic PO creation needs a valid, unique source and the Automatic PO indicator on the supplier and material; it runs as a template in Schedule Purchasing Jobs - Advanced (F4686)', 'ok', '',
-    `${src('learning.sap.com, "Creating Purchase Orders from Purchase Requisitions Automatically"', AUTO_PO)}; ${D9}`],
-  ['A task list limit line can reference a contract item (here TWC-0262 item 20)', 'inf',
-    'No SAP source was found, so the page assumes it cannot and keeps the limit line description-only. In stage 4, before release, the planner enters Contract for Limit TWC-0262 item 20 on the order\'s limit line instead, so its requisition has a source for automatic PO creation.',
-    'learning.sap.com, "Select Materials and Services from Purchase Contract" (order operations, Materials and Services tabs; no mention of limit items or task lists). help.sap.com refused automated fetches on 9 Dec 2026'],
-  ['Requisitions with item category E have a Contract for Limit field', 'inf', '', 'SAP KBA 3503063, title and symptom only, full article not read, "Contract for Limit field in Enhanced PR"; checked 10 Dec 2026'],
-  ['The same Contract for Limit entry on an order\'s limit line, carried into the requisition', 'inf', '', 'No SAP source read for this page'],
-  ['Automatic PO creation works for lean service and limit lines from a maintenance order, and puts the three requisitions on one PO', 'inf',
-    'The job groups items by purchasing organisation, supplier and purchasing group into as few POs as possible (SAP-confirmed, same learning.sap.com page as above, which does not cover service or limit items).', 'No SAP source read for this page covers it'],
-  ['SAP\'s standard PO output prints a limit item\'s expected value', 'ok', '',
-    `${src('Manage Purchase Orders help', MANAGE_PO)}; checked 2 Dec 2026 (enhanced limit page)`],
-  ['There is no Print Price switch for limit items', 'inf', '', 'SAP KBA 3531788, public preview only, full article not read; checked 2 Dec 2026 (enhanced limit page)'],
-  ['Post Goods Receipt for Purchasing Document is F0843', 'ok', '', `SAP KBA 2381460 title; ${D9}`],
-  ['The free-text component habit, and suppliers wanting parts itemised on the PO', 'inf', '', 'Practitioner experience; no SAP source'],
+  ['Stage 1: the task list'],
+  ['A maintenance order\'s Create Task List button copies its operations, long texts and service packages into a new task list, independent of the order', 'inf', '', 'SAP Help for SAP ERP 6.0 EHP7, Web UI task list enhancements; not read for S/4HANA 2025; checked 9 Dec 2026'],
+  ['The copy also brings a free-text line, one with no material number', 'inf', '', 'No SAP source read for this page'],
+  ['Non-stock materials can be put on task list operations (S/4HANA 2022 and later)', 'inf', '', `${src('SAP blog, "Non-stock materials in maintenance task lists"', 'https://blogs.sap.com/2023/03/14/non-stock-materials-in-maintenance-task-lists/')}, 14 Mar 2023; a blog, not product documentation; checked 9 Dec 2026`],
+  ['Lean services can be added to task list operations (S/4HANA 2022 and later), with item category N by default or E for a limit', 'ok', '', `${src('SAP Help, "Process Task List"', PROC_TL)}; checked 1 Dec 2026`],
+  ['A limit line on a task list keeps its expected value, overall limit and material group, and they copy to the order', 'inf', '', `${src('SAP Help, "Process Task List"', PROC_TL)}, says only quantity and unit can be changed on a service line, and nothing on limit values; checked 1 Dec 2026`],
+  ['An order set up for lean services (Enhanced Procurement Mode, per order type and planning plant) takes PM02 operations and doesn\'t support PM03', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['The services can sit on a PM02 operation that is not itself bought', 'inf', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}, allows PM02 on such an order and does not say what happens to the operation itself; checked 1 Jan 2027`],
+  ['A task list must be released before an order can use it', 'inf', '', 'No SAP source read for this page'],
+  ['A task list\'s Services tab has an Outline Agreement column and, as of 2023 FPS02, Select from Contract', 'inf', '', 'SAP Help, page title not kept; checked 1 Dec 2026'],
+  ['An order can be created from an earlier order, and brings that order\'s prices, dates and texts with it', 'inf', '', 'No SAP source read for this page'],
+  ['Stages 2 and 3: the order'],
+  ['The order takes the priority and final due date from the maintenance request', 'inf', '', 'learning.sap.com, "Initiation and Screening", about orders processed in phases, which these are not; checked 9 Dec 2026'],
+  ['Assigning a task list to an order copies its data into the order, with linked resources such as components and services', 'ok', '', `${src('SAP Help, "Working with Task Lists"', WORK_TL)}; checked 1 Dec 2026`],
+  ['A general task list is selected straight into an existing order, by group and counter', 'inf', '', 'SAP Help for SAP ERP 6.0, "Selecting a Task List Directly"; not read for S/4HANA 2025; checked 9 Dec 2026'],
+  ['Manage Maintenance Orders is app F5241', 'inf', '', 'SAP disagrees with itself: learning.sap.com, "Planning, Approval and Preparation", says F5241 (checked 9 Dec 2026); SAP Help, "Adding Lean Services", says F5421 (checked 1 Jan 2027)'],
+  ['A task list can be pulled into an order in Manage Maintenance Orders too', 'inf', '', 'No SAP source read for this page'],
+  ['An order\'s service line has item category N, with a quantity, or E, with an expected value and an overall limit, and can be a description with no product', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['On a planned service line (item category N), the outline agreement and its item are both entered, and both are copied into the requisition', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['The outline agreement brings the contract\'s price and supplier to the line, and its search lists only the contracts for that service', 'inf', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}, says data is copied from the agreement and not which; checked 1 Jan 2027`],
+  ['A service line with neither contract nor price stops with Enter Valuation Price', 'inf', '', 'Practitioner experience; no SAP source'],
+  ['Whether an unpriced line stops when the order is saved or only when it is released', 'inf', '', 'No SAP source read for this page'],
+  ['Select from Contract on an order operation\'s Materials and Services tabs copies contract materials and services to the operation (additional function CONTRACTWD)', 'ok', '', 'learning.sap.com, "Select Materials and Services from Purchase Contract"; checked 9 Dec 2026'],
+  ['The outline agreement can also be typed on a material line that is already on the order', 'inf', '', 'No SAP source read for this page'],
+  ['The dates on a service line can be set by hand (Manual Requirement Date) and are then not moved when the order is rescheduled', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['The dates on the order\'s service lines become the period on the PO items', 'inf', '', 'No SAP source read for this page'],
+  ['Typing parts as free text so they show on the PO, and suppliers asking for parts itemised', 'inf', '', 'Practitioner experience; no SAP source'],
+  ['Stage 4: requisitions, approval and PO'],
+  ['By default an order creates its requisitions on release; whether the lines share one requisition is an order type setting', 'ok', '', `${src('SAP Help, "Requirements Planning"', REQ_PLAN)}; checked 1 Dec 2026`],
+  ['A limit line on a PO can name a contract as its source of supply in Contract for Limit, and leave the contract item blank', 'ok', '', `${src('SAP Help, "Planned and Unplanned Services in Service Entry Sheets"', SES_LIMIT)} and ${src('SAP Help, "New Field: Contract Item for Limit"', CT_ITEM)}; checked 29 Dec 2026`],
+  ['Requisitions with item category E have a Contract for Limit field', 'inf', '', 'SAP KBA 3503063, "Contract for Limit field in Enhanced PR", title and symptom only, full article not read; checked 10 Dec 2026'],
+  ['To copy from a contract, an order\'s limit line needs only the outline agreement; the item is optional, and what is entered is copied into the requisition', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['The order\'s limit line shows a quantity of 1 AU; the PO\'s limit item shows none', 'inf', '', 'No SAP source read for this page'],
+  ['The requisition workflow finds the approver through the cost centre that the order settles to', 'inf', '', 'No SAP source read for this page'],
+  ['On a limit line, My Inbox shows the expected value and the overall limit, and the workflow tests the expected value', 'inf', '', 'No SAP source read for this page'],
+  ['The document type decides whether a requisition is approved as a whole or item by item', 'ok', '', 'SAP Help, "Perform Customizing for the Flexible Workflow for Purchase Requisitions" (S/4HANA on-premise 2025); checked 31 Dec 2026'],
+  ['Automatic PO creation needs a valid, unique source and the automatic PO indicator on the supplier and the material; it runs as a job template in Schedule Purchasing Jobs - Advanced (F4686) and groups items by purchasing organisation, supplier and purchasing group', 'ok', '', `${src('learning.sap.com, "Creating Purchase Orders from Purchase Requisitions Automatically"', AUTO_PO)}; checked 9 Dec 2026`],
+  ['The job takes lean service and limit lines from a maintenance order, and puts the three requisitions on one PO', 'inf', 'The page above does not cover service or limit items, or a line with no material.', 'No SAP source read for this page'],
+  ['SAP\'s standard PO output prints a limit item\'s expected value; the overall limit stays internal', 'ok', '', `${src('SAP Help, "Manage Purchase Orders"', MANAGE_PO)}; checked 29 Dec 2026`],
+  ['There is no Print Price switch for limit items', 'inf', '', 'SAP KBA 3531788, public preview only, full article not read; checked 2 Dec 2026'],
+  ['Stage 5: entry sheet and goods receipt'],
+  ['If the limit item names a contract, Item from Purchase Contract on the entry sheet lists the contract\'s items, and the contract sets the price per unit', 'ok', '', `${src('SAP Help, "Planned and Unplanned Services in Service Entry Sheets"', SES_LIMIT)}; checked 29 Dec 2026`],
+  ['On a limit item, the entry sheet warns when the expected value is exceeded and stops with an error when the overall limit is', 'ok', '', `${src('SAP Help, "Planned and Unplanned Services in Service Entry Sheets"', SES_LIMIT)}; checked 29 Dec 2026`],
+  ['The entry sheet can still be saved with that warning', 'inf', '', 'SAP KBA 3579514, public preview only, full article not read; checked 2 Dec 2026'],
+  ['The recorded work must fall inside the performance period of the PO item', 'ok', '', `${src('SAP Help, "Requirements for the Creation of Service Entry Sheets"', SES_REQ)}; checked 29 Dec 2026`],
+  ['One entry sheet can hold an ordinary service item and a limit item of the same PO', 'inf', '', 'No SAP source read for this page'],
+  ['Once the entry sheet is approved, the goods receipt posts and the received quantity is updated on the order\'s service line', 'ok', '', `${src('SAP Help, "Adding Lean Services"', ADD_LEAN)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['An entry sheet workflow can start on orders (account assignment category Maintenance Order) and send the sheets to the person responsible in the order\'s header', 'ok', '', `${src('SAP Help, "Approving Service Entry Sheets for Lean Services"', SES_APPR)}; checked 1 Jan 2027 (S/4HANA 2025, version 2025.002)`],
+  ['Final Entry on the entry sheet sets Delivery Completed on the PO item', 'inf', '', `${src('SAP Help, "Lean Services in the Phase Model"', PHASE_LEAN)}, about orders processed in phases, which these are not; checked 1 Dec 2026`],
+  ['Post Goods Receipt for Purchasing Document is app F0843', 'inf', '', 'SAP KBA 2381460, title only; not looked up in the Fiori apps reference library; checked 9 Dec 2026'],
+  ['The panels, a non-stock material line, are received with a goods receipt and not on the entry sheet, and the order\'s material line then shows them as received', 'inf', '', 'No SAP source read for this page'],
+  ['Stage 6: invoice and close'],
   ['Invoice capture, matching and exceptions in the invoice capture tool', 'inf', '', 'Third-party add-on; not checked in a system'],
-  ['App IDs W0017, W0021, F1511A, F0401A, F2027, F0770, F0842A', 'ok', '', 'Checked 29 Nov to 1 Dec 2026 (EAM page)']
+  ['The invoice for lean services can be posted once the entry sheet is approved and its receipt created', 'ok', '', `${src('SAP Help, "Manage Service Entry Sheets - Lean Services"', SES_HELP)}; checked 1 Dec 2026`],
+  ['Set System Status releases the order and sets Complete Technically and Complete (Business); the settlement rule comes from the order type\'s settlement profile', 'ok', '', `${src('SAP Help, "Changing the System Status in the Order"', SYS_STATUS)} and ${src('SAP Help, "Settle the Maintenance Order"', SETTLE)}; checked 1 Dec 2026`],
+  ['Only the unused expected value of a limit item counts as an open commitment, and Delivery Completed clears it', 'inf', '', 'No SAP source read for this page'],
+  ['An order can be closed before its invoice is paid, and nothing, a credit included, can post to it once it is closed', 'inf', '', 'No SAP source read for this page'],
+  ['A limit line takes a single account assignment', 'inf', '', 'No SAP source read for this page'],
+  ['Technical completion can complete the maintenance request in the same step', 'inf', '', 'No SAP source read for this page'],
+  ['App IDs W0017, W0021, F1511A, F0401A, F2027, F0770, F0842A', 'ok', '', 'Fiori apps reference library and SAP Help; checked 29 Nov to 1 Dec 2026']
 ];
 function stage7HTML(){
   const r3 = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td></tr>`;
   const r4 = (a, b, c, d) => `<tr><td><b>${esc(a)}</b></td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`;
   const FWK = '<span class="chip">Tavrell framework</span>';
   return `<section class="panel"><div class="sc-head"><h2>Stage 7 · ${esc(STAGES[6].t)}</h2></div>
-    <p class="sc-lead" style="margin-top:8px">A storm job that used to be typed from memory now arrives on the contract. The task list carries the job: its operations, the call-out service, a limit line for the debris work and the panel material, with no contract. On each order the planner enters contract ${K.oa} on every priced line, so the requisitions have a source, the PO is created without a buyer ${INF}, the supplier sees the parts itemised, and the invoice matches what was received. When the contract is replaced, the task list stays as it is.</p>
+    <p class="sc-lead" style="margin-top:8px">A storm job that used to be typed from memory now arrives on the contract. The task list carries the job: its operations, the call-out service, a limit line for the debris work and the panel material, with no contract. On each order the planner enters contract ${K.oa} on every line, so the requisitions have a source, the PO is created without a buyer ${INF}, the supplier sees the parts itemised, and the invoice matches what was received. When the contract is replaced, the task list stays as it is.</p>
   </section>
   <section class="panel">
     <h3>Stage by stage</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">Each stage's own table labels its steps SAP-confirmed or Inferred, not tested; the evidence table below collects them.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Stage</th><th>Who</th><th>What the system did</th><th>What a person did</th></tr>
       ${r4('1 · Task list', 'Planner, once', `Copied order ${T.oldOrder}'s operations and long texts into task list ${T.tl}/${T.tlc}`, 'Deleted the free-text panel line, rewrote the long text, added the call-out, the limit line and the panel material')}
-      ${r4('2 · Request and order', 'Operator, planner', `Created order ${T.order} from request ${T.req}, copied the task list's lines into it`, `Pulled in the task list, entered ${K.oa} item ${CO.item} on the call-out`)}
+      ${r4('2 · Request and order', 'Operator, planner', `Created order ${T.order} from request ${T.req}, copied the task list's lines into it`, `Reviewed the request, pulled in the task list, entered ${K.oa} item ${CO.item} on the call-out, set the dates`)}
       ${r4('3 · Parts', 'Planner', `Brought ${fn(PN.price)} AUD a panel and the supplier from the contract ${INF}`, `Entered ${K.oa} item ${PN.item} on the panel line`)}
-      ${r4('4 · Release and PO', 'Planner, approver', `Three requisitions on release, PO ${T.po} by the scheduled job ${INF}`, `Contract for Limit on the limit line, release, three approvals`)}
-      ${r4('5 · Entry sheet and receipt', 'Planner', 'Posted the receipts to the order', `Recorded the call-out and ${fn(LIM.actual)} AUD of debris work, received the panels`)}
-      ${r4('6 · Invoice and close', 'Accounts payable, planner', `Matched and posted invoice ${T.inv} ${INF}, paid it, settled the order`, 'Released the rest of the limit, technical and business completion')}
+      ${r4('4 · Release and PO', 'Planner, approver', `Three requisitions on release, PO ${T.po} by the scheduled job ${INF}`, `The contract on the limit line, release, three approvals against the order's total`)}
+      ${r4('5 · Entry sheet and receipt', 'Planner', 'Posted the receipts to the order', `Recorded the call-out, the hours and the tonnes, ticked Final Entry, received the panels`)}
+      ${r4('6 · Invoice and close', 'Accounts payable, planner', `Matched and posted invoice ${T.inv} ${INF}, settled the order, paid the invoice`, 'The crew\'s hours, technical and business completion')}
     </table></div>
   </section>
   <section class="panel">
     <h3>When something looks wrong</h3>
     <p class="muted" style="margin-top:6px;font-size:.86rem">The questions a planner, buyer or approver brings to the system team, with what to do.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Symptom</th><th>What to do</th><th>Status</th></tr>
-      ${r3('The entry sheet asks for more than the limit\'s expected value (a warning) or its overall limit (an error)', `Raise the expected value or the overall limit on the PO. Next time, set the limit from the last three storms. (Stage 5: the warning and the error are SAP-confirmed; what to do about them is not.)`, INF)}
-      ${r3('A line was left without a contract on the order', `The task list never has one. Release stops with Enter Valuation Price, or someone types a token price to get past it. Enter the outline agreement on the line instead. When the contract is replaced, planners enter the new one and the task list stays as it is. (${src('Adding Lean Services', ADD_LEAN)}.)`, OK)}
+      ${r3('The debris work is going past the limit', `Coalstone sees only the expected value on its PO, so it rings the planner when the work gets there. The planner knows the overall limit and says whether to go on. If the limit won't do, Coalstone stops, and the planner adds up every line on the order with the new limit and sends the figure to purchasing group ${K.pg}'s purchasing officer. The officer raises the overall limit and the expected value together, because a higher overall limit alone asks nobody for approval. The PO workflow sees one PO, not the order, so where the whole order can now cost 10,000 AUD or more, the officer gets the cost centre manager's approval first.`, SET)}
+      ${r3('What the entry sheet says at the limit', `Past the expected value it warns; past the overall limit it stops with an error. ${OK} That it can still be saved with the warning is`, INF)}
+      ${r3('A third panel is needed once the screen is open', `The PO is out, so don't change the line that was ordered. Add a second panel line on the order, with the contract. The order is already released, so saving it creates a new requisition, which is approved and comes on a second PO. Coalstone fits the panel once that PO is out and puts both PO numbers on its invoice; fitting it earlier is the retrospective case below. The planner receives the panel against the second PO.`, INF)}
+      ${r3('Only one panel was fitted', `Receive one, not two. Purchasing sets Delivery Completed on PO item ${PN.item}; left open, it stops the order from being closed. Coalstone invoices one.`, INF)}
+      ${r3('The contract has been replaced', 'Enter the new contract on the next order; the task list stays as it is. Orders that already have a PO finish on the old one.', SET)}
+      ${r3('The contract has expired, or its target value is used up', `There is no contract to enter. Type the quoted price and the desired supplier on the lines. The requisitions then go to the buyer, who extends the contract or orders on the quote. The automatic job can't take them. Whether SAP warns about the target value or stops depends on message settings.`, INF)}
+      ${r3('The automatic job left a requisition behind', `Purchasing group ${K.pg}'s purchasing officer finds it in the job's log: usually no source, or no automatic PO indicator. They order it by hand the same day, and ask why the source was missing.`, SET)}
+      ${r3('A service line was left without a contract', `The task list never has one. SAP stops with Enter Valuation Price, and someone may type a token price to get past it. Enter the outline agreement on the line instead.`, INF)}
+      ${r3('The entry sheet refuses the date of the work', 'The work was done outside the PO period. Purchasing extends the period on the PO. Next time, give the service lines a wider Manual Requirement Date before release.', INF)}
       ${r3('A genuine emergency: the contractor was rung before the order existed', `That is retrospective. Follow the retrospective path in Tavrell's <a href="${FW}">procurement framework</a> (rule FR-RETRO, Retrospective). Do not back-date the order.`, FWK)}
-      ${r3('A free-text component slipped in (stage 3, case A)', `The buyer's worklist and the monthly spend reports catch it (the framework's Dodged free text and Spend reports controls). Fix the task list so the next order carries the panel material, and enter the contract item on the order.`, INF)}
+      ${r3('A free-text line slipped in (stage 3, case A)', `The framework's Dodged free text review catches it before the approver if the guessed material group is one with a contract. Otherwise the monthly spend reports show it after the money is spent. Put the panel material on the task list, and enter the contract item on the order.`, INF)}
+    </table></div>
+  </section>
+  <section class="panel">
+    <h3>Questions an SAP practitioner will ask</h3>
+    <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Question</th><th>Answer</th><th>Status</th></tr>
+      ${r3('Why are the panels not a stock spare?', 'They could be. If every storm breaks two, hold them in the maintenance store: the order reserves them, the store issues them with movement type 261, and no PO is needed for the parts. Tavrell buys them from Coalstone because Coalstone brings them and fits them.', SET)}
+      ${r3('Why not one PO for the whole storm season?', 'Then nobody waits for a PO. But a limit line takes a single account assignment, so the cost of every storm would sit on one order or cost centre, and not on the order for that storm. Where waiting is the bigger problem, a season PO is a fair choice.', INF)}
+      ${r3('Why type the contract on every line? Doesn\'t SAP find it?', 'For a line with a product or material, SAP may find a single valid contract by itself, depending on source lists and the order type. This page enters it, so what happens is visible. The limit line has no product, so there the planner always enters it.', INF)}
+      ${r3('Does the PO need approval too?', 'Not at Tavrell. The job creates it from approved requisitions at contract prices. A later change that raises its value by more than a set amount goes to the PO workflow.', SET)}
+      ${r3('Who stops the planner from ordering and accepting alone?', 'The team leader approves the three requisitions before anything is ordered. What is recorded afterwards is checked only against the signed docket on small jobs. Stage 5 says when a second person accepts it.', SET)}
     </table></div>
   </section>
   <section class="panel">
@@ -1273,15 +1394,16 @@ function stage7HTML(){
       <li>Pull the task list into every repeat job.</li>
       <li>Never type the contractor into the long text.</li>
       <li>Never put a contract on the task list; enter it on every order line.</li>
-      <li>Keep IW32 for nothing that W0017 or F5241 does.</li>
+      <li>Tick Final Entry before accepting the last entry sheet.</li>
+      <li>Keep IW32 for nothing that Change Maintenance Order or Manage Maintenance Orders does.</li>
     </ul>
     <p style="margin-top:10px;font-size:.88rem">A small business with one plant and one planner can run the same set-up on the two or three jobs that repeat every year.</p>
   </section>
   <section class="panel">
     <h3>Evidence behind this page</h3>
-    <p class="muted" style="margin-top:6px;font-size:.86rem">Every claim the page makes about SAP, with its label and where and when it was checked. Checked 9 Dec 2026 unless a row says otherwise.</p>
+    <p class="muted" style="margin-top:6px;font-size:.86rem">The claims about SAP that the page rests on, with their label and where and when each was checked. A page about SAP ERP 6.0, a blog or a knowledge base preview doesn't confirm a claim about S/4HANA 2025.</p>
     <div class="sc-tbl-wrap"><table class="sc-tbl"><tr><th>Claim</th><th>Label</th><th>Source</th></tr>
-      ${EVIDENCE.map(([c, l, more, s]) => `<tr><td>${esc(c)}</td><td>${l === 'ok' ? OK : INF}${more ? ` ${esc(more)}` : ''}</td><td>${s}</td></tr>`).join('')}
+      ${EVIDENCE.map(([c, l, more, s]) => !l ? `<tr><th colspan="3">${esc(c)}</th></tr>` : `<tr><td>${esc(c)}</td><td>${l === 'ok' ? OK : INF}${more ? ` ${esc(more)}` : ''}</td><td>${s}</td></tr>`).join('')}
     </table></div>
   </section>`;
 }
