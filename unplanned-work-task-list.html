@@ -521,8 +521,8 @@ const APP = {
   F5241:{n:'Manage Maintenance Orders', note:'The newer Fiori app for planning maintenance orders, named on stage 2 as the alternative to W0017. Its screen is not drawn on this page.',
     chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 1 Jan 2027'},
   F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 4: where the approver approves the three requisitions.'},
-  F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 4: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
-    chk:'App ID checked on learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), 9 Dec 2026'},
+  F1702:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 4: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
+    chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 2 Jan 2027'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 4: the PO the job created, and its Output Preview.'},
   F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stage 5: the call-out and the debris work recorded on one entry sheet.'},
   F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 5: the panels received against the PO.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
@@ -897,7 +897,7 @@ const S4 = {
       secs:[{fields:[fld('Purchasing organisation', K.porg, 'cat'), fld('Purchasing group', K.pg, 'cat'), fld('Plant', '1201', 'cat'), fld('Status', 'Finished', 'cat')]},
         {t:'Requisition items processed (3)', table:{cols:['Requisition', 'Item', 'Result'], rows:PRS.map((x, j) => [x.pr, '10', {v:`PO ${T.po} item ${(j + 1) * 10}`, s:'cat'}])}}],
       hit:'s1r2', chip:`Purchase order ${T.po} created from ${PRS.length} requisitions`,
-      cap:`At its next run the job finds three released requisitions with a source each and one supplier, and puts them on one PO, ${T.po}. That it takes lean service and limit lines from an order is Inferred, not tested; SAP's help for the public cloud edition says it takes limit items. If it skips the limit line, which has no material to carry the indicator, a buyer orders that one and Coalstone gets two POs.`},
+      cap:`At its next run the job finds three released requisitions with a source each and one supplier, and puts them on one PO, ${T.po}. SAP says the job takes limit items (SAP-confirmed). That it takes the call-out, a lean service, and puts all three on one PO is Inferred, not tested. If it skips a line, a buyer orders that one and Coalstone gets two POs.`},
     {v:'op', title:'Manage Purchase Orders', head:{t:`Purchase Order ${T.po}`, sub:`${K.supTxt} · ${K.porg} · purchasing group ${K.pg} · created by the automatic job`, btns:['Output Preview', 'Edit']}, tabs:['General Information', 'Items', 'Notes'], tab:1,
       secs:[{fields:[fld('Net value', `${fn(PO_TOTAL)} AUD`, 'cat'), fld('Account assignment', `Order ${T.order} (F)`, 'cat')]},
         {t:`Items (${poRows.length})`, table:{cols:poCols, rows:poRows}}],
@@ -1179,7 +1179,7 @@ function stage4HTML(){
       <div><small>Purchase order</small><span><span class="mono">${T.po}</span> · ${fn(PO_TOTAL)} AUD · ${esc(K.supTxt)}</span></div>
       <div><small>Contract</small>${K.oa}: items ${CO.item} and ${PN.item}, and the limit</div>
     </div>
-    <div class="sc-apps">${appChip('W0017')}${appChip('F0401A')}${appChip('F4686')}${appChip('F0842A')}${tcode('ME21N', 'Create Purchase Order')}</div>
+    <div class="sc-apps">${appChip('W0017')}${appChip('F0401A')}${appChip('F1702')}${appChip('F0842A')}${tcode('ME21N', 'Create Purchase Order')}</div>
   </section>
   ${playerHTML(KEY, ['A buyer converts them in ME21N', '', 'The common practice'], ['Release, approve, automatic PO', 'acc', `1 contract entry, 1 release, 3 approvals, ${fn(PO_TOTAL)} AUD on one PO`])}
   <section class="panel">
@@ -1191,7 +1191,7 @@ function stage4HTML(){
     <ul class="j-list" style="margin-top:6px">
       <li>The automatic PO indicator on supplier ${K.sup} and on materials ${CO.mat} and ${PN.mat}. ${OK} for the indicators; Tavrell's master data team sets them for contract suppliers. ${SET}</li>
       <li>The same purchasing organisation (${K.porg}) and purchasing group (${K.pg}) on all three lines, because the job groups by them. ${OK}</li>
-      <li>The limit line has no material, so it can't carry the indicator. Whether the supplier's is enough is ${INF}. Try this one in your own system first. If the job skips the line, the buyer orders it, and Coalstone gets two POs.</li>
+      <li>The job takes limit items. ${OK} The limit line has no material, so it can't carry the indicator, and whether the supplier's is enough is ${INF}. Try this one in your own system first. If the job skips the line, the buyer orders it, and Coalstone gets two POs.</li>
       <li>Somebody reads the log. Purchasing group ${K.pg}'s purchasing officer checks it every day for lines the job left behind. ${SET}</li>
     </ul>
   </section>
@@ -1210,8 +1210,9 @@ function stage4HTML(){
       ${row('Approve in My Inbox', 'My Inbox - Approve Purchase Requisitions is app F0401A (checked 29 Nov 2026).', OK)}
       ${row('Finding the approver', `The requisition is charged to the order, not to a cost centre. That the workflow finds the approver of cost centre ${T.kostl} through the order may need its own set-up.`, INF)}
       ${row('What the workflow tests on a limit line', 'Most likely the expected value, not the overall limit, as on the Service Catalogue page.', INF)}
-      ${row('Automatic PO creation', `The job needs a valid, unique source of supply for each requisition item and the automatic PO indicator on both the material and the supplier. It runs from the template Automatic Creation of Purchase Orders from Requisitions in Schedule Purchasing Jobs - Advanced (F4686), and groups items by purchasing organisation, supplier and purchasing group into as few POs as possible. ${src('Creating Purchase Orders from Purchase Requisitions Automatically', AUTO_PO)} (learning.sap.com, checked 9 Dec 2026)`, OK)}
-      ${row('The same for these three lines', 'That the job takes lean service and limit lines from a maintenance order, and puts the call-out, the limit and the panels on one PO. The SAP page above does not cover service or limit items, or a line with no material. SAP Help for the public cloud edition says the job template "also applies to purchase requisition limit items" ("Schedule Purchasing Jobs - Advanced", checked 2 Jan 2027). It doesn\'t name service items, and this page is about on-premise 2025.', INF)}
+      ${row('Automatic PO creation', `The job needs a valid, unique source of supply for each requisition item and the automatic PO indicator on both the material and the supplier. It runs from the template Automatic Creation of Purchase Orders from Requisitions in Schedule Purchasing Jobs - Advanced (F1702), and groups items by purchasing organisation, supplier and purchasing group into as few POs as possible. ${src('Creating Purchase Orders from Purchase Requisitions Automatically', AUTO_PO)} (learning.sap.com, checked 9 Dec 2026). That page prints the app's ID as F4686; the Fiori apps reference library lists the app as F1702 for S/4HANA 2025 (checked 2 Jan 2027).`, OK)}
+      ${row('The job and limit lines', 'The job template "also applies to purchase requisition limit items" (Fiori apps reference library, F1702, S/4HANA 2025 FPS02, checked 2 Jan 2027).', OK)}
+      ${row('The same for these three lines', 'That the job takes a lean service line from a maintenance order, needs no material indicator for the limit line, and puts the call-out, the limit and the panels on one PO. Neither SAP page above names service items or a line with no material.', INF)}
       ${row('Approving the PO', 'A PO the job creates from approved requisitions at contract prices is not approved a second time.', SET)}
       ${row('What the supplier sees', `SAP's standard PO output prints a limit item's expected value; the overall limit stays internal. ${src('Manage Purchase Orders', MANAGE_PO)}, checked 29 Dec 2026.`, OK)}
       ${row('Hiding that value', 'Limit items have no Print Price switch. SAP KBA 3531788, public preview only, full article not read (2 Dec 2026).', INF)}
@@ -1330,8 +1331,9 @@ const EVIDENCE = [
   ['The requisition workflow finds the approver through the cost centre that the order settles to', 'inf', '', 'No SAP source read for this page'],
   ['On a limit line, My Inbox shows the expected value and the overall limit, and the workflow tests the expected value', 'inf', '', 'No SAP source read for this page'],
   ['The document type decides whether a requisition is approved as a whole or item by item', 'ok', '', 'SAP Help, "Perform Customizing for the Flexible Workflow for Purchase Requisitions" (S/4HANA on-premise 2025); checked 31 Dec 2026'],
-  ['Automatic PO creation needs a valid, unique source and the automatic PO indicator on the supplier and the material; it runs as a job template in Schedule Purchasing Jobs - Advanced (F4686) and groups items by purchasing organisation, supplier and purchasing group', 'ok', '', `${src('learning.sap.com, "Creating Purchase Orders from Purchase Requisitions Automatically"', AUTO_PO)}; checked 9 Dec 2026`],
-  ['The job takes limit lines', 'inf', '', 'SAP Help, "Schedule Purchasing Jobs - Advanced": "This job template also applies to purchase requisition limit items". Read as the public cloud edition, not on-premise 2025; checked 2 Jan 2027'],
+  ['Automatic PO creation needs a valid, unique source and the automatic PO indicator on the supplier and the material; it runs as a job template in Schedule Purchasing Jobs - Advanced (F1702) and groups items by purchasing organisation, supplier and purchasing group', 'ok', '', `${src('learning.sap.com, "Creating Purchase Orders from Purchase Requisitions Automatically"', AUTO_PO)}; checked 9 Dec 2026`],
+  ['The job takes limit lines', 'ok', '', 'Fiori apps reference library, Schedule Purchasing Jobs - Advanced (F1702), S/4HANA 2025 FPS02 (Private Cloud): "This job template also applies to purchase requisition limit items"; checked 2 Jan 2027'],
+  ['Schedule Purchasing Jobs - Advanced is app F1702', 'ok', 'SAP Learning prints the ID as F4686.', 'Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud); checked 2 Jan 2027'],
   ['The job takes lean service lines from a maintenance order, and puts the three requisitions on one PO', 'inf', 'Neither page above names service items or a line with no material.', 'No SAP source read for this page'],
   ['SAP\'s standard PO output prints a limit item\'s expected value; the overall limit stays internal', 'ok', '', `${src('SAP Help, "Manage Purchase Orders"', MANAGE_PO)}; checked 29 Dec 2026`],
   ['There is no Print Price switch for limit items', 'inf', '', 'SAP KBA 3531788, public preview only, full article not read; checked 2 Dec 2026'],

@@ -498,7 +498,7 @@ const APP = {
   F2229:{n:'Manage Purchase Requisition Professional', note:'The professional requisition app. Catalog items can be added here too when entering the items.'},
   F1639A:{n:'My Purchase Requisitions - New', note:'Tile title "My Purchase Requisitions". One cart for material, service and limit items.'},
   F2566:{n:'Cross-Catalog Search', note:'The search inside the requisition app, across the catalogs procurement has loaded.'},
-  F4686:{n:'Schedule Purchasing Jobs - Advanced', chk:'Checked on learning.sap.com, 9 Dec 2026, for the unplanned jobs page', note:'Stage 3: the job that can create POs from released requisitions.'},
+  F1702:{n:'Schedule Purchasing Jobs - Advanced', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 2 Jan 2027', note:'Stage 3: the job that can create POs from released requisitions.'},
   F2705:{n:'Manage Workflow for Purchase Requisitions', note:'Stage 2: the approval rules.'},
   F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 2: where the approver acts.'},
   F2412:{n:'Manage Teams and Responsibilities', note:'Stage 2: who is responsible for which cost centre, used to find the approver.'},
@@ -1420,7 +1420,7 @@ function stage3HTML(){
     <h3>The buyer's time goes where it is needed</h3>
     <p style="margin-top:6px;font-size:.9rem">A catalog requisition takes the buyer a minute to convert, so the facilities buyers spend their time on the work that needs them: free-text and limit items, services with no contract yet, and contracts that are running low. The contract view tells them when ${esc(P.oa)} needs renewing, months before it runs out.</p>
     <h3 style="margin-top:14px">SAP's next step: automatic purchase orders</h3>
-    <p style="margin-top:6px;font-size:.9rem">S/4HANA can also create the PO without a buyer. A scheduled job in ${appChip('F4686')} turns released requisitions into POs. Each item needs a valid, unique source of supply, as this catalog item has, and the automatic PO indicator must be on for both the material and the supplier. ${LBL.ok}</p>
+    <p style="margin-top:6px;font-size:.9rem">S/4HANA can also create the PO without a buyer. A scheduled job in ${appChip('F1702')} turns released requisitions into POs. Each item needs a valid, unique source of supply, as this catalog item has, and the automatic PO indicator must be on for both the material and the supplier. ${LBL.ok}</p>
     <p style="margin-top:6px;font-size:.9rem">The buyer still sees and owns every PO in Manage Purchase Orders. Organisations often start with buyers converting, then switch automatic POs on for trusted catalog suppliers once the catalog data has proved itself.</p>
     <p style="margin-top:10px;font-size:.88rem">A small business can go straight to one contract per regular supplier with automatic POs switched on for those suppliers and their services. The owner approves once, and the order goes out without anyone typing it again.</p>
   </section>
@@ -1637,7 +1637,7 @@ const EVIDENCE = [
   ['Releasing the payment proposal posts the payment', 'inf', 'No SAP source read that says the release itself posts it; checked 31 Dec 2026'],
   ['The PO shows what has been received and invoiced, and a limit item shows what is consumed and what is invoiced', 'inf', 'No SAP source read for these screens; checked 31 Dec 2026'],
   ['Each step leaves one document of its own, from the requisition to the payment', 'inf', 'No SAP source read; checked 31 Dec 2026'],
-  ['The app IDs named on stages 1 to 4, except F4686', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise (this page\'s app table); checked 29 Nov 2026'],
+  ['The app IDs named on stages 1 to 4, except F1702', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise (this page\'s app table); checked 29 Nov 2026'],
   ['Stage 1: a requisition without a source of supply gets one assigned in Manage Purchase Requisition Professional (F2229)', 'ok', 'SAP Fiori apps reference library, S/4HANA 2025 FPS01 on-premise; checked 29 Nov 2026'],
   ['Stage 1: a line whose material has accounting data finds its G/L account through the material\'s valuation class, and a line with no material through the material group\'s', 'inf', 'Not found in the SAP Help and SAP Learning pages read; checked 31 Dec 2026'],
   ['Stage 1: the Purchase Contract field on a requisition\'s limit item carries the contract to the PO', 'inf', 'No SAP source read for the requisition; checked 31 Dec 2026'],
@@ -1648,7 +1648,7 @@ const EVIDENCE = [
   ['Stage 2: approval workflows are copied, put in order and activated in the app, and an active one can\'t be changed: it is deactivated and a new one created', 'ok', 'SAP Help, S/4HANA on-premise 2025 (version 2025.002), Manage Workflows for Purchase Requisitions; checked 31 Dec 2026'],
   ['Stage 2: for a limit item, the workflow reads the expected value, not the overall limit', 'inf', 'The SAP Help pages on flexible workflow for purchase requisitions (version 2025.002) do not mention limit items; checked 31 Dec 2026'],
   ['Stage 2: a line split across cost centres gets one approver, and a limit item takes a single account assignment', 'inf', 'SAP KBA 3647061 (S/4HANA Cloud Public Edition, public preview only) for the split line. No SAP source read for the limit item; checked 30 Nov 2026'],
-  ['Stage 3: a scheduled job can create POs from released requisitions (F4686). It needs a valid, unique source of supply and the automatic PO indicator on both the material and the supplier', 'ok', 'SAP Learning, Creating Purchase Orders from Purchase Requisitions Automatically; checked 9 Dec 2026'],
+  ['Stage 3: a scheduled job can create POs from released requisitions (F1702). It needs a valid, unique source of supply and the automatic PO indicator on both the material and the supplier', 'ok', 'SAP Learning, Creating Purchase Orders from Purchase Requisitions Automatically; checked 9 Dec 2026. App ID: SAP Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud); checked 2 Jan 2027. SAP Learning prints the ID as F4686'],
   ['Stage 3: a lean service line has a blank item category and a limit line has item category E, which does the job of limits on item categories B and D', 'inf', 'No SAP source read for the comparison with B and D; checked 31 Dec 2026'],
   ['Stage 4: an approved entry sheet posts the goods receipt', 'ok', 'SAP Help, S/4HANA on-premise 2025, Manage Service Entry Sheets - Lean Services: once the entry sheet is approved, the goods receipt is created; checked 1 Dec 2026'],
   ['Stage 4: with no entry sheet workflow, Accept approves the sheet and sets the status Automatically Approved', 'inf', 'No SAP source read; checked 31 Dec 2026'],
