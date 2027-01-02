@@ -827,7 +827,7 @@ const S1 = {
       btns:['Approve', 'Reject'], hit:'Approve', chip:'Approved by the cost centre manager',
       cap:`On ${K.oaDate} the cost centre manager approves the whole commitment, ${fn(OA_VALUE)} AUD, once. That is why the small orders in stage 2 need no approval of their own.`},
     {v:'doc', title:`${P.mat} · ready for planning`, doc:{t:`${P.mat} · readiness list`, lines:[P.txt, `Plant ${T.plant} · MRP area ${T.area}`, `Contract ${K.oa}, ${K.supTxt}`]}, checksT:'Before the status is lifted',
-      checks:[`MRP area ${T.area}: ${P.mrpType}, ${P.rop}, ${P.lot}, ${P.max}, ${P.lead} days`, `Storage location data for ${T.slLab}, valuation, purchasing group`, `Contract ${K.oa} approved; source list: one line, to ${K.oaTo}, relevant for MRP`, 'Automatic PO on product and supplier; self-billing off for this product', 'Safety data sheet in the chemical register'],
+      checks:[`MRP area ${T.area}: ${P.mrpType}, ${P.rop}, ${P.lot}, ${P.max}, ${P.lead} days`, `Storage location data for ${T.slLab}, valuation, purchasing group`, `Contract ${K.oa} approved; source list: one line, to ${K.oaTo}, relevant for MRP`, 'Automatic PO on product and supplier; self-billing off, in an info record', 'Safety data sheet in the chemical register'],
       hit:'c4', chip:`Plant status ${P.status} removed: the store now reorders itself`,
       cap:`On ${P.readyDate} the master data team ticks the list and lifts the status through a second change request, which another person checks against the list. That night's run finds no stock and orders ${P.max}. Packs already on the shelf were paid for when they arrived; the lab uses those first.`}
   ]
@@ -895,7 +895,7 @@ const S3 = {
       cap:`On ${W.crDate} the master data team makes the change through change request ${W.cr}, and a second person compares it with the proposal before it goes live. The agent has no rights to change the product itself.`}),
     con([{t:`Item ${K.oaItem}`, fields:[fld('Material', P.mat, 'cat'), fld('Target quantity', `${pk(K.target2)} (was ${K.target})`, 'typed'), fld('Planned delivery time', `${W.lead} days (was ${P.lead})`, 'typed'), fld('Net price', `${fn(K.price)} AUD, unchanged`, 'cat'), fld('Target value', `${fn(OA_VALUE2)} AUD`, 'cat')]}],
       {type:1, hit:'Save', chip:'Sent to the cost centre manager',
-      cap:`More use means more spend. At ${W.daily} a day the ${K.target} packs would be gone about four months early, so the contracts officer raises it to ${fn(K.target2, 0)}, and the cost centre manager approves the new total. The ${W.lead} days go here too, because SAP normally takes them from the contract first.`}),
+      cap:`More use means more spend. At ${W.daily} a day the ${K.target} packs would be gone about four months early, so the contracts officer raises it to ${fn(K.target2, 0)}, and the cost centre manager approves the new total. The ${W.lead} days go here too, because MRP takes them from the contract.`}),
     {v:'joule', title:JT, sub:JS, msgs:[{j:`${CY.from}: cyclone season starts next month. Products marked critical in the lab and chemicals stores need more cover. For ${P.mat} I propose ${CY.days} more days until ${CY.to}.`}],
       card:{t:`Cyclone season raise · ${P.mat}`, table:cmp([['Reorder point', pk(W.rop), pk(CY.rop)], ['Maximum stock', pk(W.max), pk(CY.max)], ['Extra stock', '', `${pk(CY_PACKS)} · ${fn(CY_VALUE)} AUD`]]),
         note:'Shelf space and cost shown first. Steps back down after the season.', btns:['Approve', 'Reject']},
@@ -942,7 +942,6 @@ const small = t => `<p style="margin-top:8px;font-size:.88rem">${t}</p>`, mute =
 const LJ = 'https://learning.sap.com/learning-journeys/using-consumption-based-planning-in-sap-s-4hana/';
 const LC = 'https://learning.sap.com/courses/';
 const U = {
-  slMrp:['Simplification item: Storage Location MRP (SAP blog, 2016)', 'https://blogs.sap.com/2016/05/18/simplification-item-storage-location-mrp/'],
   areas:['Using MRP Areas (SAP Learning)', LJ + 'using-mrp-areas'],
   areaCust:['Customizing: MRP Areas (SAP Learning)', LC + 'exploring-basic-data-for-manufacturing-and-product-management-in-sap-s-4hana/customizing-mrp-areas'],
   intra:['Improvements for MRP areas in S/4HANA: Intra-Plant view (SAP Community blog)', 'https://groups.community.sap.com/t5/enterprise-resource-planning-blogs-by-sap/improvements-for-mrp-areas-in-s-4hana-intra-plant-view/ba-p/13352172'],
@@ -983,7 +982,7 @@ function stage1HTML(){
     </div>
     <div class="sc-apps">${nameChip('Master data change request (MDG)')}${nameChip('Manage Product Master Data')}${appChip('F1600A')}${nameChip('Manage Business Partner Master Data')}</div>
   </section>
-  ${playerHTML(KEY, ['An email and a plant-level product', '', 'Nothing plans the lab store'], ['One request, one contract', 'acc', '1 request from the lab, 4 checks: safety, data, contract, start of planning'])}
+  ${playerHTML(KEY, ['An email and a plant-level product', '', 'Nothing plans the lab store'], ['One request, one contract', 'acc', '1 request from the lab, 5 checks: safety, data, contract, sources, start of planning'])}
   <section class="panel">
     <h3>Who agrees what, before the first order</h3>
     ${tbl(['What', 'Who', 'Why there', 'Status'],
@@ -992,9 +991,9 @@ function stage1HTML(){
       r4('What master data typed', 'A second person in the master data team', 'A slip such as 300 for 30 would order ten times too much', SET) +
       r4('The money', 'Cost centre manager', `${K.target} packs at ${fn(K.price)} is ${fn(OA_VALUE)} AUD. Tavrell approves the whole commitment, not each order, and the manager's limit on a contract is 50,000 AUD`, SET) +
       r4('The price', 'Contracts officer, with three written quotes', `With GST the contract is worth ${fn(OA_VALUE * 1.1)} AUD, so the ${FWP('procurement framework')} asks for three. The manager sees them with the contract. The contracts officer doesn't create purchase orders, and buyer ${T.pg} doesn't change contracts`, SET) +
-      r4('The source list', 'Master data team, from the approved contract', 'One line, valid as long as the contract. It decides who the automatic orders go to, so a second person checks it', SET) +
-      r4('Self-billing off for this product', 'Master data team, and a second person', 'Quellbrook is paid without an invoice for bulk chemicals. Left on here, the packs could be paid for twice', SET + ' ' + INF) +
-      r4('Planning may start', 'Master data team, and a second person', 'Lifting the plant status switches the automatic orders on, so it goes through a change request like any other change', SET) +
+      r4('The source list', 'Master data team, from the approved contract', 'S/4HANA takes the contract as a source even without this list. The one line limits when MRP may use it; blocking another source may need a line of its own. It is not part of the change request, so a second person checks it separately', `${SET} ${OK} ${INF}`) +
+      r4('Self-billing off for this product', 'Master data team, and a second person', 'Quellbrook is paid without an invoice for bulk chemicals, and SAP copies that setting to every PO item. An info record for this product and supplier, flagged as not subject to it, keeps it off. It is made once the contract is approved, and not marked for automatic sourcing, so MRP doesn\'t order from it. That the flag also works on a PO drawn from a contract is not checked. Left on, the packs could be paid for twice', `${SET} ${OK} ${INF}`) +
+      r4('Planning may start', 'Master data team, and a second person', 'Lifting the plant status switches the automatic orders on, so it goes through a change request like any other change', `${SET} ${INF}`) +
       r4('Automatic PO on the supplier', 'Master data team, and a second person approves', 'It covers every product from Quellbrook that also has its own flag, not only this one', SET))}
   </section>
   <section class="panel">
@@ -1017,14 +1016,14 @@ function stage1HTML(){
     <h3>What SAP confirms, and what is inferred</h3>
     ${mute('The mock screens are simplified for teaching. Dates and sources are in the evidence table at the end of stage 4.')}
     ${tbl(['Step', 'What SAP says', 'Status'],
-      r3('Storage location MRP is gone', `Storage location MRP is not available in S/4HANA; planning at MRP area level replaces it. SAP's own blog says so, for an early release. ${lk('slMrp')}`, INF) +
+      r3('Storage location MRP is gone', 'S/4HANA plans only at plant and MRP area level. A store that plans itself becomes an MRP area, with MRP type VB. SAP Simplification List 2025, section 9.5.3', OK) +
       r3('MRP type VB', `With VB the reorder point is set by a person; planning starts when available stock falls below it. ${lk('keyQ')}`, OK) +
-      r3(`Plant level ${P.plantMrpType}`, 'The plant is not planned; the stores are.', INF) +
-      r3('Lot size HB', `Orders the maximum stock less what is there and what is already on order. The only SAP page found is for Cloud Public Edition. ${lk('kbaHb')}`, INF) +
+      r3(`Plant level ${P.plantMrpType}`, 'The plant is not planned; the stores are. SAP\'s Simplification List names ND only for an MRP area that isn\'t planned.', INF) +
+      r3('Lot size HB', `Orders the maximum stock less what is there and what is already on order. The only SAP page found is for Cloud Public Edition. ${lk('kbaHb')} ${INF} Any lot size can be used in an MRP area (Simplification List, section 9.5.3). ${OK}`, `${INF} ${OK}`) +
       r3('Days', `Planned delivery time counts calendar days. ${lk('sched')}. Processing times for purchasing and goods receipt count working days; Tavrell leaves both at zero for the lab.`, `${OK} ${SET}`) +
       r3('The governed request', `In Master Data Governance the change request type sets the workflow. Rule-based workflow uses BRFplus decision tables for each step and who does it; validation, a final check and activation are steps, and a duplicate check runs. ${lk('mdgWf')}`, OK) +
-      r3('Nothing is live before activation', 'The product data waits in the change request. That MRP area, storage location and valuation data fit in one change request is not checked. If they don\'t, they are added after activation, still under the plant status.', INF) +
-      r3('The plant status', `Status ${P.status} is Tavrell's own code. SAP lets a status stop MRP; the contract can still be entered.`, `${SET} ${INF}`) +
+      r3('Nothing is live before activation', `The product data waits in the change request. SAP's data model for governed products holds the MRP area, storage location and valuation data under the product, and no source lists. The page read names no release, and that one change request can carry them all is not checked. If it can't, they are added after activation, still under the plant status.`, INF) +
+      r3('The plant status', `Status ${P.status} is Tavrell's own code. SAP lets a status block a product for chosen activities; its example for a plant is purchasing (SAP Help for release 2023). ${OK} That this one stops MRP and still lets the contract be entered is not checked. ${INF}`, `${SET} ${OK} ${INF}`) +
       r3('Asking in plain words', `SAP lists an AI feature for S/4HANA Cloud Private Edition that creates and updates master data change requests from natural language and summarises them. ${lk('mdg')}`, OK) +
       r3('Storage location data in advance', `It can be created in advance with MMSC, or automatically at the first goods receipt if customising allows it for the plant and movement type. ${lk('slCust')}`, OK) +
       r3('Automatic PO flags', `Automatic PO allowed in the plant purchasing data (Manage Product Master Data), and Automatic PO on the supplier's purchasing data (Manage Business Partner Master Data). ${lk('autoPo')}`, OK) +
@@ -1067,12 +1066,13 @@ function stage2HTML(){
     <ul class="j-list" style="margin-top:6px">
       <li>With VB or VM, reservations and other requirements are left out, because the reorder point is meant to cover them already, so the same use isn't planned twice. ${OK}</li>
       <li>V1 (manual) and V2 (automatic) add external requirements on top, for a store with known demand. ${OK}</li>
-      <li>A goods movement flags the product in the planning file for the next run. ${OK} A change to its planning data, such as a new reorder point, should do the same. ${INF}</li>
+      <li>A goods movement flags the product in the planning file for the next run. ${OK} So does a change to the product master. ${OK} A new reorder point for the MRP area should count as one. ${INF}</li>
       <li>One run a night for the plant, plus a midday run for the chemicals store if it ever needs one. ${SET}</li>
       <li>Open purchase orders and firmed requisitions count as stock to come, so a second run doesn't order the same packs again. ${OK} It also means that a late order hides a shortage: MRP stays quiet because the packs are on their way. ${INF}</li>
       <li>So each morning the MRP controller looks through the list of overdue purchase orders, and the buyer calls the supplier. ${SET} The ${INVP('inventory exception review')} shows what to do when the date moves.</li>
       <li>MD04's Intra-Plant view shows every MRP area of a product on one screen, while each is still planned on its own. ${INF}</li>
-      <li>With one line on the source list, relevant for MRP, the requisition is created with that supplier and contract, and it carries the lab as the store to deliver to. ${INF}</li>
+      <li>MRP picks contract ${K.oa} itself. In S/4HANA a contract is a source of supply even with no source list line, and MRP prefers it to an info record unless a quota arrangement says otherwise. A source list can limit, block or rank sources. ${OK}</li>
+      <li>The requisition then carries that supplier and contract, and the lab as the store to deliver to. ${INF}</li>
     </ul>
   </section>
   <section class="panel">
@@ -1081,7 +1081,7 @@ function stage2HTML(){
     ${tbl(['Condition', 'Where it is set', 'Status'],
       r3('Automatic PO allowed on the product', 'Purchasing data for the plant, Manage Product Master Data', OK) +
       r3('Automatic PO on the supplier', 'Purchasing data for the purchasing organisation, Manage Business Partner Master Data', OK) +
-      r3('Exactly one valid source of supply', `It can come from a source list, an outline agreement, an info record or a quota arrangement. Here the source list names contract ${K.oa}`, OK) +
+      r3('Exactly one valid source of supply', `It can come from a source list, an outline agreement, an info record or a quota arrangement. Here it is contract ${K.oa}`, OK) +
       r3('Requisition item approved, not blocked', 'Flexible workflow, or no approval needed', OK) +
       r3('Account assignment fields complete, if any', 'The requisition item. Stock has none', OK) +
       r3('PO type linked to the requisition type', 'Customising', OK) +
@@ -1092,7 +1092,7 @@ function stage2HTML(){
     <h3>Why nobody approves the ${fn(PO_VALUE)} AUD</h3>
     <ul class="j-list" style="margin-top:6px">
       <li>Small orders add up. At ${P.daily} packs a day the lab spends about ${fn(Number(P.daily) * 365 * K.price, 0)} AUD a year on this one product. The cost centre manager approved that once, as contract ${K.oa}. ${SET}</li>
-      <li>An MRP requisition for a stocked product goes through with no approval step when that contract is its one source and the item is under 10,000 AUD excluding GST, where Tavrell's ${CAT(2, 'first approval workflow')} stops. ${SET} How SAP's workflow would recognise such a requisition is not checked; it may need Tavrell's own code. ${INF}</li>
+      <li>An MRP requisition for a stocked product goes through with no approval step when that contract is its one source and the item is under 10,000 AUD excluding GST, where Tavrell's ${CAT(2, 'first approval workflow')} stops. ${SET} How SAP's workflow would recognise such a requisition is not checked; it may need Tavrell's own code. ${INF} SAP's set-up guide lists an optional step called Custom Logic, without saying what it can test. ${OK}</li>
       <li>A change by hand to the quantity, the source or the date ends that: the requisition is no longer what MRP made, and it takes the normal workflow. ${SET} ${INF}</li>
       <li>From 10,000 AUD it takes the normal workflow: the team leader, then the cost centre manager. A requisition with no source, or with a source that isn't a contract, goes to the buyer first and then to the normal workflow. ${SET} A stock item carries no cost centre, so the workflow has to find these two people another way, for example from the MRP controller or the product group. ${INF}</li>
       <li>So neither the requisition nor the PO has an approval of its own. The approval on record is the contract's. Tavrell's monthly report of POs with no approval counts a PO as approved only when it comes from an unchanged MRP requisition on an approved contract. It lists every other PO with no approval of its own, and procurement reads it. ${SET}</li>
@@ -1117,7 +1117,7 @@ function stage3HTML(){
     <h3>What it watches, what it proposes, who decides</h3>
     ${tbl(['It watches', 'It proposes', 'Who decides', 'Status'],
       r4('Requisitions the automatic PO job did not convert, for example no single source', 'The likely supplier from existing contracts or info records, with the reason the job stopped', 'Buyer', SET) +
-      r4('Products with no valid source, or a contract near its target or end date', 'A new source or contract, before the job stops', 'Contracts officer, then the cost centre manager', SET) +
+      r4('Products without exactly one valid source, or a contract near its target or end date', 'A new source or contract, before the job stops', 'Contracts officer, then the cost centre manager', SET) +
       r4('A store that will run out before its delivery', 'A transfer from Riverbend where it stocks the product, or an urgent order', 'Lab supervisor; an order then takes the normal approval', SET) +
       r4('A reorder point that no longer fits 90 days of issues and receipts', 'A new reorder point and maximum stock, with the use and delivery times behind them', 'Lab supervisor and MRP controller, then master data changes it', SET) +
       r4('Stock that never moves', 'A count, because issues may not be posted', 'Someone from finance, as for the quarterly count', SET) +
@@ -1149,7 +1149,7 @@ function stage3HTML(){
   <section class="panel">
     <h3>Guardrails</h3>
     <ul class="j-list" style="margin-top:6px">
-      <li>Read access to stock, goods movements, requisitions, POs, contracts and source lists. No rights to create a PO, add a supplier or change a product.</li>
+      <li>Read access to stock, goods movements, requisitions, POs, contracts, info records and source lists. No rights to create a PO, add a supplier or change a product.</li>
       <li>The season dates and cyclone watches come from the Bureau of Meteorology, outside SAP. That connection would have to be built.</li>
       <li>Every proposal shows the data it used; every approval or rejection is logged against the person.</li>
       <li>It proposes nothing that would put more than 10,000 AUD of extra stock on a shelf. That it only reports, to the MRP controller and the cost centre manager.</li>
@@ -1177,34 +1177,44 @@ function stage3HTML(){
 }
 
 const D19 = 'checked 19 Dec 2026', D30 = 'checked 30 Dec 2026';
+const D2 = 'checked 2 Jan 2027';
+const SIMPL = sec => `Simplification List for SAP S/4HANA 2025 and S/4HANA Cloud Private Edition 2025, section ${sec}; ${D2}`;
 const ERP = 'An SAP Cloud ERP course; it doesn\'t say which edition';
 const NONE = 'No SAP source read for this page';
 const EVIDENCE = [
-  ['Storage location MRP is not available in S/4HANA; MRP areas replace it, with MRP area-specific type VB for separately planned stores', 'inf', 'Only a blog by SAP read.', `${lk('slMrp')}; ${D19}`],
+  ['Storage location MRP is not available in S/4HANA; MRP areas replace it, with MRP area-specific type VB for separately planned stores', 'ok', SIMPL('9.5.3')],
+  ['Every MRP type and lot-sizing procedure can be used at MRP area level', 'ok', SIMPL('9.5.3')],
   ['An MRP area of type storage location needs a plant and a receiving storage location, and one or more storage locations can be assigned to it. The customising path is Production, Material Requirements Planning, Master Data, MRP Areas, Define MRP Areas', 'ok', `${lk('areaCust')}; ${D19}`],
   ['A product with no MRP area data is planned at plant level; planning by MRP area counts only the stock in that area\'s storage locations', 'ok', `${lk('areas')}; ${D19}`],
   ['MD04\'s Intra-Plant view shows every MRP area of a product on one screen; each MRP area is still planned on its own', 'inf', 'Only an SAP Community blog read.', `${lk('intra')}; ${D19}`],
   ['Storage location data can be created in advance with MMSC, or automatically at the first goods receipt if customising allows it', 'ok', `${lk('slCust')}; ${D19}`],
   ['With VB or VM, planning starts when available stock falls below the reorder point, and reservations and other requirements are left out; V1 and V2 include external requirements', 'ok', `${lk('keyQ')}; ${D19}`],
-  ['Plant level MRP type ND while the MRP area is planned with VB', 'inf', 'The source write-up says to check.', NONE],
+  ['Plant level MRP type ND while the MRP area is planned with VB', 'inf', 'SAP\'s list names ND for an MRP area that isn\'t planned, not for the plant.', SIMPL('9.5.3')],
   ['Lot size HB orders the maximum stock less the stock and the open orders', 'inf', 'A knowledge base article for Cloud Public Edition only.', `${lk('kbaHb')}; ${D30}`],
   ['Planned delivery time is counted in calendar days; purchasing and goods receipt processing times in working days', 'ok', `${lk('sched')}. ${ERP}; ${D30}`],
-  ['A planned delivery time on the contract is normally used before the one in the product', 'ok', `${lk('sched')}. ${ERP}; ${D30}`],
+  ['MRP uses the planned delivery time of the source it picks, here the contract, with no extra setting', 'ok', SIMPL('9.5.5')],
   ['Open purchase orders and firmed requisitions count as receipts when MRP compares the stock with the reorder point', 'ok', `${lk('rop')}; ${D30}`],
   ['The stock/requirements list of a reorder point product doesn\'t project daily use', 'inf', 'SAP\'s sum has no daily use in it, but the page doesn\'t say so outright.', `${lk('rop')}; ${D30}`],
   ['In SAP Master Data Governance the change request type sets the workflow; rule-based workflow uses BRFplus decision tables; validation, final check and activation are steps; a duplicate check runs', 'ok', `${lk('mdgWf')}; ${D19}`],
-  ['New product data stays in the change request until it is activated, and one change request can hold the MRP area, storage location and valuation data', 'inf', '', NONE],
-  ['A plant-specific status can stop MRP for a product while a contract is created for it', 'inf', '', NONE],
+  ['The Master Data Governance data model for products holds MRP area, storage location and valuation data under the product, and no source lists or pricing conditions', 'inf', 'The SAP page read names no release.', `SAP Help, "Data Model for Master Data Governance for Material"; ${D2}`],
+  ['New product data stays in the change request until it is activated, and one change request can carry all of it', 'inf', '', NONE],
+  ['A plant-specific material status blocks a product for chosen business activities, such as purchasing', 'ok', `SAP Help, "Material Statuses", S/4HANA on-premise 2023; ${D2}`],
+  ['A plant-specific status can stop MRP for a product while a contract is created for it', 'inf', 'SAP\'s page doesn\'t say that a status can stop MRP or spare a contract.', `SAP Help, "Material Statuses"; ${D2}`],
   ['An AI feature for S/4HANA Cloud Private Edition creates and updates master data change requests from natural language and summarises them', 'ok', `${lk('mdg')}; ${D19}`],
   ['MRP Live is MD01N, scheduled with the Schedule MRP Runs app, and creates purchase requisitions for externally procured materials', 'ok', `${lk('live')}. ${ERP}; ${D19}`],
   ['A goods movement sets the product\'s flag in the planning file, so the next run plans it', 'ok', `${lk('live')}. ${ERP}; ${D19}`],
-  ['A change to a product\'s planning data flags it for planning too', 'inf', '', NONE],
+  ['A change to the product master flags it for planning too', 'ok', SIMPL('9.5.6')],
   ['Manage Material Coverage is app F0251; F0251A is its newer version', 'ok', `SAP Help, S/4HANA on-premise 2025, Manage Material Coverage (F0251); ${D30}`],
-  ['The requisition carries the supplier and contract from a single MRP-relevant source list entry, and the store as its storage location', 'inf', 'The source write-up says to check.', NONE],
+  ['MRP Live creates delivery schedule lines for a product with a valid delivery schedule, and purchase requisitions for all other bought products', 'ok', SIMPL('9.5.2')],
+  ['MRP takes a contract as a source of supply without a source list line, and prefers it to an info record and a scheduling agreement to both, unless a quota arrangement says otherwise; a source list can block, limit or rank sources', 'ok', SIMPL('9.5.5')],
+  ['MRP picks an info record only when it is marked as relevant for automatic sourcing', 'ok', SIMPL('9.5.5')],
+  ['The requisition carries the supplier and contract MRP picked, and the store as its storage location', 'inf', '', NONE],
   ['Automatic PO creation needs Automatic PO on the product and the supplier, one valid source, an approved item, complete account assignment and a linked document type; it runs in Schedule Purchasing Jobs - Advanced (F4686), and ME59N is the classic transaction', 'ok', `${lk('autoPo')}; ${D19}`],
   ['The source can come from a source list, an outline agreement, an info record or a quota arrangement', 'ok', `${lk('autoPo')}; ${D19}`],
+  ['The job can recur on a schedule, and its log shows the result of each run', 'inf', 'The page read may be the one for Cloud Public Edition.', `SAP Help, "Schedule Purchasing Jobs - Advanced"; ${D2}`],
   ['The job groups items by purchasing organisation, supplier and purchasing group, and sets the requisition to Follow-On Document Created', 'ok', `${lk('autoPo')}; ${D19}`],
   ['An order past the contract\'s target quantity or end date stops, so the job creates no PO', 'inf', 'Whether SAP warns or stops is a setting.', NONE],
+  ['Setting up the flexible workflow for purchase requisitions has optional steps for custom logic and for teams and responsibilities', 'ok', `SAP Help, "How to Configure the Flexible Workflow for Purchase Requisitions", S/4HANA on-premise 2025.002; ${D2}`],
   ['A workflow can tell an MRP requisition with a contract from any other, and let it through with no approval step', 'inf', 'It may need Tavrell\'s own code.', NONE],
   ['A stock transfer reservation from the plant to an MRP area (option B)', 'inf', 'Not checked on the current release.', `${lk('transfer')}; ${D19}`],
   ['Reorder point = safety stock + average daily requirements × replenishment lead time; automatic reorder point planning calculates both in the forecast run, and safety stock uses the service level and the mean absolute deviation of past use', 'ok', `${lk('forecast')}; ${D19}`],
@@ -1224,7 +1234,9 @@ const EVIDENCE = [
   ['A goods receipt with a cost centre posts to consumption; one without posts to stock, and a price difference on the invoice goes to the stock value', 'inf', '', NONE],
   ['Delivery Completed on the PO item takes the missing packs out of what MRP expects', 'inf', '', NONE],
   ['A return posted against the PO opens its quantity again, so MRP counts the packs as on their way', 'inf', '', NONE],
-  ['Self-billing is switched on for the supplier, and one product can be taken out of it', 'inf', '', NONE],
+  ['Self-billing (evaluated receipt settlement) set on the supplier is copied to each of its PO items; an info record for the product and supplier, flagged as not subject to it, prevents that', 'ok', `SAP Help, "Evaluated Receipt Settlement", S/4HANA on-premise 2025.002; ${D2}`],
+  ['SAP blocks an invoice from the supplier for packs that self-billing has already paid', 'inf', '', NONE],
+  ['That info record also keeps self-billing off on a PO drawn from a contract, and the automatic PO job doesn\'t count it as a second source', 'inf', '', NONE],
   ['Joule Studio\'s agent builder lets business and IT users build custom agents that invoke APIs, grounded in business data; it needs AI Units', 'ok', `${lk('studio')}; ${D19}`],
   ['The classic edition agent builder was free as a promotion until December 2026, then a premium AI feature', 'ok', `${lk('classic')}; ${D19}`],
   ['SAP\'s Q1 to Q3 2026 AI release highlights describe no agent that checks a store\'s reorder point against its use', 'ok', `${lk('q1')}; ${lk('q2')}; ${lk('q3')}; ${D30}`],
@@ -1238,8 +1250,8 @@ const EVIDENCE = [
 
 const WAYS_IN = [
   ['Setting it up', [
-    ['A product created, extended or mass-changed without a change request', 'Only the master data team has the right to do it', 'The MRP controller reads a monthly list of changed reorder points, maximums, sources, plant status, and Automatic PO and self-billing settings, from SAP\'s change records', 'both'],
-    ['The plant status lifted before the list is complete', 'The second person who checks that change request', 'If it slips through, an order with no source or no flag waits for the buyer. A missing data sheet would not stop anything', 'set'],
+    ['A product created, extended or mass-changed without a change request', 'Only the master data team has the right to do it', 'The MRP controller reads a monthly list of changed reorder points, maximums, contracts, scheduling agreements, source lists, info records, quota arrangements, plant status, and Automatic PO and self-billing settings, from SAP\'s change records', 'both'],
+    ['The plant status lifted before the list is complete', 'The second person who checks that change request', 'If it slips through, an order with no contract or no Automatic PO flag waits for the buyer. A missing source list line, info record or data sheet stops nothing, and without the info record the packs could be paid for twice', 'both'],
     ['Free text typed although the product exists', 'The product group has a contract, so the framework\'s Dodged free text step sends it to procurement first, then to the team leader', 'Missed if the lab picks the wrong product group. The monthly reports are the second net', 'both'],
     ['A wrong number: a maximum of 300 for 30', 'The second person in master data', `If it slips through, ${300 - D.after} packs is over 10,000 AUD and stops for approval. An order for a maximum of 250 is not, and goes out`, 'set'],
     ['The data sheet changes, or the chemical is bought for another store', 'The safety team, from the chemical register', 'Nothing in this set-up stops the next order. The safety team asks master data to set the plant status', 'both']]],
@@ -1251,7 +1263,7 @@ const WAYS_IN = [
     ['A PO changed after it went out', 'It goes back for approval when its value rises by more than 10%', 'A smaller rise goes through, and the invoice match doesn\'t see it', 'set'],
     ['The contract\'s price, quantity or end date changes', 'The cost centre manager approves the contract again', 'A wrong price would agree on the PO, the receipt and the invoice, so this is the only place to catch it', 'both'],
     ['Another plant orders on this contract', `The contract item is for plant ${T.plant} only`, `${T.plant2Txt} needs its own item, and its own manager's approval`, 'both'],
-    ['The source list changes to another supplier', 'The second person in master data. With no contract behind it: the buyer, then the normal workflow', 'With another approved contract it goes through, and the monthly list shows the change', 'set'],
+    ['Another source for the product: a contract, a scheduling agreement, an info record, a quota arrangement or a source list line', 'A contract or a scheduling agreement needs the cost centre manager\'s approval. Only the master data team may create the rest, and a second person checks them. A requisition with no contract behind it goes to the buyer, then the normal workflow', `MRP needs no source list line to pick a contract, a scheduling agreement, or an info record marked for automatic sourcing. With a scheduling agreement it makes delivery lines and no requisition, so neither the workflow nor the job sees them. It prefers a scheduling agreement to contract ${K.oa}, and the contract to an info record, unless a quota arrangement says otherwise. Which of two contracts it picks is not checked. The monthly list shows each new source`, 'all'],
     ['Small orders add up over the year', `The contract's target of ${K.target} packs`, 'The agent, or the contracts officer\'s monthly look, warns before it is used up', 'both'],
     ['The job or the MRP run doesn\'t run', 'The buyer reads the job\'s result each morning, the MRP controller the run\'s', 'A whole day without a run costs about two packs', 'set']]],
   ['Receiving and using', [
@@ -1263,10 +1275,11 @@ const WAYS_IN = [
     ['Packs sent back after the receipt', 'The plant store posts the return against the PO', 'The packs may show as open on the PO again, so MRP waits for them. If Quellbrook sends a credit memo and no new packs, the buyer sets Delivery Completed', 'both'],
     ['Old packs', 'The lab uses the oldest first and reads the date on the pack', 'Tavrell keeps no batches for this product, so the system doesn\'t know the date', 'both']]],
   ['Paying', [
+    ['Self-billing pays for packs that Quellbrook also invoices', 'The second person checks the info record before planning starts, and the monthly list shows a flag that was changed', 'If it slips through, accounts payable compares Quellbrook\'s invoice with the one SAP made for the same receipt. Whether SAP blocks the second one is not checked', 'both'],
     ['Billed for more packs than were received', 'Tavrell allows no difference in quantity: the invoice is blocked', 'An AP team lead releases it once the missing packs or a credit memo are in', 'both'],
     ['An invoice with no PO', 'The cost centre manager approves it up to 10,000 AUD, the next level up above that, and it is recorded as a breach', `The plant store counts the packs in, or MRP doesn't know they are there. See the ${FWP('procurement framework')}`, 'set']]]
 ];
-const WAY_LABEL = {set:SET, both:`${SET} ${INF}`};
+const WAY_LABEL = {set:SET, both:`${SET} ${INF}`, all:`${SET} ${OK} ${INF}`};
 
 function stage4HTML(){
   const gap = (a, b, c) => `<tr><td><b>${esc(a)}</b></td><td>${esc(b)}</td><td>${esc(c)}</td></tr>`;
@@ -1288,7 +1301,7 @@ function stage4HTML(){
       r4('Where the cost lands', 'On the cost centre, when the service is accepted', `In stock first, ${T.glStock} ${T.glStockTxt}. On the cost centre, ${T.glUse} ${T.glUseTxt}, when the lab takes the packs`, `${SET} ${INF}`) +
       r4('A price difference', 'On the cost centre', 'In the stock value, while there is enough stock to carry it', INF) +
       r4('A quantity difference', 'The requester', 'The plant store, which counted the packs', SET) +
-      r4('Self-billing', 'None', `Tavrell pays Quellbrook's bulk chemicals without an invoice. That setting sits on the supplier, so this product has to be taken out of it, or the same packs could be paid twice. The readiness list checks it`, `${SET} ${INF}`))}
+      r4('Self-billing', 'None', `Tavrell pays Quellbrook's bulk chemicals without an invoice. That setting sits on the supplier, and each PO item copies it. An info record for this product and supplier, flagged as not subject to it, keeps it off. Without that the same packs could be paid twice. The readiness list checks it`, `${SET} ${OK} ${INF}`))}
   </section>
   <section class="panel">
     <h3>When the delivery is late, short or billed in full</h3>
@@ -1315,7 +1328,7 @@ function stage4HTML(){
       gap('Reorder points set once and never reviewed', 'Numbers chosen at go-live drift away from real use and real delivery times, and stores run out or overstock', 'The consumption watch proposes changes from 90 days of data, with a person approving each one') +
       gap('Issues not posted', 'Stock leaves the shelf but nobody records it, so the system thinks the shelf is full and never reorders', 'Posting an issue has to be quick at the shelf, for example by scanning. A count every quarter finds the rest') +
       gap('Automatic PO flag missing', 'The flag is missing on the product or the supplier, so every requisition waits for the buyer', 'The flags are on the readiness list, and the agent reports requisitions sitting unconverted') +
-      gap('Source lists not kept up to date', 'A contract is renewed but the source list isn\'t, so the job finds no single valid source and stops', 'Renewing a contract includes the source list, and the agent lists products with no valid source') +
+      gap('Two sources at once, or none', 'A new contract starts while the old one still runs, or the old one ends with nothing behind it. Nobody chose which contract the order draws on, or the job finds no source and the requisition waits for the buyer', 'Renewing a contract includes ending the old one and updating the source list, and the agent lists products without exactly one valid source') +
       gap('People working around the design', 'People order outside the process because nobody explained why it works the way it does', 'Training explains the reason behind each step, not only the clicks, and workarounds are treated as design feedback'))}
     ${small('The system does exactly what it is set up to do. Most of these gaps are set-up and habits, not software faults.')}
     ${small(`A small business with one site on SAP can run the same loop without MRP areas: VB at plant level, one store, Automatic PO on its main supplier, and a monthly look at the numbers in place of the agent. ${INF}`)}
