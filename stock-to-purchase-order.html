@@ -600,8 +600,8 @@ const CY_OPEN = CY.max - CY.stock;
 const APP = {
   F0251:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller. F0251A is its newer version.',
     chk:'App ID from SAP Help for S/4HANA 2025 ("Manage Material Coverage (F0251)"), checked 30 Dec 2026'},
-  F4686:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 2: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
-    chk:'App ID from learning.sap.com ("Creating Purchase Orders from Purchase Requisitions Automatically"), checked 19 Dec 2026'},
+  F1702:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 2: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
+    chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 2 Jan 2027'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 2: the PO the job created.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
   F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 4: the delivery received into the laboratory store.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
   F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the contract for the reagent. Stage 3: its higher target.', chk:'Checked on help.sap.com, 2 Dec 2026 (enhanced limits page)'}
@@ -1047,7 +1047,7 @@ function stage2HTML(){
       <div><small>Reorder point and maximum</small>${pk(P.rop)} · ${pk(P.max)}</div>
       <div><small>Purchase order</small>${D.po} · ${fn(PO_VALUE)} AUD, from contract ${K.oa}</div>
     </div>
-    <div class="sc-apps">${tcode('MD01N', 'MRP Live')}${nameChip('Schedule MRP Runs')}${appChip('F0251')}${tcode('MD04', 'Monitor Stock/Requirements List')}${appChip('F4686')}${appChip('F0842A')}</div>
+    <div class="sc-apps">${tcode('MD01N', 'MRP Live')}${nameChip('Schedule MRP Runs')}${appChip('F0251')}${tcode('MD04', 'Monitor Stock/Requirements List')}${appChip('F1702')}${appChip('F0842A')}</div>
   </section>
   ${playerHTML(KEY, ['Found on the shelf', '', 'Free text, sourced by hand, received to the cost centre'], ['The store reorders itself', 'acc', '1 goods issue, then 0 typing'])}
   <section class="panel">
@@ -1209,9 +1209,10 @@ const EVIDENCE = [
   ['MRP takes a contract as a source of supply without a source list line, and prefers it to an info record and a scheduling agreement to both, unless a quota arrangement says otherwise; a source list can block, limit or rank sources', 'ok', SIMPL('9.5.5')],
   ['MRP picks an info record only when it is marked as relevant for automatic sourcing', 'ok', SIMPL('9.5.5')],
   ['The requisition carries the supplier and contract MRP picked, and the store as its storage location', 'inf', '', NONE],
-  ['Automatic PO creation needs Automatic PO on the product and the supplier, one valid source, an approved item, complete account assignment and a linked document type; it runs in Schedule Purchasing Jobs - Advanced (F4686), and ME59N is the classic transaction', 'ok', `${lk('autoPo')}; ${D19}`],
+  ['Automatic PO creation needs Automatic PO on the product and the supplier, one valid source, an approved item, complete account assignment and a linked document type; it runs in Schedule Purchasing Jobs - Advanced (F1702), and ME59N is the classic transaction', 'ok', `${lk('autoPo')}; ${D19}`],
   ['The source can come from a source list, an outline agreement, an info record or a quota arrangement', 'ok', `${lk('autoPo')}; ${D19}`],
-  ['The job can recur on a schedule, and its log shows the result of each run', 'inf', 'The page read may be the one for Cloud Public Edition.', `SAP Help, "Schedule Purchasing Jobs - Advanced"; ${D2}`],
+  ['The job can recur on a schedule, and its log shows the result of each run', 'ok', `Fiori apps reference library, Schedule Purchasing Jobs - Advanced (F1702), S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
+  ['Schedule Purchasing Jobs - Advanced is app F1702', 'ok', 'SAP Learning prints the ID as F4686.', `Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
   ['The job groups items by purchasing organisation, supplier and purchasing group, and sets the requisition to Follow-On Document Created', 'ok', `${lk('autoPo')}; ${D19}`],
   ['An order past the contract\'s target quantity or end date stops, so the job creates no PO', 'inf', 'Whether SAP warns or stops is a setting.', NONE],
   ['Setting up the flexible workflow for purchase requisitions has optional steps for custom logic and for teams and responsibilities', 'ok', `SAP Help, "How to Configure the Flexible Workflow for Purchase Requisitions", S/4HANA on-premise 2025.002; ${D2}`],
