@@ -598,13 +598,13 @@ const CY_VALUE = CY_PACKS * K.price;
 const CY_OPEN = CY.max - CY.stock;
 
 const APP = {
-  F0251:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller. F0251A is its newer version.',
-    chk:'App ID from SAP Help for S/4HANA 2025 ("Manage Material Coverage (F0251)"), checked 30 Dec 2026'},
+  F0251:{n:'Manage Material Coverage', note:'Stage 2: coverage problems for the MRP controller. F0251A is version 2 of the app.',
+    chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 2 Jan 2027'},
   F1702:{n:'Schedule Purchasing Jobs - Advanced', note:'Stage 2: runs the job template Automatic Creation of Purchase Orders from Requisitions.',
     chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 2 Jan 2027'},
   F0842A:{n:'Manage Purchase Orders', note:'Stage 2: the PO the job created.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
   F0843:{n:'Post Goods Receipt for Purchasing Document', note:'Stage 4: the delivery received into the laboratory store.', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS01 on-premise, 28 Nov 2026'},
-  F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the contract for the reagent. Stage 3: its higher target.', chk:'Checked on help.sap.com, 2 Dec 2026 (enhanced limits page)'}
+  F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the contract for the reagent. Stage 3: its higher target. The library lists it as Manage Purchase Contracts (Version 2).', chk:'Checked in the Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud), 2 Jan 2027'}
 };
 const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="${esc(APP[id].chk)}">ID checked</span></span>`;
 const nameChip = n => `<span class="sc-app"><b>${esc(n)}</b></span>`;
@@ -820,7 +820,7 @@ const S1 = {
       btns:['Activate', 'Send back'], hit:'Activate', chip:`${P.mat} activated, still in set-up`,
       cap:`On ${P.actDate} a second person compares the numbers with what was agreed and activates the product. Only now is it in the live product master, so a contract can name it.`},
     con([{t:`Item ${K.oaItem}`, fields:[fld('Material', P.mat, 'typed'), fld('Plant', `${T.plant} only`, 'typed'), fld('Target quantity', pk(K.target), 'typed'), fld('Net price', `${fn(K.price)} AUD per ${P.unit}`, 'typed'), fld('Planned delivery time', `${P.lead} days`, 'typed'),
-        fld('Valid', `${K.oaFrom} to ${K.oaTo}`, 'typed'), fld('Target value', `${fn(OA_VALUE)} AUD`, 'cat')]}, {t:'Attachments', files:[{n:'Three quotes, DPD pillows.pdf', meta:'3 quotes · Quellbrook the lowest'}]}], {type:1, hit:'Save', chip:`Contract ${K.oa} sent for approval`,
+        fld('Valid', `${K.oaFrom} to ${K.oaTo}`, 'typed'), fld('Target value', `${fn(OA_VALUE)} AUD`, 'cat'), fld('Info record update', 'No update', 'typed')]}, {t:'Attachments', files:[{n:'Three quotes, DPD pillows.pdf', meta:'3 quotes · Quellbrook the lowest'}]}], {type:1, hit:'Save', chip:`Contract ${K.oa} sent for approval`,
       cap:`The contracts officer gets three quotes and puts the best one on contract ${K.oa}: ${K.target} packs at ${fn(K.price)} until ${K.oaTo}. Every order from the store will draw on it.`}),
     {v:'inbox', title:'My Inbox · Purchase contracts (1)', list:[{label:`Contract ${K.oa}`, sub:`Quellbrook · ${fn(OA_VALUE)} AUD`}],
       items:[fld('Supplier', K.supTxt, 'cat'), fld('Target value', `${fn(OA_VALUE)} AUD excl. GST`, 'cat'), fld('Note', `For ${T.kostlTxt}. No cost centre: the packs go into stock`, 'cat'), fld('Quotes', 'Three attached', 'cat')],
@@ -992,7 +992,7 @@ function stage1HTML(){
       r4('The money', 'Cost centre manager', `${K.target} packs at ${fn(K.price)} is ${fn(OA_VALUE)} AUD. Tavrell approves the whole commitment, not each order, and the manager's limit on a contract is 50,000 AUD`, SET) +
       r4('The price', 'Contracts officer, with three written quotes', `With GST the contract is worth ${fn(OA_VALUE * 1.1)} AUD, so the ${FWP('procurement framework')} asks for three. The manager sees them with the contract. The contracts officer doesn't create purchase orders, and buyer ${T.pg} doesn't change contracts`, SET) +
       r4('The source list', 'Master data team, from the approved contract', 'S/4HANA takes the contract as a source even without this list. The one line limits when MRP may use it; blocking another source may need a line of its own. It is not part of the change request, so a second person checks it separately', `${SET} ${OK} ${INF}`) +
-      r4('Self-billing off for this product', 'Master data team, and a second person', 'Quellbrook is paid without an invoice for bulk chemicals, and SAP copies that setting to every PO item. An info record for this product and supplier, flagged as not subject to it, keeps it off. It is made once the contract is approved, and not marked for automatic sourcing, so MRP doesn\'t order from it. That the flag also works on a PO drawn from a contract is not checked. Left on, the packs could be paid for twice', `${SET} ${OK} ${INF}`) +
+      r4('Self-billing off for this product', 'Master data team, and a second person', 'Quellbrook is paid without an invoice for bulk chemicals, and SAP copies that setting to every PO item. An info record for this product and supplier, flagged as not subject to it, keeps it off. The contract item is set to No update, so creating the contract makes no info record of its own. Master data makes this one once the contract is approved, not marked for automatic sourcing, so MRP doesn\'t order from it. That the flag also works on a PO drawn from a contract is not checked. Left on, the packs could be paid for twice', `${SET} ${OK} ${INF}`) +
       r4('Planning may start', 'Master data team, and a second person', 'Lifting the plant status switches the automatic orders on, so it goes through a change request like any other change', `${SET} ${INF}`) +
       r4('Automatic PO on the supplier', 'Master data team, and a second person approves', 'It covers every product from Quellbrook that also has its own flag, not only this one', SET))}
   </section>
@@ -1117,7 +1117,7 @@ function stage3HTML(){
     <h3>What it watches, what it proposes, who decides</h3>
     ${tbl(['It watches', 'It proposes', 'Who decides', 'Status'],
       r4('Requisitions the automatic PO job did not convert, for example no single source', 'The likely supplier from existing contracts or info records, with the reason the job stopped', 'Buyer', SET) +
-      r4('Products without exactly one valid source, or a contract near its target or end date', 'A new source or contract, before the job stops', 'Contracts officer, then the cost centre manager', SET) +
+      r4('Products without exactly one valid source, or a contract near its target or end date', 'A new source or contract, before the job stops. SAP already flags the contract: Manage Purchase Contracts shows how much of it is used, and marks it for attention from half used or 180 days before its end date, and as High from 80% or 30 days. An expired or used-up contract is Very High. The agent adds the products that depend on it', 'Contracts officer, then the cost centre manager', `${SET} ${OK}`) +
       r4('A store that will run out before its delivery', 'A transfer from Riverbend where it stocks the product, or an urgent order', 'Lab supervisor; an order then takes the normal approval', SET) +
       r4('A reorder point that no longer fits 90 days of issues and receipts', 'A new reorder point and maximum stock, with the use and delivery times behind them', 'Lab supervisor and MRP controller, then master data changes it', SET) +
       r4('Stock that never moves', 'A count, because issues may not be posted', 'Someone from finance, as for the quarterly count', SET) +
@@ -1204,7 +1204,7 @@ const EVIDENCE = [
   ['MRP Live is MD01N, scheduled with the Schedule MRP Runs app, and creates purchase requisitions for externally procured materials', 'ok', `${lk('live')}. ${ERP}; ${D19}`],
   ['A goods movement sets the product\'s flag in the planning file, so the next run plans it', 'ok', `${lk('live')}. ${ERP}; ${D19}`],
   ['A change to the product master flags it for planning too', 'ok', SIMPL('9.5.6')],
-  ['Manage Material Coverage is app F0251; F0251A is its newer version', 'ok', `SAP Help, S/4HANA on-premise 2025, Manage Material Coverage (F0251); ${D30}`],
+  ['Manage Material Coverage is app F0251; F0251A is version 2 of it', 'ok', `Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
   ['MRP Live creates delivery schedule lines for a product with a valid delivery schedule, and purchase requisitions for all other bought products', 'ok', SIMPL('9.5.2')],
   ['MRP takes a contract as a source of supply without a source list line, and prefers it to an info record and a scheduling agreement to both, unless a quota arrangement says otherwise; a source list can block, limit or rank sources', 'ok', SIMPL('9.5.5')],
   ['MRP picks an info record only when it is marked as relevant for automatic sourcing', 'ok', SIMPL('9.5.5')],
@@ -1222,7 +1222,11 @@ const EVIDENCE = [
   ['Demand-driven replenishment works out reorder points and maximum stock from average daily use, lead time and variability', 'ok', `${lk('ddr')}; ${D30}`],
   ['SAP keeps change records that a monthly list can read', 'inf', '', NONE],
   ['A seasonal forecast model on VM or V2 learns a pattern from past years', 'inf', '', NONE],
-  ['A contract can be approved by workflow, and a change to its price, quantity or end date starts the approval again', 'inf', '', NONE],
+  ['A contract can be approved by workflow', 'ok', `Fiori apps reference library, Manage Purchase Contracts (Version 2) (F1600A), S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
+  ['The target quantity, target value and end date of an existing contract can be changed', 'ok', `Fiori apps reference library, Manage Purchase Contracts (Version 2) (F1600A), S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
+  ['A change to a contract\'s price, quantity or end date starts the approval again', 'inf', '', NONE],
+  ['The contract app shows how much of a contract is used, and flags it for attention: Medium from 50% used or 180 days before its end date, High from 80% or 30 days, and Very High when both are true, or when it is used up or past its end date', 'ok', `Fiori apps reference library, Manage Purchase Contracts (Version 2) (F1600A), S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
+  ['A contract item set to No update makes no info record when the contract is created', 'ok', `Fiori apps reference library, Manage Purchase Contracts (Version 2) (F1600A), S/4HANA 2025 FPS02 (Private Cloud); ${D2}`],
   ['A contract item can be limited to one plant', 'inf', '', NONE],
   ['A late order still counts as supply, so MRP proposes nothing new and a shortage stays hidden', 'inf', 'The sum is SAP\'s; the conclusion is ours.', `${lk('rop')}; ${D30}`],
   ['A stock item carries no cost centre, so the workflow has to find its approvers another way', 'inf', '', NONE],
@@ -1246,7 +1250,7 @@ const EVIDENCE = [
   ['SAP IBP explains recommended safety stock and reorder points for MRO stock in plain language (general availability, Q1 2026)', 'ok', `${lk('q1')}; ${D19}`],
   ['The Store Replenishment Agent can read what it needs and show its proposals in Joule', 'inf', 'Design only, not built.', 'No SAP source'],
   ['Post Goods Receipt for Purchasing Document is F0843; Manage Purchase Orders is F0842A', 'ok', 'Fiori apps reference library, listed for S/4HANA 2025 FPS01 on-premise; checked 28 Nov 2026'],
-  ['Manage Purchase Contracts is F1600A', 'ok', 'SAP Help, S/4HANA on-premise 2025 FPS02; checked 2 Dec 2026']
+  ['Manage Purchase Contracts is F1600A', 'ok', 'The library lists it as Manage Purchase Contracts (Version 2).', `Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud); ${D2}`]
 ];
 
 const WAYS_IN = [
@@ -1329,7 +1333,7 @@ function stage4HTML(){
       gap('Reorder points set once and never reviewed', 'Numbers chosen at go-live drift away from real use and real delivery times, and stores run out or overstock', 'The consumption watch proposes changes from 90 days of data, with a person approving each one') +
       gap('Issues not posted', 'Stock leaves the shelf but nobody records it, so the system thinks the shelf is full and never reorders', 'Posting an issue has to be quick at the shelf, for example by scanning. A count every quarter finds the rest') +
       gap('Automatic PO flag missing', 'The flag is missing on the product or the supplier, so every requisition waits for the buyer', 'The flags are on the readiness list, and the agent reports requisitions sitting unconverted') +
-      gap('Two sources at once, or none', 'A new contract starts while the old one still runs, or the old one ends with nothing behind it. Nobody chose which contract the order draws on, or the job finds no source and the requisition waits for the buyer', 'Renewing a contract includes ending the old one and updating the source list, and the agent lists products without exactly one valid source') +
+      gap('Two sources at once, or none', 'A new contract starts while the old one still runs, or the old one ends with nothing behind it. Nobody chose which contract the order draws on, or the job finds no source and the requisition waits for the buyer', 'Replacing a contract includes ending the old one and updating the source list, and the agent lists products without exactly one valid source') +
       gap('People working around the design', 'People order outside the process because nobody explained why it works the way it does', 'Training explains the reason behind each step, not only the clicks, and workarounds are treated as design feedback'))}
     ${small('The system does exactly what it is set up to do. Most of these gaps are set-up and habits, not software faults.')}
     ${small(`A small business with one site on SAP can run the same loop without MRP areas: VB at plant level, one store, Automatic PO on its main supplier, and a monthly look at the numbers in place of the agent. ${INF}`)}

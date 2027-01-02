@@ -1386,7 +1386,7 @@ function stage3HTML(){
   return `
   <section class="panel">
     <div class="sc-head"><h2>Stage 3 · The purchase order</h2><span class="chip good">Reviewed</span></div>
-    <p class="sc-lead" style="margin-top:8px">Once the approver releases the requisition, the facilities purchasing officer turns it into a purchase order in Create Purchase Order (ME21N), the same transaction they used before lean services. Adopting the requisition brings across the supplier, contract and price, so nothing is re-keyed. The supplier gets the PO by email, and the contract shows how much has been spent against it.</p>
+    <p class="sc-lead" style="margin-top:8px">Once the approver releases the requisition, the facilities purchasing officer turns it into a purchase order in Create Purchase Order (ME21N), the same transaction they used before lean services. Adopting the requisition brings across the supplier, contract and price, so nothing is re-keyed. The supplier gets the PO by email, and the contract shows how much of it has been ordered (SAP-confirmed).</p>
     <div class="sc-who">
       <div><small>Purchase order</small><span><span class="mono">${P.po}</span> · ${fn(P.value)} AUD</span></div>
       <div><small>Created by</small>Facilities purchasing officer, 25 minutes after release</div>
@@ -1418,7 +1418,7 @@ function stage3HTML(){
 
   <section class="panel">
     <h3>The buyer's time goes where it is needed</h3>
-    <p style="margin-top:6px;font-size:.9rem">A catalog requisition takes the buyer a minute to convert, so the facilities buyers spend their time on the work that needs them: free-text and limit items, services with no contract yet, and contracts that are running low. The contract view tells them when ${esc(P.oa)} needs renewing, months before it runs out.</p>
+    <p style="margin-top:6px;font-size:.9rem">A catalog requisition takes the buyer a minute to convert, so the facilities buyers spend their time on the work that needs them: free-text and limit items, services with no contract yet, and contracts that are running low. Manage Purchase Contracts flags a contract for attention once half of it is used, or 180 days before its end date. ${LBL.ok} For ${esc(P.oa)}, ${Math.round((P.oaBefore + P.value) / P.oaTarget * 100)}% used on 27 Nov 2026, that is at ${fn(P.oaTarget / 2)} AUD or on 1 Jan 2027, whichever comes first. So they can renew it months before it runs out.</p>
     <h3 style="margin-top:14px">SAP's next step: automatic purchase orders</h3>
     <p style="margin-top:6px;font-size:.9rem">S/4HANA can also create the PO without a buyer. A scheduled job in ${appChip('F1702')} turns released requisitions into POs. Each item needs a valid, unique source of supply, as this catalog item has, and the automatic PO indicator must be on for both the material and the supplier. ${LBL.ok}</p>
     <p style="margin-top:6px;font-size:.9rem">The buyer still sees and owns every PO in Manage Purchase Orders. Organisations often start with buyers converting, then switch automatic POs on for trusted catalog suppliers once the catalog data has proved itself.</p>
@@ -1650,6 +1650,7 @@ const EVIDENCE = [
   ['Stage 2: a line split across cost centres gets one approver, and a limit item takes a single account assignment', 'inf', 'SAP KBA 3647061 (S/4HANA Cloud Public Edition, public preview only) for the split line. No SAP source read for the limit item; checked 30 Nov 2026'],
   ['Stage 3: a scheduled job can create POs from released requisitions (F1702). It needs a valid, unique source of supply and the automatic PO indicator on both the material and the supplier', 'ok', 'SAP Learning, Creating Purchase Orders from Purchase Requisitions Automatically; checked 9 Dec 2026. App ID: SAP Fiori apps reference library, S/4HANA 2025 FPS02 (Private Cloud); checked 2 Jan 2027. SAP Learning prints the ID as F4686'],
   ['Stage 3: a lean service line has a blank item category and a limit line has item category E, which does the job of limits on item categories B and D', 'inf', 'No SAP source read for the comparison with B and D; checked 31 Dec 2026'],
+  ['Stage 3: the contract app shows how much of a contract has been ordered, and flags it for attention from 50% used or 180 days before its end date', 'ok', 'Fiori apps reference library, Manage Purchase Contracts (Version 2) (F1600A), S/4HANA 2025 FPS02 (Private Cloud); checked 2 Jan 2027'],
   ['Stage 4: an approved entry sheet posts the goods receipt', 'ok', 'SAP Help, S/4HANA on-premise 2025, Manage Service Entry Sheets - Lean Services: once the entry sheet is approved, the goods receipt is created; checked 1 Dec 2026'],
   ['Stage 4: with no entry sheet workflow, Accept approves the sheet and sets the status Automatically Approved', 'inf', 'No SAP source read; checked 31 Dec 2026'],
   ['Stage 4: Add, then Item from Purchase Contract lists the contract\'s items, and the contract sets the price per unit', 'ok', 'SAP Help, S/4HANA on-premise 2025, Planned and Unplanned Services in Service Entry Sheets - Lean Services; checked 29 Dec 2026'],

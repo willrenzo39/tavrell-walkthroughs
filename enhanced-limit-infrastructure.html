@@ -500,15 +500,15 @@ const TOTAL = M.reduce((s, m) => s + m.v, 0);
 const VALID = `${P.signed} to ${P.to}`;
 
 const APP = {
-  F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the signed contract and its milestone items. Checked on help.sap.com (2025 FPS02) on 2 Dec 2026.'},
+  F1600A:{n:'Manage Purchase Contracts', note:'Stage 1: the signed contract and its milestone items. Listed as Manage Purchase Contracts (Version 2) in the Fiori apps reference library (2025 FPS02, Private Cloud), checked 2 Jan 2027.'},
   F2229:{n:'Manage Purchase Requisition Professional', note:'Stage 2: limit items are created in the Limit Items section. ID checked in the Fiori apps reference library on 29 Nov 2026.'},
-  F0842A:{n:'Manage Purchase Orders', note:'Stage 3: Contract for Limit and Contract Item for Limit fields; Output Preview button. Checked on help.sap.com (2025 FPS02).'},
+  F0842A:{n:'Manage Purchase Orders', note:'Stage 3: Contract for Limit and Contract Item for Limit fields; Output Preview button. ID checked in the Fiori apps reference library on 28 Nov 2026.'},
   F2027:{n:'Manage Service Entry Sheets - Lean Services', note:'Stage 4: each claim is recorded against its milestone line. ID checked in the Fiori apps reference library on 29 Nov 2026.'},
   F0401A:{n:'My Inbox - Approve Purchase Requisitions', note:'Stage 2: where the requisition is approved. Checked in the Fiori apps reference library on 29 Nov 2026.'},
   F0712:{n:'Manage Supplier Line Items', note:'Stage 7: retention items and their payment block. ID checked for the main demo; what it does with retention is Inferred, not tested.'},
   F0770:{n:'Manage Automatic Payments', note:'Stage 6: the payment run. ID checked in the Fiori apps reference library on 1 Dec 2026.'}
 };
-const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="The app ID and name were checked on help.sap.com or in the Fiori apps reference library, 29 Nov to 2 Dec 2026">ID checked</span></span>`;
+const appChip = id => `<span class="sc-app" title="${esc(APP[id].note)}"><b>${esc(APP[id].n)}</b> <span class="mono">${id}</span> <span class="chip good" title="The app ID was checked in the Fiori apps reference library, 28 Nov 2026 to 2 Jan 2027">ID checked</span></span>`;
 const rel = v => `<span class="chip" title="First available in S/4HANA ${v}">From ${v}</span>`;
 const OK = '<span class="chip good">SAP-confirmed</span>', INF = '<span class="chip watch">Inferred, not tested</span>', SET = '<span class="chip">Tavrell\'s set-up</span>';
 const READ_29DEC = 'read 29 Dec 2026', READ_31DEC = 'read 31 Dec 2026', PREVIEW = 'public preview only, full article not read';
@@ -681,12 +681,12 @@ const S1 = {
     {v:'list', title:'UV civil works · milestone tracker.xlsx', cols:['Milestone', 'Value', 'Claimed', 'Left'],
       rows:M.map(m => [esc(m.t), fn(m.v, 0), '', fn(m.v, 0)]),
       note:'The project engineer keeps the milestones, claims and what is left in a spreadsheet, because the PO line will only show units of 1.00 AUD.', hit:'r4', bad:1, chip:'Milestone spend tracked outside SAP',
-      cap:'Who has claimed what, against which milestone, is answered from the spreadsheet. SAP can only say how many dollar-units are left on one line.'}
+      cap:'Who has claimed what, against which milestone, is answered from the spreadsheet. SAP shows what is left on one line, not on each milestone.'}
   ],
   a:[
     {v:'lr', title:'Manage Purchase Contracts', filters:[{label:'Supplier', value:`${P.sup} ${P.supTxt}`, s:'typed'}, {label:'Purchasing group', value:P.pg, s:'cat'}, {label:'Status', value:'Released', s:'cat'}],
       table:{title:'Purchase Contracts (1)', cols:['Contract', 'Description', 'Validity', 'Target value', 'Status'], rows:[[P.oa, esc(P.oaTxt), VALID, `${fn(TOTAL)} AUD`, 'Released']]}, type:1, hit:'tr0',
-      cap:`The contracts officer finds the contract signed with ${P.supTxt} on ${P.signed}. It was created in Manage Purchase Contracts when the tender was awarded, and approved there before anyone signed.`},
+      cap:`The contracts officer finds the contract signed with ${P.supTxt} on ${P.signed}. It was created in Manage Purchase Contracts when the tender was awarded, and approved by workflow before anyone signed.`},
     ct(0, [{t:'General Information', fields:ctGen}], {hit:'s0f3',
       cap:`A value contract: the header caps it at ${fn(TOTAL, 0)} AUD. It is valid from the day it was signed, so the PO can name it in December; the work starts on ${P.from}.`}),
     ct(1, [{t:`Items (${M.length})`, table:ctItems(-1)}], {hit:'s0r2',
@@ -1132,6 +1132,7 @@ const src = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</
 const PR_WF = 'SAP Help, "Perform Customizing for the Flexible Workflow for Purchase Requisitions" (S/4HANA on-premise 2025)';
 const H = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/';
 const SRC = {
+  ctApp: 'Fiori apps reference library, Manage Purchase Contracts (Version 2), F1600A, 2025 FPS02 (Private Cloud)',
   ctItem: src('New Field: Contract Item for Limit (2025)', H + 'f5d3e1005efd4e86acf9a65abf428082/4fcc8b6c568f42ed9459808eb765722e.html?version=2025.000'),
   sesLimit: src('Planned and Unplanned Services in Service Entry Sheets', H + 'af9ef57f504840d2b81be8667206d485/10a32cd0f95544e18937b254668a7b74.html?version=2025.002'),
   sesReq: src('Requirements for the Creation of Service Entry Sheets', H + 'af9ef57f504840d2b81be8667206d485/e175f4d47c13445793593da3fc2d5c98.html?version=2025.002'),
@@ -1178,6 +1179,9 @@ function stage1HTML(){
       <tr><td>An enhanced limit line can reference a purchase contract as its source of supply in the Contract for Limit field. The service entry sheet derives the contract from the PO.</td><td>${SRC.sesLimit}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>The Contract Item for Limit field is available in Manage Purchase Orders and Create Purchase Order - Advanced, and is printed on PO outputs for the SOAP and EDI channels. It can be left empty, as in case B.</td><td>${SRC.ctItem} ${rel('2025 FPS00')}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>For enhanced limit lines with a contract, the PO generally holds only an expected value and an overall limit. As of 2025 FPS01 a Price Change in SES box on the PO lets the entry sheet override the price.</td><td>${SRC.priceSES} ${rel('2025 FPS01')}, ${READ_29DEC}</td><td>${OK}</td></tr>
+      <tr><td>Manage Purchase Contracts creates value contracts, with items for services. A contract item is Standard, Consignment, Material Group or Subcontracting: the app lists no limit item.</td><td>${SRC.ctApp}, read 2 Jan 2027</td><td>${OK}</td></tr>
+      <tr><td>So the limit sits on the requisition and the PO, and the contract holds the milestones at their prices.</td><td>How Tavrell sets it up</td><td>${SET}</td></tr>
+      <tr><td>A contract can be approved by workflow. POs are created from an approved contract; one saved in preparation can't be used for them.</td><td>${SRC.ctApp}, read 2 Jan 2027</td><td>${OK}</td></tr>
       <tr><td>The contract is a value contract. Each milestone item has a quantity of 1 and a net price, and the net price is what the entry sheet uses; a target value alone would give it no price.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
       <tr><td>The contract is valid from the day it is signed, so a purchase order dated before the work starts still falls inside it.</td><td>That SAP checks the order date against the contract's dates: no source read</td><td>${INF}</td></tr>
       <tr><td>A line charged to a WBS element posts to a cost account. The cost reaches assets under construction when the project is settled (stage 7); the line cannot post to that account directly.</td><td>General SAP behaviour, no SAP source read for this page</td><td>${INF}</td></tr>
@@ -1341,6 +1345,8 @@ function stage5HTML(){
       <tr><td>An enhanced limit item can point to a contract item through Contract Item for Limit.</td><td>${SRC.ctItem}, ${READ_29DEC}</td><td>${OK}</td></tr>
       <tr><td>In case A a variation gets its own contract item and its own PO item.</td><td>How Tavrell handles variations</td><td>${SET}</td></tr>
       <tr><td>The project manager agrees a variation, and every change to a contract goes through contract approval before anyone can call off against it.</td><td>Tavrell's approval rules</td><td>${SET}</td></tr>
+      <tr><td>A contract can be edited whatever its status, and its target value changed. When its existing conditions change, SAP says to schedule a job (template Determine and Update Price of Contract Item), so that the contract shows the latest values.</td><td>${SRC.ctApp}, read 2 Jan 2027</td><td>${OK}</td></tr>
+      <tr><td>The new net price in case B is such a change, so that job is needed there.</td><td>The library doesn't say which price changes count</td><td>${INF}</td></tr>
       <tr><td>The engineer could record the agreed ${fn(C2.m.v, 0)} AUD at once and hold back only the extra. Tavrell holds the whole claim, to keep one entry sheet per invoice.</td><td>A choice Tavrell made</td><td>${SET}</td></tr>
       <tr><td>While a changed PO waits for approval, claims on its other milestones may have to wait too.</td><td>No SAP source read for this page</td><td>${INF}</td></tr>
       <tr><td>Tavrell ticks Price Change in SES on every limit item with a contract, because some of its contracts have prices that move with an index, and keeps a price tolerance wide enough for this claim. A lump sum doesn't need it: stage 8 recommends leaving it off there.</td><td>Choices made on the PO and in Customizing</td><td>${SET}</td></tr>
